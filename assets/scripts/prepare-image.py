@@ -8,6 +8,7 @@ of converting images by hand.
 
 USAGE
     python3 assets/scripts/prepare-image.py <input-file> <type> <name> [DDMM]
+    python3 assets/scripts/prepare-image.py blog-responsive <existing-image>
 
 TYPES
     blog     Blog article image.  -> /assets/images/blog/<name>-<DDMM>.jpg
@@ -23,6 +24,7 @@ was written and nothing on the site has changed.
 """
 
 import os
+import io
 import re
 import subprocess
 import sys
@@ -35,6 +37,7 @@ SPECS = {
 }
 
 MAX_KB = {"blog": 150, "matt": 200, "page": 250}
+BLOG_LIMITS = {"card": 100 * 1024, "hero": 250 * 1024, "social": 350 * 1024}
 
 
 def fail(message):
@@ -110,8 +113,79 @@ def which(binary):
     return None
 
 
+def prepare_blog_responsive(src):
+    """Create adjacent WebP variants and, when needed, a JPEG social preview."""
+    try:
+        from PIL import Image, ImageOps
+    except ImportError:
+        fail("blog-responsive needs Pillow with WebP support: python3 -m pip install Pillow")
+
+    root = repo_root()
+    src = os.path.abspath(src)
+    if not os.path.isfile(src) or os.path.commonpath((root, src)) != root:
+        fail("blog-responsive input must be an existing image inside the repository")
+    stem, ext = os.path.splitext(src)
+    try:
+        with Image.open(src) as original:
+            image = ImageOps.exif_transpose(original).convert("RGB")
+        if image.width < 800:
+            raise ValueError("the source must be at least 800 pixels wide")
+        generated = []
+        for role, widths in (("card", (400, 800)), ("hero", (640, 1200))):
+            for width in widths:
+                resized = image.copy()
+                resized.thumbnail((width, image.height), Image.Resampling.LANCZOS)
+                dst = "{0}-{1}-{2}.webp".format(stem, role, width)
+                generated.append((dst, resized, "WEBP", BLOG_LIMITS[role]))
+        social = src
+        if ext.lower() not in (".jpg", ".jpeg", ".png") or os.path.getsize(src) > BLOG_LIMITS["social"]:
+            social = stem + "-social.jpg"
+            resized = image.copy()
+            resized.thumbnail((1200, image.height), Image.Resampling.LANCZOS)
+            generated.append((social, resized, "JPEG", BLOG_LIMITS["social"]))
+
+        encoded = []
+        for dst, resized, fmt, limit in generated:
+            if os.path.exists(dst):
+                raise FileExistsError("refusing to overwrite " + dst)
+            for quality in (82, 76, 70, 64, 58):
+                buf = io.BytesIO()
+                options = {"quality": quality}
+                if fmt == "WEBP":
+                    options["method"] = 6
+                else:
+                    options.update(optimize=True, progressive=True)
+                resized.save(buf, fmt, **options)
+                data = buf.getvalue()
+                if len(data) <= limit:
+                    break
+            else:
+                raise ValueError("{0} exceeds its {1} KB limit at quality 58".format(dst, limit // 1024))
+            encoded.append((dst, data, resized.size))
+
+        created = []
+        try:
+            for dst, data, size in encoded:
+                with open(dst, "xb") as output:
+                    created.append(dst)
+                    output.write(data)
+                print("  /{0}: {1}x{2}, {3:.1f} KB".format(
+                    os.path.relpath(dst, root), *size, len(data) / 1024))
+        except OSError:
+            for dst in created:
+                os.remove(dst)
+            raise
+        print("  social preview: /" + os.path.relpath(social, root))
+        return [(dst, size) for dst, _, size in encoded], social
+    except (OSError, ValueError) as error:
+        fail("blog-responsive conversion failed: {0}".format(error))
+
+
 def main():
     args = sys.argv[1:]
+    if len(args) == 2 and args[0] == "blog-responsive":
+        prepare_blog_responsive(args[1])
+        return
     if len(args) < 3:
         print(__doc__)
         sys.exit(1)
@@ -182,8 +256,25 @@ def main():
     if kb > MAX_KB[kind]:
         print("  WARNING        : larger than {0} KB. Consider a smaller source image.".format(MAX_KB[kind]))
     print("")
-    print("Paste this into the HTML, and write real alt text:")
-    print('  <img src="{0}" alt="[DESCRIBE THE IMAGE]" loading="lazy">'.format(web_path))
+    if kind == "blog":
+        print("Creating responsive blog variants:")
+        variants, social = prepare_blog_responsive(dst)
+        print("")
+        for role, sizes, loading in (
+            ("card", "(max-width: 768px) calc(100vw - 32px), (max-width: 795px) calc(100vw - 64px), (max-width: 1199px) calc(50vw - 48px), 370px", 'loading="lazy"'),
+            ("hero", "(max-width: 800px) 100vw, 800px", 'loading="eager" fetchpriority="high"'),
+        ):
+            entries = [
+                "/{0} {1}w".format(os.path.relpath(path, root), dimensions[0])
+                for path, dimensions in variants if "-" + role + "-" in path
+            ]
+            print("  {0}:".format(role))
+            print('  <picture><source type="image/webp" srcset="{0}" sizes="{1}"><img src="{2}" alt="[DESCRIBE THE IMAGE]" width="{3}" height="{4}" {5}></picture>'.format(
+                ", ".join(entries), sizes, web_path, size[0], size[1], loading))
+        print("  Use the social preview above for og:image, twitter:image and BlogPosting image.")
+    else:
+        print("Paste this into the HTML, and write real alt text:")
+        print('  <img src="{0}" alt="[DESCRIBE THE IMAGE]" loading="lazy">'.format(web_path))
     print("")
     print("Now run: python3 assets/scripts/check-site.py")
 

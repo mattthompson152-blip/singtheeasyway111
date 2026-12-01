@@ -17,6 +17,8 @@ contain placeholders, and they are blocked from search engines.
 import os
 import re
 import sys
+from html.parser import HTMLParser
+from urllib.parse import urlsplit
 
 SKIP_DIRS = {"app", "templates", "worker", ".git", "node_modules"}
 CHECK_EXTENSIONS = (".html", ".css", ".xml", ".webmanifest")
@@ -59,6 +61,85 @@ RETIRED_OPTION = "ten_lesson_block"
 DATE_NOW_KEY = re.compile(r"Date\.now\(\)")
 JOTFORM_VARIABLE = re.compile(r"\{[A-Za-z0-9_]+\}|jotform\.com|[?&](?:first|last|name|email|phone|date|time)=", re.IGNORECASE)
 JOTFORM_ID = re.compile(r"(?:JotFormIFrame-|(?:pci\.)?form\.jotform\.com/(?:form/)?)(\d+)")
+BLOG_IMAGE_LIMITS = {"card": 100 * 1024, "hero": 250 * 1024, "social": 350 * 1024}
+
+
+class BlogImages(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.picture = None
+        self.in_card = False
+        self.images = []
+        self.social = {}
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if tag == "article" and "blog-card" in attrs.get("class", "").split():
+            self.in_card = True
+        elif tag == "picture":
+            self.picture = []
+        elif tag == "source" and self.picture is not None:
+            self.picture.append(attrs)
+        elif tag == "img":
+            role = "hero" if "blog-hero-image" in attrs.get("class", "").split() else (
+                "card" if self.in_card else None
+            )
+            if role or attrs.get("fetchpriority") == "high":
+                self.images.append((role, attrs, self.picture))
+        elif tag == "meta":
+            key = attrs.get("property") or attrs.get("name")
+            if key in ("og:image", "twitter:image"):
+                self.social[key] = attrs.get("content", "")
+
+    def handle_endtag(self, tag):
+        if tag == "picture":
+            self.picture = None
+        elif tag == "article":
+            self.in_card = False
+
+
+def check_blog_images(path, text, problems):
+    parser = BlogImages()
+    parser.feed(text)
+    if path.startswith("blog/") and sum(role == "hero" for role, _, _ in parser.images) != 1:
+        problems.append("{0}: expected one blog hero image".format(path))
+    for role, image, sources in parser.images:
+        if not role:
+            problems.append("{0}: only a blog hero may have fetchpriority=high".format(path))
+            continue
+        if role == "hero" and (image.get("fetchpriority") != "high" or image.get("loading") == "lazy"):
+            problems.append("{0}: blog hero must be eager and high priority".format(path))
+        if role == "card" and image.get("fetchpriority") == "high":
+            problems.append("{0}: blog cards must not have high fetch priority".format(path))
+        webp_sources = [source for source in sources or [] if source.get("type") == "image/webp"]
+        if len(webp_sources) != 1 or not webp_sources[0].get("sizes"):
+            problems.append("{0}: {1} requires one responsive WebP source with sizes".format(path, role))
+            continue
+        entries = webp_sources[0].get("srcset", "").split(",")
+        widths = []
+        for entry in entries:
+            match = re.fullmatch(r"\s*(/\S+)\s+([1-9]\d*)w\s*", entry)
+            if not match:
+                problems.append("{0}: invalid {1} srcset entry {2}".format(path, role, entry))
+                continue
+            target, width = match.groups()
+            widths.append(int(width))
+            if not target.lower().endswith(".webp") or not os.path.isfile(target.lstrip("/")):
+                problems.append("{0}: missing WebP {1}".format(path, target))
+            elif os.path.getsize(target.lstrip("/")) > BLOG_IMAGE_LIMITS[role]:
+                problems.append("{0}: {1} exceeds {2} KB: {3}".format(
+                    path, role, BLOG_IMAGE_LIMITS[role] // 1024, target))
+        if len(widths) < 2 or len(set(widths)) != len(widths):
+            problems.append("{0}: {1} needs distinct responsive widths".format(path, role))
+    if path.startswith("blog/"):
+        for key in ("og:image", "twitter:image"):
+            value = urlsplit(parser.social.get(key, ""))
+            target = value.path.lstrip("/")
+            if value.scheme != "https" or value.netloc != "singtheeasyway.com" or not target.lower().endswith((".jpg", ".jpeg", ".png")) or not os.path.isfile(target):
+                problems.append("{0}: {1} must be an existing local HTTPS JPEG or PNG".format(path, key))
+            elif os.path.getsize(target) > BLOG_IMAGE_LIMITS["social"]:
+                problems.append("{0}: {1} exceeds {2} KB: /{3}".format(
+                    path, key, BLOG_IMAGE_LIMITS["social"] // 1024, target))
 
 
 def repo_root():
@@ -230,6 +311,8 @@ def main():
                     problems.append("{0}: missing file in CSS {1}".format(path, value))
 
             if path.endswith(".html"):
+                if path == "blog.html" or path.startswith("blog/"):
+                    check_blog_images(path, text, problems)
                 check_stale_code(path, text, problems)
                 check_email_links(path, text, problems)
                 check_tracking_code(path, text, problems)
