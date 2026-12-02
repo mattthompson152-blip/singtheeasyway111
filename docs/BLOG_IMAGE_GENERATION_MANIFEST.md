@@ -1,6 +1,8 @@
 # Blog Image Generation Manifest
 
-**Status:** Production specifications for retained articles, with processed-image records for six articles. The supplied sources were visually reviewed and processed.
+**Status:** Production specifications for retained articles, with processed-image records for seven articles. The supplied sources were visually reviewed and processed.
+
+**Processed image record:** The supplied `blog/singing-with-backing-track-timing-0212.jpg` (JPEG, 1200 × 800, 111,232 bytes, SHA-256 `216d160b3ef773f327694b884b6a7c8b1a31b66a947712910f85b76ba68d5ea8`) was verified and processed without modifying the source using `assets/scripts/prepare-image.py blog-responsive`. The responsive WebP files are `blog/singing-with-backing-track-timing-0212-card-400.webp` (400 × 267, 13.0 KB), `blog/singing-with-backing-track-timing-0212-card-800.webp` (800 × 533, 36.9 KB), `blog/singing-with-backing-track-timing-0212-hero-640.webp` (640 × 427, 26.0 KB) and `blog/singing-with-backing-track-timing-0212-hero-1200.webp` (1200 × 800, 67.7 KB). The JPEG is the social preview. Alt text: “Singer marking the pulse beside lyric sheets while rehearsing with a backing track”.
 
 **Processed image record:** The owner-approved `blog/why-talented-singers-fail-vocal-training-commitment.png` (PNG, 1536 × 1024) was processed with `assets/scripts/prepare-image.py` to `assets/images/blog/why-talented-singers-fail-vocal-training-commitment-2011.jpg` (JPEG, 1200 × 800, 124 KB). The output contains no EXIF or location metadata. It is used for the article hero, blog card, Open Graph and Twitter image. Alt text: “Contemporary singer following a structured vocal training routine with lyrics, headphones and recording equipment.”
 
