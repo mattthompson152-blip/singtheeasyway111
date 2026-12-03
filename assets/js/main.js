@@ -414,8 +414,207 @@ document.addEventListener('DOMContentLoaded', function() {
         requestGtagIds();
     }
 
+    // ======================================
+    // BLOG MAILING LIST INVITATION
+    // Reuses the existing mailing list form and
+    // only runs on individual blog articles.
+    // ======================================
+    function blogMailingListInvitation() {
+        var article = document.querySelector('article.blog-article');
+        if (!article) { return; }
+
+        var storageKey = 'singtheeasyway-mailing-list-invitation-last-shown';
+        var cooldown = 30 * 24 * 60 * 60 * 1000;
+        var lastShown;
+
+        try {
+            var storedTimestamp = window.localStorage.getItem(storageKey);
+            lastShown = storedTimestamp === null ? 0 : Number(storedTimestamp);
+        } catch (error) {
+            console.warn('Mailing list invitation is unavailable because its 30-day preference could not be read.', error);
+            return;
+        }
+
+        if (Number.isFinite(lastShown) && new Date().getTime() - lastShown < cooldown) { return; }
+
+        var dialog = document.createElement('dialog');
+        dialog.className = 'mailing-list-invitation';
+        dialog.setAttribute('aria-modal', 'true');
+        dialog.setAttribute('aria-labelledby', 'mailing-list-invitation-title');
+        dialog.setAttribute('aria-describedby', 'mailing-list-invitation-copy mailing-list-invitation-frequency');
+        dialog.innerHTML = [
+            '<button type="button" class="mailing-list-invitation__focus-guard" data-focus-guard="start" aria-label="Return to the mailing list invitation options"></button>',
+            '<button type="button" class="mailing-list-invitation__close" aria-label="Close mailing list invitation">Close</button>',
+            '<h2 id="mailing-list-invitation-title">Would you like to keep up with the latest articles?</h2>',
+            '<p id="mailing-list-invitation-copy">Join the Sing The Easy Way mailing list and I’ll send you one email every two weeks with links to the latest articles, practical vocal insights and occasional news of UK events and workshops.</p>',
+            '<p id="mailing-list-invitation-frequency">No daily emails. No spam. You can unsubscribe at any time.</p>',
+            '<p class="mailing-list-invitation__privacy">See the <a href="/privacy-policy.html">privacy policy</a>.</p>',
+            '<button type="button" class="mailing-list-invitation__not-now">Not now</button>',
+            '<div class="mailing-list-invitation__form" role="group" aria-label="Mailing list form"></div>',
+            '<button type="button" class="mailing-list-invitation__focus-guard" data-focus-guard="end" aria-label="Return to the close invitation button"></button>'
+        ].join('');
+
+        if (typeof dialog.showModal !== 'function') {
+            console.error('Mailing list invitation is unavailable because this browser does not support modal dialogs.');
+            return;
+        }
+
+        var frame = null;
+        var previousFocus = null;
+        var formContainer = dialog.querySelector('.mailing-list-invitation__form');
+        var closeButton = dialog.querySelector('.mailing-list-invitation__close');
+        var notNowButton = dialog.querySelector('.mailing-list-invitation__not-now');
+        var hasUserScrolled = false;
+        var lastScrollY = window.scrollY;
+        var opened = false;
+
+        function closeDialog() {
+            if (dialog.open) { dialog.close(); }
+        }
+
+        function initializeEmbedHandler() {
+            var selector = 'iframe[id="JotFormIFrame-261037482331047-invitation"]';
+
+            function registerHandler() {
+                if (typeof window.jotformEmbedHandler === 'function') {
+                    window.jotformEmbedHandler(selector, 'https://form.jotform.com/');
+                } else {
+                    console.error('The Jotform embed handler did not expose its expected initialization function.');
+                }
+            }
+
+            if (typeof window.jotformEmbedHandler === 'function') {
+                registerHandler();
+                return;
+            }
+
+            var handlerScript = document.createElement('script');
+            handlerScript.src = 'https://cdn.jotfor.ms/s/umd/latest/for-form-embed-handler.js';
+            handlerScript.onload = registerHandler;
+            handlerScript.onerror = function (error) {
+                console.error('The Jotform embed handler could not be loaded; the form remains available at its default height.', error);
+            };
+            document.head.appendChild(handlerScript);
+        }
+
+        function createFrame() {
+            frame = document.createElement('iframe');
+            frame.id = 'JotFormIFrame-261037482331047-invitation';
+            frame.title = 'Join the Sing The Easy Way mailing list';
+            frame.setAttribute('allowtransparency', 'true');
+            frame.setAttribute('frameborder', '0');
+            frame.setAttribute('scrolling', 'no');
+            frame.style.cssText = 'min-width:100%;max-width:100%;height:420px;border:none;';
+            frame.src = 'https://form.jotform.com/261037482331047';
+        }
+
+        function stopReadingProgressTracking() {
+            window.removeEventListener('scroll', checkReadingProgress);
+            document.removeEventListener('wheel', markUserScroll);
+            document.removeEventListener('touchmove', markUserScroll);
+            document.removeEventListener('pointerdown', markUserScroll);
+            document.removeEventListener('keydown', markKeyboardScroll, true);
+        }
+
+        function openDialog() {
+            if (opened) { return; }
+            var shownAt = new Date().getTime();
+
+            try {
+                var latestTimestamp = window.localStorage.getItem(storageKey);
+                var latestShown = latestTimestamp === null ? 0 : Number(latestTimestamp);
+                if (Number.isFinite(latestShown) && shownAt - latestShown < cooldown) {
+                    opened = true;
+                    stopReadingProgressTracking();
+                    return;
+                }
+                window.localStorage.setItem(storageKey, String(shownAt));
+            } catch (error) {
+                console.warn('Mailing list invitation was not opened because its 30-day preference could not be saved.', error);
+                opened = true;
+                stopReadingProgressTracking();
+                return;
+            }
+
+            opened = true;
+            stopReadingProgressTracking();
+
+            previousFocus = document.activeElement;
+            createFrame();
+            formContainer.appendChild(frame);
+            document.body.appendChild(dialog);
+
+            try {
+                dialog.showModal();
+            } catch (error) {
+                console.error('The mailing list invitation could not be opened.', error);
+                frame.remove();
+                dialog.remove();
+                try {
+                    if (window.localStorage.getItem(storageKey) === String(shownAt)) {
+                        window.localStorage.removeItem(storageKey);
+                    }
+                } catch (storageError) {
+                    console.warn('The mailing list invitation cooldown could not be cleared after an opening error.', storageError);
+                }
+                return;
+            }
+
+            initializeEmbedHandler();
+            closeButton.focus();
+        }
+
+        function markUserScroll() {
+            hasUserScrolled = true;
+        }
+
+        function markKeyboardScroll(event) {
+            if (['ArrowDown', 'PageDown', 'End', ' '].indexOf(event.key) !== -1) {
+                hasUserScrolled = true;
+            }
+        }
+
+        function checkReadingProgress() {
+            var currentScrollY = window.scrollY;
+            var articleTop = article.getBoundingClientRect().top + currentScrollY;
+            var triggerScrollY = articleTop + article.offsetHeight * 0.6;
+            var movingDown = currentScrollY > lastScrollY;
+            lastScrollY = currentScrollY;
+
+            if (hasUserScrolled && movingDown && currentScrollY >= triggerScrollY) {
+                openDialog();
+            }
+        }
+
+        dialog.addEventListener('cancel', function (event) {
+            event.preventDefault();
+            closeDialog();
+        });
+        dialog.addEventListener('close', function () {
+            if (frame && frame.parentNode) { frame.remove(); }
+            if (previousFocus && previousFocus.isConnected && typeof previousFocus.focus === 'function') {
+                previousFocus.focus();
+            }
+        });
+        dialog.querySelector('[data-focus-guard="start"]').addEventListener('focus', function () {
+            notNowButton.focus();
+        });
+        dialog.querySelector('[data-focus-guard="end"]').addEventListener('focus', function () {
+            closeButton.focus();
+        });
+        closeButton.addEventListener('click', closeDialog);
+        notNowButton.addEventListener('click', closeDialog);
+
+        document.addEventListener('wheel', markUserScroll, { passive: true });
+        document.addEventListener('touchmove', markUserScroll, { passive: true });
+        document.addEventListener('pointerdown', markUserScroll, { passive: true });
+        document.addEventListener('keydown', markKeyboardScroll, true);
+        window.addEventListener('scroll', checkReadingProgress, { passive: true });
+    }
+
     trackConversionEvents();
     trackLeadEvents();
     trackBookingLinkAttribution();
+    blogMailingListInvitation();
 
 });
