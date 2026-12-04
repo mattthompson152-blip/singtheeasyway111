@@ -1,0 +1,33 @@
+asset_type,text,character_count,repository_evidence,policy_review,decision,reason
+Headline,Online Vocal Coaching,21,Project_Master_Context_v1.md §5; book-online.html,Relevant; final Google review pending,Keep,Draft only and compatible with online service
+Headline,£25 Vocal Consultation,22,book-online.html Consultation,Price accuracy requires live booking verification,Keep,Paid assessment is £25; avoid price-first overall presentation
+Headline,Diagnosis Before Exercises,26,Project_Master_Context_v1.md §4; lessons.html,Medical ambiguity when RSA combinations vary,Reject,Standalone diagnosis is not explicitly nonmedical; use assessment wording instead
+Headline,Find What Is Holding You Back,29,developing-singers.html; book-online.html,May imply certain identification for every singer,Revise,Avoid universal outcome and unspecified vocal context
+Headline,Private Coaching On Teams,25,book-online.html; Project_Master_Context_v1.md §5,Brand and service accuracy require final review,Keep,Private live coaching through Teams
+Headline,One-to-One With Matt,20,README.md; book-online.html,No material claim issue identified,Keep,Owner-delivered individual coaching
+Headline,Contemporary Singing Coach,26,book-online.html audience,No material claim issue identified,Keep,Current genre focus
+Headline,Coaching For Singers 16+,24,book-online.html eligibility,Must not obscure guardian purchase for 16–17,Keep,Landing page states guardian requirement
+Headline,Work On A Real Song,19,lessons.html; Project_Master_Context_v1.md §4,Could promise specific Consultation content,Revise,Song work supported for wider coaching not guaranteed for every Consultation
+Headline,Stop Guessing With Exercises,28,Project_Master_Context_v1.md §4; lessons.html,Could imply guaranteed outcome,Revise,Use nonpromissory assessment language
+Headline,Build Range And Consistency,27,developing-singers.html,Could imply universal results,Reject,No guaranteed outcome
+Headline,Feel Stuck With Your Voice?,27,developing-singers.html; lessons.html,Ensure editorial and personal-attribute review,Keep,Question describes a coaching concern without medical claim
+Headline,Private Online Vocal Coach,26,README.md; book-online.html,No material claim issue identified,Keep,Describes delivery and service
+Headline,Book Your Vocal Assessment,26,book-online.html Consultation,Payment clarity must be preserved in combinations,Keep,Landing clearly describes paid assessment
+Headline,Keep Your Recognisable Sound,28,Project_Master_Context_v1.md §4; lessons.html,May imply guaranteed outcome,Revise,Use language describing intent without promising preservation
+Description,Find the cause behind recurring vocal problems before choosing exercises. Live on Teams.,88,book-online.html; lessons.html,May imply certain diagnosis and medical interpretation,Reject,Rewrite as individual nonmedical vocal-coaching assessment without guaranteed cause
+Description,£25 for a private 30-minute vocal assessment and recommendation with Matt Thompson.,83,book-online.html Consultation,Verify live price and policy review,Keep,Accurately states paid service
+Description,For contemporary and popular singers aged 16+. Work on your own voice in real music.,84,book-online.html; lessons.html,Guardian condition and Consultation-specific scope require review,Revise,Real-song work is broader coaching and is not guaranteed in Consultation
+Description,Book a paid Consultation online. Private coaching and longer development are available.,87,book-online.html services,Ensure destination and paid form function,Keep,Correct service hierarchy without guaranteed result
+Callout,Live On Microsoft Teams,23,book-online.html delivery,Brand and live availability review pending,Keep,Describes delivery
+Callout,Owner-Delivered Coaching,24,Project_Master_Context_v1.md §4; README.md,Editorial review pending,Keep,Owner-delivered service
+Callout,Contemporary & Popular,22,book-online.html audience,Editorial symbol review pending,Keep,Supported genre scope
+Callout,For Singers Aged 16+,20,book-online.html eligibility,Guardian purchase condition on destination,Keep,Age requirement stated on destination
+Callout,One-To-One Online,17,README.md delivery,Editorial review pending,Keep,Individual online service
+Callout,No Generic Curriculum,21,development-programme.html,Could imply every service has a formal curriculum,Revise,Programme claim is specific; qualify context or omit
+Sitelink,How Coaching Works,18,lessons.html How the lesson works,Destination and route/device review required,Hold,Proposed URL https://singtheeasyway.com/lessons.html
+Sitelink,Pricing & Services,18,pricing.html Coaching services,Destination and route/device review required,Hold,Proposed URL https://singtheeasyway.com/pricing.html
+Sitelink,Client Feedback,15,testimonials.html Client reviews,Destination and route/device review required,Hold,Proposed URL https://singtheeasyway.com/testimonials.html; do not reproduce reviews as ad claims
+Sitelink,Development Programme,21,development-programme.html,Destination and route/device review required,Hold,Proposed URL https://singtheeasyway.com/development-programme.html
+Headline,Individual Vocal Assessment,27,book-online.html Consultation,Nonmedical wording; final policy review pending,Keep,Replacement for diagnosis headline
+Headline,Coaching Around Your Voice,26,lessons.html; book-online.html,Final policy review pending,Keep,Nonpromissory individual coaching
+Description,Explore private vocal coaching. An individual assessment and recommendation on Teams.,85,book-online.html Consultation,Verify live price and combinations; not medical diagnosis,Keep,Replacement makes coaching context explicit
