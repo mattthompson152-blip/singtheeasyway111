@@ -1,0 +1,16 @@
+keyword,proposed_match_type,group,rationale,status
+online vocal coach,Exact,Primary,Direct online coach intent,Provisional research only
+online vocal coaching,Exact,Primary,Direct online coaching intent,Provisional research only
+online singing lessons,Exact,Primary,Online lesson intent may include generic or child searches,Provisional research only
+singing lessons online,Exact,Primary,Online lesson intent may include generic or child searches,Provisional research only
+private singing lessons online,Exact,Primary,Private online singing intent,Provisional research only
+private vocal coach online,Exact,Primary,Private online coaching intent,Provisional research only
+online singing teacher,Exact,Primary,Online teacher intent may include school or children,Provisional research only
+vocal lessons online,Exact,Primary,Online lesson intent may include generic or child searches,Provisional research only
+online vocal coach,Phrase,Primary,Controlled phrase variant requires query review,Provisional research only
+online singing lessons,Phrase,Primary,Controlled phrase variant requires query review,Provisional research only
+singing coach online,Exact,Secondary,Direct coach intent for one refinement only,Provisional research only
+one to one singing lessons online,Exact,Secondary,Private lesson intent for one refinement only,Provisional research only
+virtual singing lessons,Exact,Secondary,Online lesson intent for one refinement only,Provisional research only
+private singing coach online,Exact,Secondary,Private online coach intent for one refinement only,Provisional research only
+vocal coaching lessons online,Exact,Secondary,Online coaching intent for one refinement only,Provisional research only
