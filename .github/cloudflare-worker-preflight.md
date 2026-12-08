@@ -32,3 +32,7 @@ other bundling differences. `unavailable` is a blocker.
 Even a match does not clear deployment. Privately verify the live settings,
 routes, Durable Object namespace and migration, secret binding preservation,
 and rollback plan immediately before any separately authorised deployment.
+The pinned Wrangler configuration defaults to replacing dashboard-managed
+plain-text variables with those in `wrangler.toml`; a variable sharing a
+secret's name can replace that secret. A matching binding name does not prove
+the secret value, namespace identity, or preservation of other settings.

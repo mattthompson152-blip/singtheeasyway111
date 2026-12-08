@@ -27,10 +27,7 @@ jobs:
           persist-credentials: false
       - name: Restrict source to approved diagnostic
         run: |
-          case "$GITHUB_REF" in
-            refs/heads/main|refs/heads/diagnostic/cloudflare-private-comparison) ;;
-            *) exit 1 ;;
-          esac
+          test "$GITHUB_REF" = refs/heads/main
           git merge-base --is-ancestor e758f84645844c001d8241901be539baba2f26f7 HEAD
           git diff --exit-code e758f84645844c001d8241901be539baba2f26f7 HEAD -- worker
       - name: Set up Node
