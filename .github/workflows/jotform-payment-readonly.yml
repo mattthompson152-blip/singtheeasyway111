@@ -1,0 +1,47 @@
+name: Jotform payment structure read-only inspection
+
+on:
+  workflow_dispatch:
+    inputs:
+      api_region:
+        description: Jotform API region for this account
+        type: choice
+        required: true
+        options:
+          - standard
+          - eu
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify the reviewed Worker baseline
+        run: |
+          git merge-base --is-ancestor e4a8f2bde6efebbe4a84af9df5a9cda89710b852 HEAD
+          git diff --exit-code e4a8f2bde6efebbe4a84af9df5a9cda89710b852 HEAD -- worker
+      - name: Check out reviewed draft mapping
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: c67c07c60a22ec837325c79a207e4f40bfca0553
+          path: .draft-mapping
+          persist-credentials: false
+      - name: Set up Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '24'
+      - name: Run redaction and selection tests
+        run: node --test .github/scripts/jotform-payment-readonly.test.mjs
+      - name: Inspect Jotform without printing submissions
+        env:
+          JOTFORM_READ_API_KEY: ${{ secrets.JOTFORM_READ_API_KEY }}
+          JOTFORM_API_REGION: ${{ inputs.api_region }}
+        run: node .github/scripts/jotform-payment-readonly.mjs

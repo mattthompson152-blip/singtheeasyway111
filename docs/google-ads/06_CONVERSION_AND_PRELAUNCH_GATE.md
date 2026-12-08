@@ -1,6 +1,6 @@
 # Conversion and prelaunch gate
 
-OWNER-SUPPLIED REPOSITORY CONTENT. **£0 spend unless every gate passes and Matt separately explicitly authorises launch.** A named event or code file is not proof of live measurement. A `thank-you.html` view is only a receipt-page view, not payment or confirmed appointment.
+OWNER-SUPPLIED REPOSITORY CONTENT. **Keep the existing owner-reported campaign paused and advertising spend £0** unless every gate passes and Matt separately explicitly authorises launch. A named event or code file is not proof of live measurement. A `thank-you.html` view is only a receipt-page view, not payment or confirmed appointment.
 
 ## Measurement hierarchy
 
@@ -18,13 +18,15 @@ OWNER-SUPPLIED REPOSITORY CONTENT. **£0 spend unless every gate passes and Matt
 | Development Programme enrolment | Separate downstream outcome | Verify actual commitment and current £1,400 price; not a Consultation primary. |
 | Attributed revenue | Separately reconciled reporting | Only after service, value, currency, consent and attribution are verified; never equate inferred revenue with paid Consultation count. |
 
-`generate_lead` is also sent by the Worker; ensure it and any duplicate native/imported action are not simultaneously primary for the same booking. GA4/Ads counting settings alone do not prove deduplication of events. Consent-denied bookings can remain valid business bookings without an analytics event; reconcile without inventing identities or counting them as observed conversions.
+`generate_lead` is also sent by the Worker for all mapped paid products, and `assets/js/main.js:249–267` defines a separate support-form `generate_lead` listener when its element exists; the current `contact.html` does not contain that element. Never use an undifferentiated `generate_lead` as this campaign's primary. Google documents that a custom goal can optimise secondary actions too, so merely marking calls or enquiries secondary is insufficient if included in a custom goal. Check campaign goal membership and fallback to account defaults. GA4/Ads counting settings alone do not prove event deduplication. Consent-denied bookings can remain valid business bookings without an analytics event; reconcile without inventing identities or counting them as observed conversions.
+
+The correct future primary is a **distinct service-specific verified event or demonstrably filtered conversion**, not an unfiltered import of all-service `booking_complete`. Google says Analytics UI event modifications cannot modify server-to-server Measurement Protocol events; do not assume a UI-only filter works. Under separately authorised work, assess emitting a distinct Consultation-only event in the same verification/dedupe path, or another officially supported approach; verify no parallel all-service action is optimised for the same transaction. Event names and the import path must be tested before they are relied on.
 
 ## Required external proof, not supplied
 
 - [ ] Correct GA4 property and stream, with `G-72QBZSZZBP` matched to the actual property by Matt, not assumed solely from code; correct Ads account linked to that property and auto-tagging verified.
 - [ ] Correct current Jotform paid form, booking product, status, amount and explicit GBP from actual payment evidence; no credentials or personal data shared in this pack.
-- [ ] One controlled end-to-end **paid £25 Consultation** test, independently reconciled against owner payment and booking records; capture timestamps, redacted transaction reference, service, value, currency and consent choice.
+- [ ] One separately authorised controlled end-to-end **paid £25 Consultation** test (a real booking/payment, not advertising spend), independently reconciled against owner payment and booking records; agree who bears/refunds any actual charge and capture timestamps, redacted transaction reference, service, value, currency and consent choice.
 - [ ] The actual GA4 `booking_complete` appears once with correct service, `25` and `GBP`; webhook redelivery/refresh/revisit does not duplicate it. Review the documented crash/retry dedupe window; observe Google Ads import and correct attribution when eligible rather than treating event receipt as attribution.
 - [ ] Verify unpaid/abandoned booking sends no primary event; analytics-denied booking works without analytics event; test acceptance, rejection and withdrawal and inspect all consent signals. Current UI grants analytics only and keeps advertising denied; no consent change is authorised here.
 - [ ] Verify current live worker configuration, payment status semantics, product map, hidden fields and event filtering. Current default £85/£700 differs from published £150/£1,400, and the code accepts absent payment currency while emitting GBP. Resolve only under separate authorisation.
@@ -37,7 +39,7 @@ OWNER-SUPPLIED REPOSITORY CONTENT. **£0 spend unless every gate passes and Matt
 - [ ] Landing and sitelinks meet strict consumer route separation; usable on mobile and desktop, crawlable and consistent with prices, policy, privacy and guardian rules.
 - [ ] Dated Keyword Planner export passes all internal thresholds, after at most one documented refinement; negative decisions and RSA combinations reviewed.
 - [ ] Google Ads policy and account settings verified: Search only, UK presence, English, networks off, automation off and proposed dates.
-- [ ] Billing reviewed and an enforceable £70 total or equivalent independently verified for this Search campaign and bidding choice, including the owner's total financial exposure. The daily average and end date alone are not caps.
-- [ ] Matt has reviewed the paused/non-published build and separately given explicit launch authorisation **after** every gate passes.
+- [ ] Matt confirms the proposed £70 total limit or explicitly approves a different maximum, and a compatible enforceable control is independently verified for this existing campaign and billing circumstances. The £10 daily average, seven/14 days, alerts and end date alone are not caps. Do not create a replacement campaign.
+- [ ] Matt has reviewed the **existing paused campaign**, its approvals, settings, budget and goals and separately given explicit launch authorisation **after** every gate passes.
 
 If any check fails or is missing: **no launch, £0 advertising spend**. Fixing protected systems, account settings or website content needs separate precise authorisation.

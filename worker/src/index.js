@@ -142,7 +142,15 @@ export async function handleRequest(request, env, deps = {}) {
   }
   if (!SUBMISSION_ID_RE.test(submissionId) || !FORM_ID_RE.test(formId)) return json(400, { status: 'bad_request' });
   if (formId !== config.formId) { log('wrong_form'); return json(400, { status: 'wrong_form' }); }
-  if (!config.jotformApiKey || !config.apiSecret || !config.productFieldName) { log('not_configured'); return json(500, { status: 'not_configured' }); }
+  if (!config.jotformApiKey || !config.apiSecret || !config.productFieldName) {
+    console.log(JSON.stringify({
+      outcome: 'not_configured',
+      jotform_api_key_present: Boolean(config.jotformApiKey),
+      ga4_api_secret_present: Boolean(config.apiSecret),
+      product_field_name_present: Boolean(config.productFieldName),
+    }));
+    return json(500, { status: 'not_configured' });
+  }
 
   const submission = await fetchSubmission(config, submissionId, fetchImpl);
   if (!submission) { log('verification_unavailable', submissionId); return json(502, { status: 'verification_unavailable' }); }

@@ -1,0 +1,55 @@
+name: Cloudflare Worker read-only preflight
+
+on:
+  workflow_dispatch:
+    inputs:
+      account_id:
+        description: Cloudflare account ID (32 hexadecimal characters)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Restrict source to approved diagnostic
+        run: |
+          test "$GITHUB_REF" = refs/heads/main
+          git merge-base --is-ancestor e758f84645844c001d8241901be539baba2f26f7 HEAD
+          git diff --exit-code e758f84645844c001d8241901be539baba2f26f7 HEAD -- worker
+      - name: Set up Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '24'
+      - name: Install dependencies and run tests
+        working-directory: worker
+        run: |
+          npm ci --no-audit --no-fund
+          npm test
+          python3 ../.github/scripts/test_cloudflare_worker_preflight.py
+      - name: Build comparison bundles without deploying
+        env:
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          set -eu
+          mkdir -p "$RUNNER_TEMP/baseline"
+          git archive 3b79abfd3db73149e6d6c058459e27bba9de5156 worker | tar -x -C "$RUNNER_TEMP/baseline"
+          ln -s "$GITHUB_WORKSPACE/worker/node_modules" "$RUNNER_TEMP/baseline/worker/node_modules"
+          (cd "$RUNNER_TEMP/baseline/worker" && ./node_modules/.bin/wrangler deploy --dry-run --no-upload-source-maps --outdir "$RUNNER_TEMP/baseline-bundle") >/dev/null
+          (cd worker && ./node_modules/.bin/wrangler deploy --dry-run --no-upload-source-maps --outdir "$RUNNER_TEMP/diagnostic-bundle") >/dev/null
+      - name: Compare live Worker using read-only API requests
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ inputs.account_id }}
+          BASELINE_BUNDLE: ${{ runner.temp }}/baseline-bundle/index.js
+          DIAGNOSTIC_BUNDLE: ${{ runner.temp }}/diagnostic-bundle/index.js
+        run: python3 .github/scripts/cloudflare_worker_preflight.py
