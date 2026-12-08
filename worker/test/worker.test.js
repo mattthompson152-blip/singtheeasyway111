@@ -216,12 +216,37 @@ test('responses never echo submission data', async () => {
   assert.deepEqual(Object.keys(body), ['status']);
 });
 
-test('product field name not configured -> Worker refuses to process', async () => {
-  const m = mocks(submission());
-  const env = { ...ENV, PRODUCT_FIELD_NAME: '' };
-  const res = await handleRequest(webhook(), env, { fetch: m.fetch, dedupe: dedupeClient(fakeNamespace()) });
-  assert.equal(res.status, 500);
-  assert.equal(m.calls.ga.length + m.calls.jotform, 0);
+test('not_configured logs only runtime presence flags and refuses to process', async () => {
+  const cases = [
+    [{ JOTFORM_API_KEY: '' }, [false, true, true]],
+    [{ GA4_API_SECRET: undefined }, [true, false, true]],
+    [{ PRODUCT_FIELD_NAME: '  ' }, [true, true, false]],
+    [{ JOTFORM_API_KEY: '', GA4_API_SECRET: '', PRODUCT_FIELD_NAME: '' }, [false, false, false]],
+  ];
+  for (const [overrides, [jotform, ga4, product]] of cases) {
+    const m = mocks(submission());
+    const lines = [];
+    const orig = console.log;
+    console.log = (...args) => lines.push(args);
+    try {
+      const res = await handleRequest(webhook(), { ...ENV, ...overrides }, {
+        fetch: m.fetch, dedupe: dedupeClient(fakeNamespace()),
+      });
+      assert.equal(res.status, 500);
+      assert.deepEqual(await res.json(), { status: 'not_configured' });
+      assert.equal(m.calls.ga.length + m.calls.jotform, 0);
+      assert.equal(lines.length, 1);
+      assert.equal(lines[0].length, 1);
+      assert.deepEqual(JSON.parse(lines[0][0]), {
+        outcome: 'not_configured',
+        jotform_api_key_present: jotform,
+        ga4_api_secret_present: ga4,
+        product_field_name_present: product,
+      });
+    } finally {
+      console.log = orig;
+    }
+  }
 });
 
 test('product field missing from verified submission -> needs_review, nothing sent', async () => {
