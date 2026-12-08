@@ -26,8 +26,12 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - name: Restrict source to approved diagnostic
+        id: authorized
         run: |
-          test "$GITHUB_REF" = refs/heads/main
+          case "$GITHUB_REF" in
+            refs/heads/main|refs/heads/diagnostic/booking-deploy-preparation) ;;
+            *) exit 1 ;;
+          esac
           git merge-base --is-ancestor e758f84645844c001d8241901be539baba2f26f7 HEAD
           git diff --exit-code e758f84645844c001d8241901be539baba2f26f7 HEAD -- worker
       - name: Set up Node
@@ -40,6 +44,7 @@ jobs:
           npm ci --no-audit --no-fund
           npm test
           python3 ../.github/scripts/test_cloudflare_worker_preflight.py
+          python3 ../.github/scripts/test_worker_preservation_probe.py
       - name: Build comparison bundles without deploying
         env:
           WRANGLER_SEND_METRICS: 'false'
@@ -51,6 +56,7 @@ jobs:
           (cd "$RUNNER_TEMP/baseline/worker" && ./node_modules/.bin/wrangler deploy --dry-run --no-upload-source-maps --outdir "$RUNNER_TEMP/baseline-bundle") >/dev/null
           (cd worker && ./node_modules/.bin/wrangler deploy --dry-run --no-upload-source-maps --outdir "$RUNNER_TEMP/diagnostic-bundle") >/dev/null
       - name: Compare live Worker using read-only API requests
+        id: compare
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ inputs.account_id }}
@@ -58,3 +64,11 @@ jobs:
           DIAGNOSTIC_BUNDLE: ${{ runner.temp }}/diagnostic-bundle/index.js
           REPORT_PUBLIC_KEY: ${{ inputs.report_public_key }}
         run: python3 .github/scripts/cloudflare_worker_preflight.py
+      - name: Privately inspect preservation and byte differences
+        if: ${{ always() && steps.authorized.outcome == 'success' && (steps.compare.outcome == 'success' || steps.compare.outcome == 'failure') && inputs.report_public_key != '' }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ inputs.account_id }}
+          BASELINE_BUNDLE: ${{ runner.temp }}/baseline-bundle/index.js
+          REPORT_PUBLIC_KEY: ${{ inputs.report_public_key }}
+        run: python3 .github/scripts/worker_preservation_probe.py
