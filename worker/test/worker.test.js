@@ -70,7 +70,10 @@ test('isPaymentVerified: paid true; missing payment block false', () => {
 });
 
 const products = [
-  ['Consultation', 'consultation', 25], ['Single Lesson', 'single_lesson', 85], ['Development Programme', 'development_programme', 700],
+  ['Consultation', 'consultation', 25],
+  ['Single Lesson', 'single_lesson', 150],
+  ['Private Vocal Coaching', 'single_lesson', 150],
+  ['Development Programme', 'development_programme', 1400],
 ];
 for (const [label, type, value] of products) {
   test(`product ${label} -> ${type} ${value} GBP, txn id = submission id`, async () => {
@@ -89,6 +92,41 @@ for (const [label, type, value] of products) {
     }
   });
 }
+
+test('one Booking Options payment field identifies each mapped service', async () => {
+  for (const [label, type, value] of products) {
+    const sub = submission({ answers: {
+      3: { ...payment('COMPLETED', {}, `${value}.00 GBP`, `${label} (Qty: 1)`), name: 'bookingOptions' },
+    } });
+    delete sub.answers[4];
+    const { body, calls } = await run(sub);
+    assert.equal(body.status, 'sent');
+    assert.equal(calls.ga[0].events[0].params.booking_type, type);
+    assert.equal(calls.ga[0].events[0].params.value, value);
+  }
+});
+
+test('obsolete product amounts fail closed', async () => {
+  for (const [label, value] of [['Single Lesson', 85], ['Private Vocal Coaching', 85], ['Development Programme', 700]]) {
+    const sub = submission({ answers: {
+      3: { name: 'bookingOptions', answer: label },
+      4: payment('COMPLETED', {}, `${value}.00 GBP`, `${label} (Qty: 1)`),
+    } });
+    const { body, calls } = await run(sub);
+    assert.equal(body.status, 'needs_review');
+    assert.equal(calls.ga.length, 0);
+  }
+});
+
+test('unmapped professional coaching fails closed', async () => {
+  const sub = submission({ answers: {
+    3: { name: 'bookingOptions', answer: 'Professional Coaching' },
+    4: payment('COMPLETED', {}, '250.00 GBP', 'Professional Coaching (Qty: 1)'),
+  } });
+  const { body, calls } = await run(sub);
+  assert.equal(body.status, 'needs_review');
+  assert.equal(calls.ga.length, 0);
+});
 
 test('amount mismatch -> needs_review, nothing sent', async () => {
   const sub = submission({ answers: { 4: payment('COMPLETED', {}, '85.00 GBP') } });

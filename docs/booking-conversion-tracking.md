@@ -24,10 +24,10 @@ The repo root has a `CNAME` (`singtheeasyway.com`) and no `wrangler.toml`, `netl
    | Booking Option | booking_type | value |
    | --- | --- | --- |
    | Consultation | `consultation` | 25 |
-   | Single Lesson | `single_lesson` | 85 |
-   | Development Programme | `development_programme` | 700 |
+   | Single Lesson or Private Vocal Coaching | `single_lesson` | 150 |
+   | Development Programme | `development_programme` | 1400 |
 
-   Currency is `GBP`. `PRODUCT_MAP_JSON` shape: `{"consultation":{"labels":["Consultation"],"booking_type":"consultation","value":25}, ...}`. An invalid override is ignored (defaults apply).
+   These are case-insensitive match strings, not verified Jotform option labels. Confirm the exact Booking Options product labels and the verified submission format before deployment. `single_lesson` remains the existing event identifier for Private Vocal Coaching. Professional Artist Coaching is separately scoped from £250 and has no fixed-price mapping here; an unknown product is `needs_review`. Currency is `GBP`. `PRODUCT_MAP_JSON` shape: `{"consultation":{"labels":["Consultation"],"booking_type":"consultation","value":25}, ...}`. An invalid override is ignored (defaults apply).
 7. Consent, decided server-side from the verified record's hidden fields:
    - `analytics_consent` != `1`: no GA4 event; outcome `no_consent` stored permanently.
    - `1` with valid `ga_client_id` and `ga_session_id` (and `ga_session_number` if present): `booking_complete` and `generate_lead` are sent via Measurement Protocol with the genuine `client_id`, and in event params `session_id`, `session_number`, `engagement_time_msec: 1`, `transaction_id` (submission ID), `booking_type`, `value`, `currency`, `form_id`, `conversion_location: "jotform_webhook"`. The MP `consent` object has `ad_user_data` / `ad_personalization` = `GRANTED` only if `ads_consent` = `1`, else `DENIED`.
@@ -119,14 +119,14 @@ Remove the webhook in Jotform; `npx wrangler rollback` or delete the Worker; rev
 
 `cd worker && npm install && npm test` (Node `node:test`; real SQLite via `node:sqlite` behind the production Durable Object class; jsdom for the client link tests). Plus `python3 assets/scripts/check-site.py`.
 
-## Owner test script (three real paid bookings)
+## Owner test script (three real paid bookings, only if separately authorised)
 
 Use a browser with analytics consent accepted. Check GA4 DebugView/Realtime after each.
 
 | Booking | Expected `booking_complete` | transaction_id |
 | --- | --- | --- |
 | Consultation (£25) | `booking_type=consultation`, `value=25`, `currency=GBP` | a unique Jotform submission ID |
-| Single Lesson (£85) | `single_lesson`, `85`, `GBP` | a different unique ID |
-| Development Programme (£700) | `development_programme`, `700`, `GBP` | a different unique ID |
+| Private Vocal Coaching (£150) | `single_lesson`, `150`, `GBP` | a different unique ID |
+| Development Programme (£1,400) | `development_programme`, `1400`, `GBP` | a different unique ID |
 
 Each should also produce exactly one `generate_lead` with the same ID. Then check: refresh `/thank-you.html` -> no new event; revisit -> none; open `/thank-you.html` manually -> none; Resend the webhook -> no second event (`duplicate`); decline analytics, book and pay -> booking works, no GA4 event (`no_consent`); an abandoned/unpaid checkout -> no event (`unpaid_or_unverified`).

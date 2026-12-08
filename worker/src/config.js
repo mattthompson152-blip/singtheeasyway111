@@ -24,8 +24,8 @@ export const HIDDEN_FIELDS = {
 // PRODUCT_MAP_JSON using the same shape.
 export const DEFAULT_PRODUCT_MAP = {
   consultation: { labels: ['Consultation'], booking_type: 'consultation', value: 25 },
-  single_lesson: { labels: ['Single Lesson'], booking_type: 'single_lesson', value: 85 },
-  development_programme: { labels: ['Development Programme'], booking_type: 'development_programme', value: 700 },
+  single_lesson: { labels: ['Single Lesson', 'Private Vocal Coaching'], booking_type: 'single_lesson', value: 150 },
+  development_programme: { labels: ['Development Programme'], booking_type: 'development_programme', value: 1400 },
 };
 
 function validProductMap(map) {
