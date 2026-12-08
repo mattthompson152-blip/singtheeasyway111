@@ -5,15 +5,13 @@
 // do that. One object exists per dedupe key (submission ID, or
 // "<submission ID>:lead").
 //
-// States: pending -> sent | no_consent | needs_review | consented_missing_identifiers
+// States: pending -> sent | delivery_uncertain | no_consent | needs_review | consented_missing_identifiers
 // Only the key, outcome, booking type and timestamp are stored. No personal data.
 
-export const TERMINAL = ['sent', 'no_consent', 'needs_review', 'consented_missing_identifiers'];
+export const TERMINAL = ['sent', 'delivery_uncertain', 'no_consent', 'needs_review', 'consented_missing_identifiers'];
 
-// A `pending` claim older than this is treated as abandoned (Worker crashed
-// between claim and release) so a retry can proceed. Honest limitation: if GA4
-// accepted the event but the Worker died before marking it `sent`, a retry
-// after this window can send it once more.
+// A stale pending claim may have been sent before a crash. It requires review
+// rather than an automatic retry, which could create a duplicate event.
 export const PENDING_TTL_MS = 2 * 60 * 1000;
 
 export class DedupeStore {
@@ -32,8 +30,8 @@ export class DedupeStore {
     const existing = this.row(key);
     if (existing) {
       if (existing.outcome === 'pending' && this.now() - existing.ts > PENDING_TTL_MS) {
-        this.sql.exec('UPDATE dedupe SET ts = ? WHERE key = ?', this.now(), key);
-        return { claimed: true };
+        this.sql.exec("UPDATE dedupe SET outcome = 'delivery_uncertain', ts = ? WHERE key = ? AND outcome = 'pending'", this.now(), key);
+        return { claimed: false, state: 'delivery_uncertain' };
       }
       return { claimed: false, state: existing.outcome };
     }
@@ -44,12 +42,7 @@ export class DedupeStore {
   finalize(key, outcome, bookingType = null) {
     if (!TERMINAL.includes(outcome)) throw new Error('invalid outcome');
     this.sql.exec("UPDATE dedupe SET outcome = ?, booking_type = ?, ts = ? WHERE key = ? AND outcome = 'pending'", outcome, bookingType, this.now(), key);
-    return { ok: true };
-  }
-
-  release(key) {
-    this.sql.exec("DELETE FROM dedupe WHERE key = ? AND outcome = 'pending'", key);
-    return { ok: true };
+    return { ok: this.row(key)?.outcome === outcome };
   }
 }
 
@@ -66,7 +59,6 @@ export class SubmissionDedupe {
     let result;
     if (url.pathname === '/claim') result = this.store.claim(key);
     else if (url.pathname === '/finalize') result = this.store.finalize(key, body.outcome, body.booking_type || null);
-    else if (url.pathname === '/release') result = this.store.release(key);
     else return new Response('not found', { status: 404 });
     return Response.json(result);
   }
@@ -82,6 +74,5 @@ export function dedupeClient(namespace) {
   return {
     claim: (key) => call('/claim', { key }),
     finalize: (key, outcome, booking_type) => call('/finalize', { key, outcome, booking_type }),
-    release: (key) => call('/release', { key }),
   };
 }

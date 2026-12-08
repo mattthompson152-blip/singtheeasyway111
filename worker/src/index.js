@@ -81,7 +81,7 @@ export function identifyProduct(submission, config) {
 function amountMatches(submission, product) {
   const d = getPaymentDetails(submission);
   if (d.amount === null || Math.abs(d.amount - product.value) > 0.001) return false;
-  if (d.currency && d.currency !== CURRENCY) return false;
+  if (d.currency !== CURRENCY) return false;
   return true;
 }
 
@@ -100,19 +100,19 @@ async function fetchSubmission(config, submissionId, fetchImpl) {
 
 async function sendOnce(dedupe, key, config, payload, bookingType, fetchImpl) {
   const claim = await dedupe.claim(key);
-  if (!claim.claimed) return claim.state === 'pending' ? 'in_progress' : 'duplicate';
+  if (!claim.claimed) return claim.state === 'pending' ? 'in_progress' : claim.state === 'delivery_uncertain' ? 'delivery_uncertain' : 'duplicate';
   const ok = await sendEvent(config, payload, fetchImpl);
   if (!ok) {
-    await dedupe.release(key); // non-2xx: allow a retry to succeed
-    return 'ga4_error';
+    await dedupe.finalize(key, 'delivery_uncertain', bookingType);
+    return 'delivery_uncertain';
   }
-  await dedupe.finalize(key, 'sent', bookingType);
-  return 'sent';
+  const final = await dedupe.finalize(key, 'sent', bookingType);
+  return final.ok ? 'sent' : 'delivery_uncertain';
 }
 
 async function terminal(dedupe, key, outcome, bookingType) {
   const claim = await dedupe.claim(key);
-  if (!claim.claimed) return claim.state === 'pending' ? 'in_progress' : 'duplicate';
+  if (!claim.claimed) return claim.state === 'pending' ? 'in_progress' : claim.state === 'delivery_uncertain' ? 'delivery_uncertain' : 'duplicate';
   await dedupe.finalize(key, outcome, bookingType || null);
   return outcome;
 }
@@ -151,6 +151,7 @@ export async function handleRequest(request, env, deps = {}) {
     }));
     return json(500, { status: 'not_configured' });
   }
+  if (!config.productMap) { log('invalid_product_map'); return json(500, { status: 'invalid_product_map' }); }
 
   const submission = await fetchSubmission(config, submissionId, fetchImpl);
   if (!submission) { log('verification_unavailable', submissionId); return json(502, { status: 'verification_unavailable' }); }
@@ -194,11 +195,11 @@ export async function handleRequest(request, env, deps = {}) {
   ];
 
   let status = 'duplicate';
-  if (results.includes('ga4_error')) status = 'ga4_error';
+  if (results.includes('delivery_uncertain')) status = 'delivery_uncertain';
   else if (results.includes('sent')) status = 'sent';
   else if (results.includes('in_progress')) status = 'in_progress';
   log(status, submissionId);
-  return json(status === 'ga4_error' ? 502 : 200, { status });
+  return json(status === 'delivery_uncertain' ? 502 : 200, { status });
 }
 
 export default {

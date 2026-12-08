@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { handleRequest } from '../src/index.js';
-import { dedupeClient } from '../src/dedupe.js';
+import { dedupeClient, PENDING_TTL_MS } from '../src/dedupe.js';
 import { isPaymentVerified } from '../src/payment.js';
 import { EVENT_PARAM_WHITELIST, PAYLOAD_KEY_WHITELIST } from '../src/ga4.js';
 import { ENV, SECRET, SID, fakeNamespace, payment, submission, webhook, mocks } from './helpers.js';
@@ -71,7 +71,6 @@ test('isPaymentVerified: paid true; missing payment block false', () => {
 
 const products = [
   ['Consultation', 'consultation', 25],
-  ['Single Lesson', 'single_lesson', 150],
   ['Private Vocal Coaching', 'single_lesson', 150],
   ['Development Programme', 'development_programme', 1400],
 ];
@@ -118,14 +117,16 @@ test('obsolete product amounts fail closed', async () => {
   }
 });
 
-test('unmapped professional coaching fails closed', async () => {
-  const sub = submission({ answers: {
-    3: { name: 'bookingOptions', answer: 'Professional Coaching' },
-    4: payment('COMPLETED', {}, '250.00 GBP', 'Professional Coaching (Qty: 1)'),
-  } });
-  const { body, calls } = await run(sub);
-  assert.equal(body.status, 'needs_review');
-  assert.equal(calls.ga.length, 0);
+test('unverified legacy and professional labels fail closed', async () => {
+  for (const label of ['Single Lesson', 'Professional Coaching']) {
+    const sub = submission({ answers: {
+      3: { name: 'bookingOptions', answer: label },
+      4: payment('COMPLETED', {}, '150.00 GBP', `${label} (Qty: 1)`),
+    } });
+    const { body, calls } = await run(sub);
+    assert.equal(body.status, 'needs_review');
+    assert.equal(calls.ga.length, 0);
+  }
 });
 
 test('amount mismatch -> needs_review, nothing sent', async () => {
@@ -133,6 +134,39 @@ test('amount mismatch -> needs_review, nothing sent', async () => {
   const { body, calls } = await run(sub);
   assert.equal(body.status, 'needs_review');
   assert.equal(calls.ga.length, 0);
+});
+
+test('missing or non-GBP payment currency -> needs_review, nothing sent', async () => {
+  for (const total of ['25.00', '25.00 USD', '25.00 EUR']) {
+    const sub = submission({ answers: { 4: payment('COMPLETED', {}, total) } });
+    const { body, calls } = await run(sub);
+    assert.equal(body.status, 'needs_review');
+    assert.equal(calls.ga.length, 0);
+  }
+  const conflicting = submission({ answers: { 4: payment('COMPLETED', { currency: 'USD' }) } });
+  const result = await run(conflicting);
+  assert.equal(result.body.status, 'needs_review');
+  assert.equal(result.calls.ga.length, 0);
+  const explicitGBP = submission({ answers: { 4: payment('COMPLETED', { currency: 'GBP' }, '25.00') } });
+  assert.equal((await run(explicitGBP)).body.status, 'sent');
+});
+
+test('invalid or outdated product-map override fails closed', async () => {
+  const overrides = [
+    '{',
+    JSON.stringify({ consultation: { labels: ['Consultation'], booking_type: 'consultation', value: 85 } }),
+    JSON.stringify({ other: { labels: ['Professional Coaching'], booking_type: 'professional', value: 250 } }),
+    JSON.stringify({ consultation: { labels: ['Professional Coaching'], booking_type: 'consultation', value: 25 } }),
+  ];
+  for (const override of overrides) {
+    const m = mocks(submission());
+    const res = await handleRequest(webhook(), { ...ENV, PRODUCT_MAP_JSON: override }, {
+      fetch: m.fetch, dedupe: dedupeClient(fakeNamespace()),
+    });
+    assert.equal(res.status, 500);
+    assert.deepEqual(await res.json(), { status: 'invalid_product_map' });
+    assert.equal(m.calls.ga.length + m.calls.jotform, 0);
+  }
 });
 
 test('unknown product -> needs_review, nothing sent', async () => {
@@ -223,17 +257,50 @@ test('concurrent duplicate deliveries -> exactly one GA4 send each', async () =>
   assert.deepEqual(names, ['booking_complete', 'generate_lead']);
 });
 
-test('GA4 failure releases pending and retry succeeds', async () => {
+test('ambiguous GA4 delivery is retained for review, not resent on webhook retry', async () => {
   const ns = fakeNamespace();
   let fail = true;
-  const m = mocks(submission(), { ga: () => (fail ? 500 : 204) });
+  const m = mocks(submission(), { ga: () => {
+    if (fail) throw new Error('connection lost after request');
+    return 204;
+  } });
   const deps = { fetch: m.fetch, dedupe: dedupeClient(ns) };
   const first = await handleRequest(webhook(), ENV, deps);
   assert.equal(first.status, 502);
+  assert.equal((await first.json()).status, 'delivery_uncertain');
   fail = false;
   const second = await handleRequest(webhook(), ENV, deps);
-  assert.equal((await second.json()).status, 'sent');
-  assert.equal(m.calls.ga.filter((c) => c.events[0].name === 'booking_complete').length, 2); // 1 failed + 1 ok
+  assert.equal((await second.json()).status, 'delivery_uncertain');
+  assert.equal(m.calls.ga.filter((c) => c.events[0].name === 'booking_complete').length, 1);
+});
+
+test('GA4 non-2xx response does not trigger an automatic resend', async () => {
+  const ns = fakeNamespace();
+  const m = mocks(submission(), { ga: 500 });
+  const deps = { fetch: m.fetch, dedupe: dedupeClient(ns) };
+  assert.equal((await (await handleRequest(webhook(), ENV, deps)).json()).status, 'delivery_uncertain');
+  assert.equal((await (await handleRequest(webhook(), ENV, deps)).json()).status, 'delivery_uncertain');
+  assert.equal(m.calls.ga.filter((c) => c.events[0].name === 'booking_complete').length, 1);
+});
+
+test('stale pending claim after a crash is not automatically resent', async () => {
+  const ns = fakeNamespace();
+  const dedupe = dedupeClient(ns);
+  const realNow = Date.now;
+  let now = realNow();
+  Date.now = () => now;
+  try {
+    assert.equal((await dedupe.claim(SID)).claimed, true);
+    now += PENDING_TTL_MS + 1;
+    const m = mocks(submission());
+    const res = await handleRequest(webhook(), ENV, { fetch: m.fetch, dedupe });
+    assert.equal((await res.json()).status, 'delivery_uncertain');
+    assert.equal(m.calls.ga.filter((c) => c.events[0].name === 'booking_complete').length, 0);
+    assert.equal((await dedupe.claim(SID)).state, 'delivery_uncertain');
+    assert.equal((await dedupe.finalize(SID, 'sent', 'consultation')).ok, false);
+  } finally {
+    Date.now = realNow;
+  }
 });
 
 test('logs contain no payload/personal data', async () => {
