@@ -26,12 +26,14 @@ write operations without separate owner authorisation.
   including observability, placement, limits, logging, compatibility and
   subdomain/preview configuration. Absence from one API response is not proof
   of a default or of preservation.
-- The current source's default product map uses £85 for Single Lesson and
-  £700 for Development Programme, while current governance specifies £150
-  and £1,400. No `PRODUCT_MAP_JSON` binding appeared in the read-only
-  comparison. The Worker can therefore reject otherwise verified bookings or
-  fail to match current labels. The diagnostic only logs configuration
-  presence; it does not repair this mismatch or prove conversions work.
+- The observed live baseline uses £85 for Single Lesson and £700 for the
+  Development Programme, while current governance specifies £150 and £1,400.
+  Draft PR #51 proposes those corrected values and preserves Consultation at
+  £25. It is not deployed; confirm its merge and actual deployed version
+  before considering the price correction active. The exact Jotform option
+  labels and submission shape remain unverified. No `PRODUCT_MAP_JSON`
+  binding appeared in the read-only comparison; recheck it before release.
+  The diagnostic alone does not repair this mismatch or prove conversions work.
 
 ## Smallest candidate method
 
@@ -43,12 +45,15 @@ prefer a two-stage, version-based release over an immediate `wrangler deploy`:
    version immediately before making changes. Stop on any drift. Confirm the
    existing credential has only the required scope for each authorised stage;
    read access does not prove upload or deployment permission.
-2. With the pinned lockfile and approved diagnostic source, build using
+2. With the pinned lockfile and the approved source, build using
    `wrangler versions upload --dry-run --keep-vars --strict
    --no-upload-source-maps`. Compare its bundle to the approved diagnostic.
    This is a local build, not a preservation proof. On 8 December 2026 its
    bundle matched the corresponding diagnostic `deploy --dry-run` byte for
-   byte; repeat after any source or toolchain change.
+   byte; repeat after any source or toolchain change. The preflight accepts
+   the original diagnostic or the exact mapping and test blobs reviewed in
+   PR #51; any other Worker change remains blocked. Passing this source check
+   is not approval to deploy either version.
 3. Only with explicit authority for an upload, use
    `wrangler versions upload --keep-vars --strict --no-upload-source-maps`
    to create an inactive version. Upload itself is a Cloudflare write, even

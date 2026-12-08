@@ -29,8 +29,7 @@ jobs:
         id: authorized
         run: |
           test "$GITHUB_REF" = refs/heads/main
-          git merge-base --is-ancestor e758f84645844c001d8241901be539baba2f26f7 HEAD
-          git diff --exit-code e758f84645844c001d8241901be539baba2f26f7 HEAD -- worker
+          bash .github/scripts/check_approved_worker.sh
       - name: Set up Node
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
@@ -42,6 +41,7 @@ jobs:
           npm test
           python3 ../.github/scripts/test_cloudflare_worker_preflight.py
           python3 ../.github/scripts/test_worker_preservation_probe.py
+          python3 ../.github/scripts/test_check_approved_worker.py
       - name: Build comparison bundles without deploying
         env:
           WRANGLER_SEND_METRICS: 'false'
