@@ -8,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import urllib.error
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -35,6 +36,20 @@ class PreservationProbeTests(unittest.TestCase):
              patch.object(probe.preflight, "active_version", return_value=VERSION):
             with self.assertRaises(probe.preflight.PreflightError):
                 probe.make_report("token", "0" * 32, b"baseline")
+
+    def test_denied_read_records_status_without_token_or_response(self):
+        class FakeOpener:
+            def open(self, request, timeout):
+                self.request = request
+                raise urllib.error.HTTPError(request.full_url, 403, "PRIVATE_RESPONSE", None, None)
+
+        opener = FakeOpener()
+        with patch.object(probe.urllib.request, "build_opener", return_value=opener), \
+             contextlib.redirect_stdout(io.StringIO()) as output:
+            result = probe.read("/restricted", "PRIVATE_TOKEN")
+        self.assertEqual(opener.request.get_method(), "GET")
+        self.assertEqual(result, {"status": "http_403"})
+        self.assertNotIn("PRIVATE", output.getvalue() + json.dumps(result))
 
     def test_encrypt_round_trip_does_not_log_private_contents(self):
         report = {"diff": "PRIVATE_CODE", "setting": "PRIVATE_SETTING"}

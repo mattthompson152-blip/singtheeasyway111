@@ -40,7 +40,8 @@ def make_report(token, account, baseline):
         raise preflight.PreflightError("Version metadata did not match active deployment")
     modules = version.get("modules")
     main = version.get("main_module")
-    if not isinstance(main, str) or not isinstance(modules, list) or len(modules) != 1 or modules[0].get("name") != main:
+    if (not isinstance(main, str) or not isinstance(modules, list) or len(modules) != 1
+            or not isinstance(modules[0], dict) or modules[0].get("name") != main):
         raise preflight.PreflightError("Live module cannot be compared safely")
     live = base64.b64decode(modules[0]["content_base64"], validate=True).decode("utf-8")
     local = baseline.decode("utf-8")

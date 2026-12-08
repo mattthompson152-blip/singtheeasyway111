@@ -36,3 +36,38 @@ The pinned Wrangler configuration defaults to replacing dashboard-managed
 plain-text variables with those in `wrangler.toml`; a variable sharing a
 secret's name can replace that secret. A matching binding name does not prove
 the secret value, namespace identity, or preservation of other settings.
+
+The additional `ENCRYPTED_PRESERVATION_REPORT` is an authenticated
+AES-256-GCM envelope whose random key is encrypted with the same RSA public key
+using OAEP SHA-256. It contains the private byte diff and configuration
+evidence. Never print its plaintext in Actions logs or commit it. The probe
+reads only one page of each collection and records failed requests; neither
+missing responses nor a truncated collection establish absence. The
+preservation report is evidence for manual review, not a deployment gate.
+See `cloudflare-worker-deployment-preparation.md` for the deployment and
+rollback review.
+
+To decrypt it locally, put only the base64 value after
+`ENCRYPTED_PRESERVATION_REPORT:` in `report.b64` in the same private directory
+as `private.pem`, then run this there:
+
+```sh
+umask 077
+node <<'NODE'
+const fs = require('node:fs'), crypto = require('node:crypto');
+const e = JSON.parse(Buffer.from(fs.readFileSync('report.b64', 'utf8').trim(), 'base64'));
+const key = crypto.privateDecrypt({
+  key: fs.readFileSync('private.pem'), oaepHash: 'sha256',
+  padding: crypto.constants.RSA_PKCS1_OAEP_PADDING,
+}, Buffer.from(e.key, 'base64'));
+const decipher = crypto.createDecipheriv('aes-256-gcm', key, Buffer.from(e.iv, 'base64'));
+decipher.setAuthTag(Buffer.from(e.tag, 'base64'));
+fs.writeFileSync('report.json',
+  Buffer.concat([decipher.update(Buffer.from(e.ciphertext, 'base64')), decipher.final()]),
+  { mode: 0o600 });
+NODE
+```
+
+Treat the decrypted report as sensitive: it contains source differences and
+configuration, and may contain private metadata. Review it only in a private
+environment; securely dispose of the key and plaintext when no longer needed.
