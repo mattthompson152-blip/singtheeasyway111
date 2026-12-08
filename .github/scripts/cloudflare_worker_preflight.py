@@ -6,7 +6,9 @@ import json
 import os
 from pathlib import Path
 import re
+import subprocess
 import sys
+import tempfile
 import tomllib
 import urllib.error
 import urllib.request
@@ -128,6 +130,61 @@ def inspect_version(version, expected_id, config, baseline, diagnostic):
     return messages, blockers
 
 
+def private_report(version, baseline, diagnostic):
+    usage = version.get("usage_model")
+    usage = usage if isinstance(usage, str) and usage in ("standard", "bundled", "unbound") else (
+        "absent" if "usage_model" not in version else "null" if usage is None else "other"
+    )
+    comparison = "unavailable"
+    modules = version.get("modules")
+    main_module = version.get("main_module")
+    if (isinstance(main_module, str) and isinstance(modules, list) and len(modules) == 1
+            and isinstance(modules[0], dict) and modules[0].get("name") == main_module):
+        try:
+            live = base64.b64decode(modules[0]["content_base64"], validate=True)
+            if live == baseline:
+                comparison = "baseline_exact"
+            elif live == diagnostic:
+                comparison = "diagnostic_exact"
+            else:
+                data = json.dumps({
+                    "live": live.decode("utf-8"),
+                    "baseline": baseline.decode("utf-8"),
+                    "diagnostic": diagnostic.decode("utf-8"),
+                })
+                result = subprocess.run(
+                    ["node", str(Path(__file__).with_name("normalize_worker_bundle.cjs"))],
+                    input=data, text=True, capture_output=True, timeout=30, check=False,
+                )
+                if result.returncode == 0 and result.stdout in ("baseline", "diagnostic", "both", "different"):
+                    comparison = "normalized_" + result.stdout
+        except (KeyError, TypeError, ValueError, UnicodeDecodeError, binascii.Error, OSError, subprocess.TimeoutExpired):
+            pass
+    return {"version": version["id"], "usage_model": usage, "comparison": comparison}
+
+
+def encrypt_report(report, encoded_key):
+    try:
+        key = base64.b64decode(encoded_key, validate=True)
+        if len(key) > 4096:
+            raise ValueError("Public key is too large")
+        with tempfile.TemporaryDirectory() as directory:
+            key_path = Path(directory) / "report-public.pem"
+            key_path.write_bytes(key)
+            result = subprocess.run(
+                ["openssl", "pkeyutl", "-encrypt", "-pubin", "-inkey", str(key_path),
+                 "-pkeyopt", "rsa_padding_mode:oaep", "-pkeyopt", "rsa_oaep_md:sha256",
+                 "-pkeyopt", "rsa_mgf1_md:sha256"],
+                input=json.dumps(report, separators=(",", ":")).encode(),
+                capture_output=True, timeout=30, check=False,
+            )
+        if result.returncode != 0 or not result.stdout:
+            raise ValueError("Encryption failed")
+        return base64.b64encode(result.stdout).decode("ascii")
+    except (ValueError, binascii.Error, OSError, subprocess.TimeoutExpired):
+        raise PreflightError("Private report encryption failed; no private findings were logged") from None
+
+
 def main():
     token = os.environ.get("CLOUDFLARE_API_TOKEN", "")
     account = os.environ.get("CLOUDFLARE_ACCOUNT_ID", "")
@@ -148,8 +205,16 @@ def main():
         print("CHECK:", message)
     for blocker in blockers:
         print("BLOCKER:", blocker)
+    public_key = os.environ.get("REPORT_PUBLIC_KEY", "")
+    report_unavailable = False
+    if public_key:
+        report = private_report(version, baseline, diagnostic)
+        print("ENCRYPTED_PRIVATE_REPORT:", encrypt_report(report, public_key))
+        if report["comparison"] == "unavailable":
+            print("BLOCKER: Private code normalization was unavailable")
+            report_unavailable = True
     print("Deployment is not cleared: secret values, complete deployment settings and future preservation remain unverified.")
-    return 1 if blockers else 0
+    return 1 if blockers or report_unavailable else 0
 
 
 if __name__ == "__main__":

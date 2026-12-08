@@ -7,6 +7,10 @@ on:
         description: Cloudflare account ID (32 hexadecimal characters)
         required: true
         type: string
+      report_public_key:
+        description: Base64-encoded PEM public key for the encrypted private comparison report
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -23,7 +27,10 @@ jobs:
           persist-credentials: false
       - name: Restrict source to approved diagnostic
         run: |
-          test "$GITHUB_REF" = refs/heads/main
+          case "$GITHUB_REF" in
+            refs/heads/main|refs/heads/diagnostic/cloudflare-private-comparison) ;;
+            *) exit 1 ;;
+          esac
           git merge-base --is-ancestor e758f84645844c001d8241901be539baba2f26f7 HEAD
           git diff --exit-code e758f84645844c001d8241901be539baba2f26f7 HEAD -- worker
       - name: Set up Node
@@ -52,4 +59,5 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ inputs.account_id }}
           BASELINE_BUNDLE: ${{ runner.temp }}/baseline-bundle/index.js
           DIAGNOSTIC_BUNDLE: ${{ runner.temp }}/diagnostic-bundle/index.js
+          REPORT_PUBLIC_KEY: ${{ inputs.report_public_key }}
         run: python3 .github/scripts/cloudflare_worker_preflight.py
