@@ -1,6 +1,8 @@
 # Evidence register
 
-OWNER-SUPPLIED REPOSITORY CONTENT. Default branch `main`, fetched and inspected at **9211022f2c26da23e85323d3647eb5aa2c2e5397**. Current user instruction is the highest authority. No public site, search result about the business, history, old branch or external business account was used to establish facts.
+OWNER-SUPPLIED REPOSITORY CONTENT. Default branch `main`, fetched and inspected on 8 December 2026 at **3b79abfd3db73149e6d6c058459e27bba9de5156**. Current user instruction is highest authority. No public website or external business account was accessed. The 4 December source list below is retained as a research record and rechecked against current files; old SHA references in the original pack are historical, not the current audit baseline.
+
+PR #45 is **merged**, no longer open or draft, and the nine original documents exist on current `main`. No open PR touching this package or newer Google Ads pack was found at inspection. No genuine dated Planner export was found in the current tracked filenames/text. Matt reports the existing `Sing The Easy Way Controlled test` campaign paused, £10/day, updated payment method, no successful traffic and prior £0 spend; account access and independent verification were not available.
 
 ## Repository sources consulted
 
@@ -17,7 +19,7 @@ OWNER-SUPPLIED REPOSITORY CONTENT. Default branch `main`, fetched and inspected 
 | `development-programme.html` | Programme structure, eligibility and candidate sitelink. |
 | `professional-services.html` | Separate confidential professional scope and rate. |
 | `testimonials.html` | Client Feedback destination and existing approved-review context; no endorsement is reproduced in ads. |
-| `privacy-policy.html` | Consent, cookies, service providers and booking measurement disclosures; not legal or live compliance proof. |
+| `privacy-policy.html` | Consent, cookies and service providers; line 266 claims only clicks and no payment event, which conflicts with the code's intended server-side event if deployed. Not legal or live compliance proof. |
 | `terms.html` | Prices, purchase/guardian and cancellation terms. |
 | `thank-you.html` | Noindex receipt wording; not payment or appointment proof. |
 | `docs/booking-conversion-tracking.md` | Intended flow and explicit not-live-verified status; conflicting prices and consent description noted below. |
@@ -29,7 +31,7 @@ OWNER-SUPPLIED REPOSITORY CONTENT. Default branch `main`, fetched and inspected 
 | `blog/Screenshot 2026-11-09 at 15.27.13.png`, `blog/Screenshot 2026-11-09 at 15.28.18.png` | Inspected only to classify screenshot-named files; neither is Keyword Planner evidence. Their contents are not used as business evidence. |
 | `assets/scripts/check-site.py` | Executed as repository validation; output is not evidence of live behaviour. |
 
-Tracked filenames and repository text were searched for planner/forecast exports and screenshot-derived data; no genuine dated relevant file was identified. Ordinary website image assets are not assumed to be Planner screenshots. There is no existing `docs/google-ads/` package or PR template on the inspected branch.
+Tracked filenames and repository text were searched for planner/forecast exports and screenshot-derived data; no genuine dated relevant file was identified. Ordinary website image assets are not assumed to be Planner screenshots. The existing `docs/google-ads/` package is present; no PR template was found.
 
 ## Conflicts and unresolved facts
 
@@ -41,6 +43,31 @@ Tracked filenames and repository text were searched for planner/forecast exports
 6. Link decoration carries consented GA identifiers and, only with marketing consent, click identifiers; it does not establish propagation of UTM parameters. Auto-tagging, GA4 property identity, link/import and attribution across payment are unverified.
 7. Consultation itself is not promised to include work on a song; that is supported for broader coaching. Individual outcomes, diagnosis as medical treatment and superiority are not supported. The live destination and form, device behaviour, billing, account settings and forecast remain unverified.
 8. The proposed Pricing & Services sitelink destination `pricing.html` itself directly links the professional enquiry form. All sitelinks are held, and the same strict routing test must be applied to each rather than assuming inspection constitutes approval.
+9. `privacy-policy.html:265–266` says only route clicks are measured and no payment event is measured; `assets/js/main.js:143–268` defines additional interaction events and `worker/src/index.js:181–185` sends paid booking events if deployed/configured. `docs/booking-conversion-tracking.md` claims a different privacy description. `assets/js/cookie-consent.js:240–244` does not suppress the default `page_view` in Google's documented configuration. Resolve the actual deployed processing and notice under separate authority, not by guessing that Worker is live.
+10. `assets/js/cookie-consent.js:24–28` compares the entire destination URL with an undecorated form URL, while `assets/js/main.js:390–410` can append query parameters before the click bubbles. Therefore `paid_service_booking_click` may be missed for decorated links. `assets/js/main.js:249–267` can send `generate_lead` for a support form if that element is present; current `contact.html` has no such ID. Do not equate any `generate_lead` with paid Consultation.
+11. `app/api/bookingRouter.ts` and `app/src/pages/BookingPage.tsx` describe a separate application booking flow. Current public booking links point to Jotform; repository evidence does not establish that the app handles the paid consumer funnel or any live payment.
+12. `worker/src/ga4.js:33–37` treats HTTP 2xx as sent; Google explicitly says it only acknowledges receipt, not valid processing. `worker/test/worker.test.js` tests mock traffic and explicitly asserts the obsolete £85/£700 defaults; passing tests do not establish live service values.
+
+## 8 December official-source update
+
+Access date **2026-12-08**; publisher Google; live search returned first-party source excerpts, not account evidence. Google documentation does not approve any proposed ad or guarantee future performance.
+
+| Source | Supported point | Classification |
+|---|---|---|
+| [Manage spend](https://support.google.com/google-ads/answer/1704424?hl=en) | £10 daily average can mean £20 charged in one day; a stable full-month example is £304. Budget changes and periods can affect calculation. | Official guidance |
+| [Campaign total budgets](https://support.google.com/google-ads/answer/10486938?hl=en) | New Search campaigns may support totals; existing campaigns cannot switch from average daily to total. Account availability and exact terms must still be verified. | Official guidance |
+| [Account budgets](https://support.google.com/google-ads/answer/7054229?hl=en) | Monthly-invoicing advertisers may use account-wide budgets; eligibility, scope, credits and financial exposure require verification. | Official guidance |
+| [Spending limits](https://support.google.com/google-ads/answer/10486637?hl=en) | Average daily and monthly charging rules; schedule is not a total campaign cap. | Official guidance |
+| [Campaign-specific conversion goals](https://support.google.com/google-ads/answer/9143218?hl=en) | A custom goal can optimise secondary actions; removing all goal actions can revert to account defaults. | Official guidance |
+| [Maximise conversions](https://support.google.com/google-ads/answer/7381968?hl=en) | Bidding seeks conversions and, without a target, aims to spend the budget; target labels may differ. | Official guidance |
+| [Maximise clicks](https://support.google.com/google-ads/answer/6268626?hl=en) | CPC bid limit is available for supported strategies; bid adjustments can apply on top. | Official guidance |
+| [Search Network](https://support.google.com/google-ads/answer/1722047?hl=en) | Search Partners may be included by default and can be opted out; separately check Display. | Official guidance |
+| [Text customisation](https://support.google.com/google-ads/answer/16738708?hl=en) | AI Max/text customisation transition and setting-specific controls; inspect actual account and dynamic assets separately. | Official guidance |
+| [Rename and generate events](https://support.google.com/analytics/answer/10085872?hl=en) | GA4 event modifications are client-side and cannot modify server-to-server Measurement Protocol events; do not assume the UI can create the necessary filtered server event. | Official guidance; derived-event feasibility must be demonstrated |
+| [Measurement Protocol validation](https://developers.google.com/analytics/devguides/collection/protocol/ga4/validating-events) | 2xx does not prove a valid event was processed; use validation and independent observation. | Official specification |
+| [Pageviews](https://developers.google.com/analytics/devguides/collection/ga4/views) | Google tag `config` sends `page_view` by default unless disabled; enhanced measurement has separate behaviour. | Official specification |
+| [Measurement Protocol overview](https://developers.google.com/analytics/devguides/collection/protocol/ga4) | Client/session context can associate server-side and online activity; this does not prove the current journey's Ads attribution. | Official guidance |
+| [Ads and GA4 linking](https://support.google.com/analytics/answer/9379420?hl=en) | Links and auto-tagging influence reporting and paid attribution. | Official guidance |
 
 ## Official Google sources
 
