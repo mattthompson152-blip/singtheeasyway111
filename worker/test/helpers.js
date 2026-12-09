@@ -3,6 +3,7 @@ import { SubmissionDedupe } from '../src/dedupe.js';
 
 export const SECRET = 'test-secret';
 export const SID = '5555555555555555555';
+export const PAYMENT_INTENT_ID = 'pi_SyntheticPayment1234';
 export const ENV = { WEBHOOK_SECRET: SECRET, JOTFORM_API_KEY: 'k', GA4_API_SECRET: 's', PRODUCT_FIELD_NAME: 'bookingOptions' };
 
 // Real SQL (node:sqlite) behind the same Durable Object class used in production.
@@ -24,7 +25,11 @@ export function fakeNamespace() {
 }
 
 export function payment(status, extra = {}, total = '25.00 GBP', product = 'Consultation (Qty: 1, Amount: 25.00 GBP)') {
-  return { type: 'control_stripe', name: 'payment', answer: { status, paymentArray: JSON.stringify({ total, product: [product] }), ...extra } };
+  return {
+    type: 'control_stripe',
+    name: 'payment',
+    answer: { status, paymentArray: JSON.stringify({ total, product: [product], transactionid: PAYMENT_INTENT_ID }), ...extra },
+  };
 }
 
 export function submission(over = {}) {

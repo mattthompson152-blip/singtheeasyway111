@@ -6,7 +6,7 @@
 // Nothing from the payload or the submission is ever logged.
 
 import { loadConfig, HIDDEN_FIELDS, CURRENCY } from './config.js';
-import { isPaymentVerified, getPaymentDetails } from './payment.js';
+import { getPaymentIntentId, isPaymentVerified, getPaymentDetails } from './payment.js';
 import { buildPayload, sendEvent } from './ga4.js';
 import { dedupeClient, SubmissionDedupe } from './dedupe.js';
 
@@ -180,6 +180,12 @@ export async function handleRequest(request, env, deps = {}) {
     return json(200, { status: 'unpaid_or_unverified' });
   }
 
+  const paymentIntentId = getPaymentIntentId(submission);
+  if (!paymentIntentId) {
+    log('unpaid_or_unverified', submissionId);
+    return json(200, { status: 'unpaid_or_unverified' });
+  }
+
   const product = identifyProduct(submission, config);
   if (!product || !amountMatches(submission, product)) {
     const r = await terminal(dedupe, submissionId, 'needs_review', null);
@@ -201,6 +207,27 @@ export async function handleRequest(request, env, deps = {}) {
     const r = await terminal(dedupe, submissionId, 'consented_missing_identifiers', product.booking_type);
     log(r, submissionId);
     return json(200, { status: r });
+  }
+
+  const verifyStripeSettlementAndRefund = deps.verifyStripeSettlementAndRefund;
+  if (typeof verifyStripeSettlementAndRefund !== 'function') {
+    log('unpaid_or_unverified', submissionId);
+    return json(200, { status: 'unpaid_or_unverified' });
+  }
+  let settlementVerified = false;
+  try {
+    settlementVerified = await verifyStripeSettlementAndRefund({
+      paymentIntentId,
+      bookingType: product.booking_type,
+      amount: product.value,
+      currency: CURRENCY,
+    }) === true;
+  } catch {
+    settlementVerified = false;
+  }
+  if (!settlementVerified) {
+    log('unpaid_or_unverified', submissionId);
+    return json(200, { status: 'unpaid_or_unverified' });
   }
 
   const adsConsent = textOf(answerByName(submission, f.adsConsent)).trim() === '1';

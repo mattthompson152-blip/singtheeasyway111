@@ -2,13 +2,23 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { handleRequest } from '../src/index.js';
 import { dedupeClient, PENDING_TTL_MS } from '../src/dedupe.js';
-import { isPaymentVerified } from '../src/payment.js';
+import { getPaymentIntentId, isPaymentVerified } from '../src/payment.js';
 import { EVENT_PARAM_WHITELIST, PAYLOAD_KEY_WHITELIST } from '../src/ga4.js';
-import { ENV, SECRET, SID, fakeNamespace, payment, submission, webhook, mocks } from './helpers.js';
+import { ENV, PAYMENT_INTENT_ID, SECRET, SID, fakeNamespace, payment, submission, webhook, mocks } from './helpers.js';
 
-async function run(sub, opts = {}, ns = fakeNamespace(), req = webhook()) {
+const verifiedTestSettlement = async ({ paymentIntentId, amount, currency, bookingType }) =>
+  paymentIntentId === PAYMENT_INTENT_ID && amount > 0 && currency === 'GBP' &&
+  ['consultation', 'single_lesson', 'development_programme'].includes(bookingType);
+
+function dependencies(m, ns, verifyStripeSettlementAndRefund = verifiedTestSettlement) {
+  const deps = { fetch: m.fetch, dedupe: dedupeClient(ns) };
+  if (verifyStripeSettlementAndRefund) deps.verifyStripeSettlementAndRefund = verifyStripeSettlementAndRefund;
+  return deps;
+}
+
+async function run(sub, opts = {}, ns = fakeNamespace(), req = webhook(), verifyStripeSettlementAndRefund = verifiedTestSettlement) {
   const m = mocks(sub, opts);
-  const res = await handleRequest(req, ENV, { fetch: m.fetch, dedupe: dedupeClient(ns) });
+  const res = await handleRequest(req, ENV, dependencies(m, ns, verifyStripeSettlementAndRefund));
   return { res, body: await res.json(), calls: m.calls, ns };
 }
 
@@ -129,6 +139,73 @@ test('isPaymentVerified: paid true; missing payment block false', () => {
   assert.equal(isPaymentVerified({}), false);
 });
 
+test('verified PaymentIntent mapping is read from paymentArray.transactionid only', () => {
+  const sub = submission();
+  assert.equal(getPaymentIntentId(sub), PAYMENT_INTENT_ID);
+
+  sub.answers[4].answer.paymentArray = JSON.parse(sub.answers[4].answer.paymentArray);
+  assert.equal(getPaymentIntentId(sub), PAYMENT_INTENT_ID);
+});
+
+test('missing, malformed, conflicting or ambiguous PaymentIntent identifiers fail closed', async () => {
+  const noTransaction = JSON.stringify({ total: '25.00 GBP', product: ['Consultation'] });
+  const conflicting = JSON.stringify({
+    total: '25.00 GBP',
+    product: ['Consultation'],
+    transactionid: PAYMENT_INTENT_ID,
+    transaction_id: 'pi_ConflictingIdentifier123',
+  });
+  const cases = [
+    payment('COMPLETED', { paymentArray: noTransaction }),
+    payment('COMPLETED', { paymentArray: '{malformed json' }),
+    payment('COMPLETED', { paymentArray: JSON.stringify({ transactionid: 'pi_short' }) }),
+    payment('COMPLETED', { paymentArray: conflicting }),
+    payment('COMPLETED', { paymentArray: '[]' }),
+  ];
+  for (const p of cases) {
+    const sub = submission({ answers: { 4: p } });
+    assert.equal(getPaymentIntentId(sub), null);
+    let verificationCalls = 0;
+    const result = await run(sub, {}, fakeNamespace(), webhook(), async () => { verificationCalls++; return true; });
+    assert.equal(result.body.status, 'unpaid_or_unverified');
+    assert.equal(result.calls.ga.length, 0);
+    assert.equal(result.ns.count(), 0);
+    assert.equal(verificationCalls, 0);
+  }
+
+  const multiple = submission({ answers: { 10: payment('COMPLETED') } });
+  assert.equal(getPaymentIntentId(multiple), null);
+});
+
+test('PaymentIntent id and Jotform status alone cannot dispatch a conversion', async () => {
+  const ns = fakeNamespace();
+  const result = await run(submission(), {}, ns, webhook(), null);
+  assert.equal(result.body.status, 'unpaid_or_unverified');
+  assert.equal(result.calls.ga.length, 0);
+  assert.equal(ns.count(), 0);
+});
+
+test('unverified or refunded Stripe settlement blocks dispatch before dedupe claim', async () => {
+  const ns = fakeNamespace();
+  const sub = submission();
+  const rejected = await run(sub, {}, ns, webhook(), async (request) => {
+    assert.equal(request.paymentIntentId, PAYMENT_INTENT_ID);
+    assert.deepEqual({
+      bookingType: request.bookingType,
+      amount: request.amount,
+      currency: request.currency,
+    }, { bookingType: 'consultation', amount: 25, currency: 'GBP' });
+    return false;
+  });
+  assert.equal(rejected.body.status, 'unpaid_or_unverified');
+  assert.equal(rejected.calls.ga.length, 0);
+  assert.equal(ns.count(), 0);
+
+  const verified = await run(sub, {}, ns, webhook(), verifiedTestSettlement);
+  assert.equal(verified.body.status, 'sent');
+  assert.equal(verified.calls.ga.length, 2);
+});
+
 const products = [
   ['Consultation', 'consultation', 25],
   ['Private Vocal Coaching', 'single_lesson', 150],
@@ -145,6 +222,7 @@ for (const [label, type, value] of products) {
     const [main, lead] = calls.ga;
     assert.equal(main.events[0].name, 'booking_complete');
     assert.equal(lead.events[0].name, 'generate_lead');
+    assert.ok(!JSON.stringify(calls.ga).includes(PAYMENT_INTENT_ID));
     for (const p of [main.events[0].params, lead.events[0].params]) {
       assert.equal(p.booking_type, type); assert.equal(p.value, value);
       assert.equal(p.currency, 'GBP'); assert.equal(p.transaction_id, SID);
@@ -302,7 +380,7 @@ test('gclid in submission is not forwarded to GA4', async () => {
 test('duplicate delivery -> exactly one booking_complete and one generate_lead', async () => {
   const ns = fakeNamespace();
   const m = mocks(submission());
-  const deps = { fetch: m.fetch, dedupe: dedupeClient(ns) };
+  const deps = dependencies(m, ns);
   assert.equal((await (await handleRequest(webhook(), ENV, deps)).json()).status, 'sent');
   assert.equal((await (await handleRequest(webhook(), ENV, deps)).json()).status, 'duplicate');
   assert.deepEqual(m.calls.ga.map((c) => c.events[0].name), ['booking_complete', 'generate_lead']);
@@ -311,7 +389,7 @@ test('duplicate delivery -> exactly one booking_complete and one generate_lead',
 test('concurrent duplicate deliveries -> exactly one GA4 send each', async () => {
   const ns = fakeNamespace();
   const m = mocks(submission(), { delay: 20 });
-  const deps = { fetch: m.fetch, dedupe: dedupeClient(ns) };
+  const deps = dependencies(m, ns);
   await Promise.all(Array.from({ length: 6 }, () => handleRequest(webhook(), ENV, deps)));
   const names = m.calls.ga.map((c) => c.events[0].name).sort();
   assert.deepEqual(names, ['booking_complete', 'generate_lead']);
@@ -324,7 +402,7 @@ test('ambiguous GA4 delivery is retained for review, not resent on webhook retry
     if (fail) throw new Error('connection lost after request');
     return 204;
   } });
-  const deps = { fetch: m.fetch, dedupe: dedupeClient(ns) };
+  const deps = dependencies(m, ns);
   const first = await handleRequest(webhook(), ENV, deps);
   assert.equal(first.status, 502);
   assert.equal((await first.json()).status, 'delivery_uncertain');
@@ -337,7 +415,7 @@ test('ambiguous GA4 delivery is retained for review, not resent on webhook retry
 test('GA4 non-2xx response does not trigger an automatic resend', async () => {
   const ns = fakeNamespace();
   const m = mocks(submission(), { ga: 500 });
-  const deps = { fetch: m.fetch, dedupe: dedupeClient(ns) };
+  const deps = dependencies(m, ns);
   assert.equal((await (await handleRequest(webhook(), ENV, deps)).json()).status, 'delivery_uncertain');
   assert.equal((await (await handleRequest(webhook(), ENV, deps)).json()).status, 'delivery_uncertain');
   assert.equal(m.calls.ga.filter((c) => c.events[0].name === 'booking_complete').length, 1);
@@ -353,7 +431,11 @@ test('stale pending claim after a crash is not automatically resent', async () =
     assert.equal((await dedupe.claim(SID)).claimed, true);
     now += PENDING_TTL_MS + 1;
     const m = mocks(submission());
-    const res = await handleRequest(webhook(), ENV, { fetch: m.fetch, dedupe });
+    const res = await handleRequest(webhook(), ENV, {
+      fetch: m.fetch,
+      dedupe,
+      verifyStripeSettlementAndRefund: verifiedTestSettlement,
+    });
     assert.equal((await res.json()).status, 'delivery_uncertain');
     assert.equal(m.calls.ga.filter((c) => c.events[0].name === 'booking_complete').length, 0);
     assert.equal((await dedupe.claim(SID)).state, 'delivery_uncertain');

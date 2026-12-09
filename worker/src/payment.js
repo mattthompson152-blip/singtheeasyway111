@@ -1,6 +1,6 @@
-// Payment verification for a Jotform submission (as returned by
-// GET /submission/{id}, `content` object). Everything here FAILS CLOSED:
-// unless a payment block positively reports success, nothing is counted.
+// Jotform-side payment status/refund screening for a submission. This is not
+// independent Stripe settlement/refund verification; the request handler
+// requires a separate verifier before any conversion can be dispatched.
 //
 // ASSUMPTION (owner must confirm with one real paid test, see docs): the
 // payment gateway answer is a field whose type is a payment control
@@ -11,13 +11,20 @@
 // in PAID_STATUSES is treated as NOT paid.
 
 const PAYMENT_TYPE = /pay|stripe|square|authnet|braintree|mollie|worldpay|klarna|gocardless|eway|razorpay|2checkout|sofort|ideal/i;
+const PAYMENT_INTENT_ID = /^pi_[A-Za-z0-9]{8,120}$/;
+const PAYMENT_INTENT_KEYS = new Set(['transactionid', 'paymentintent', 'paymentintentid']);
 
 const PAID_STATUSES = new Set(['PAID', 'COMPLETED', 'COMPLETE', 'SUCCEEDED', 'SUCCESS', 'SUCCESSFUL', 'CAPTURED', 'SETTLED']);
 
 function asObject(value) {
-  if (value && typeof value === 'object') return value;
+  if (value && typeof value === 'object' && !Array.isArray(value)) return value;
   if (typeof value === 'string' && value.trim().startsWith('{')) {
-    try { return JSON.parse(value); } catch (e) { return null; }
+    try {
+      const parsed = JSON.parse(value);
+      return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : null;
+    } catch (e) {
+      return null;
+    }
   }
   return null;
 }
@@ -26,6 +33,31 @@ export function findPaymentAnswers(submission) {
   const answers = submission && submission.answers;
   if (!answers || typeof answers !== 'object') return [];
   return Object.values(answers).filter((a) => a && typeof a === 'object' && PAYMENT_TYPE.test(String(a.type || '')));
+}
+
+// The PaymentIntent is a lookup key only. This function validates the exact
+// Jotform mapping but does not establish settlement or refund state.
+export function getPaymentIntentId(submission) {
+  const stripePayments = findPaymentAnswers(submission)
+    .filter((answer) => String(answer.type).toLowerCase() === 'control_stripe');
+  if (stripePayments.length !== 1) return null;
+
+  const payment = stripePayments[0];
+  const answer = asObject(payment.answer);
+  const paymentArray = answer && asObject(answer.paymentArray);
+  if (!paymentArray) return null;
+
+  const paymentIntentId = paymentArray.transactionid;
+  if (typeof paymentIntentId !== 'string' || !PAYMENT_INTENT_ID.test(paymentIntentId)) return null;
+
+  for (const source of [payment, answer, paymentArray]) {
+    for (const [key, value] of Object.entries(source)) {
+      if (!PAYMENT_INTENT_KEYS.has(key.toLowerCase().replace(/[_-]/g, ''))) continue;
+      if (source === paymentArray && key === 'transactionid') continue;
+      if (value !== undefined && value !== null && value !== '' && value !== paymentIntentId) return null;
+    }
+  }
+  return paymentIntentId;
 }
 
 function statusCandidates(answer) {
@@ -48,8 +80,8 @@ function refundFlag(answer) {
 
 // True only when a payment block exists and every status it reports is a
 // success state, with at least one success status present and no refund flag.
-// Pending, failed, cancelled/abandoned, refunded, unknown and missing blocks
-// are all false.
+// This only screens Jotform-reported state; the separate Stripe verifier is
+// still required before conversion dispatch.
 export function isPaymentVerified(submission) {
   const payments = findPaymentAnswers(submission);
   if (payments.length === 0) return false;
