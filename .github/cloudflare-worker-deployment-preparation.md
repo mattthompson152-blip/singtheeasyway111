@@ -13,19 +13,25 @@ write operations without separate owner authorisation.
   configuration follow-up is not part of `main` until reviewed and merged.
   Repository commits are not evidence that Cloudflare has the code.
 - Matt supplied current Cloudflare dashboard screenshots showing Worker
-  `singtheeasyway-booking-tracker`, active version prefix `79ba520c`, an
+  `singtheeasyway-booking-tracker`, active version prefix `c3b709bd`, an
   existing workers.dev address, `SUBMISSION_DEDUPE` targeting
   `singtheeasyway-booking-tracker_SubmissionDedupe`, compatibility date
   `2025-01-01`, Default placement, Worker logs enabled, and previous versions
   displayed as Ready. Use the screenshot-visible routes as current owner-
   supplied evidence; do not infer that unseen route entries are absent. This
-  evidence does not establish a full active version ID, namespace
-  ID/migration continuity, or that a displayed Ready version can actually
-  be restored.
-- On 8 December 2026, the previous read-only probe observed active version
-  `79ba520c-7c3a-4180-9f04-f9447f2c2830` before and after the reads. The
-  live module is byte-identical to the local pre-diagnostic baseline except
-  for one added relative `sourceMappingURL` comment. The diagnostic remains
+  evidence does not establish the full active version ID or namespace
+  ID/migration continuity. Matt's later rollback confirmation dialog displayed
+  current deployment information, selected
+  `79ba520c-7c3a-4180-9f04-f9447f2c2830` as the rollback target, and offered
+  the rollback action; it was not executed. This establishes dashboard
+  selection/availability at screenshot time, not the target's binding
+  inheritance or Durable Object compatibility.
+- On 8 December 2026, the previous read-only probe observed
+  `79ba520c-7c3a-4180-9f04-f9447f2c2830` as active before and after the reads.
+  That is historical evidence, superseded as the current-active-version
+  description by the later `c3b709bd` dashboard prefix. The observed live
+  module was byte-identical to the local pre-diagnostic baseline except for
+  one added relative `sourceMappingURL` comment. The diagnostic remains
   undeployed; source-map availability and mapping were not checked.
 - `usage_model` is `standard`. Cloudflare documents the Wrangler config
   property as deprecated; do not modify pricing settings to resolve this.
@@ -127,13 +133,17 @@ is safe. PR #58 adds no Durable Object migration; retain the existing
 
 ## Rollback, only with separate authorisation
 
-The documented pre-release rollback candidate is the currently active version
-`79ba520c-7c3a-4180-9f04-f9447f2c2830`, observed in the earlier full-ID
-snapshot and matching the `79ba520c` prefix in Matt's current screenshot.
-Before a later authorized deployment, re-confirm its full ID and that
-Cloudflare still retains it as a deployable version. A dashboard “Ready” label
-on an older version does not prove it can be restored. Record its full code,
-routes, settings, binding names/types and Durable Object continuity privately.
+The latest owner-supplied dashboard evidence shows active prefix `c3b709bd`
+and a rollback confirmation dialog selecting
+`79ba520c-7c3a-4180-9f04-f9447f2c2830`; Cloudflare offered the rollback action,
+which Matt did not execute. Treat this as evidence that the full-ID candidate
+was selectable in the dashboard at that time, not proof of its code, binding
+inheritance, or Durable Object compatibility. Before a later authorized
+deployment, privately re-confirm the full active version ID, that this exact
+candidate remains selectable, its code/settings/binding names and types, and
+that `SUBMISSION_DEDUPE` still targets the same namespace with migration `v1`.
+A dashboard “Ready” label alone does not establish these properties. Record
+the evidence privately without exposing secret values.
 
 If rollback is separately authorized and a release stop condition occurs,
 use `wrangler rollback 79ba520c-7c3a-4180-9f04-f9447f2c2830` from `worker/`
