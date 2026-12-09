@@ -134,9 +134,9 @@ test('requires a valid PaymentIntent and exact Jotform submission metadata match
   }
 });
 
-test('accepts exact submission metadata from either linked Stripe object but rejects missing evidence', async () => {
+test('requires canonical PaymentIntent metadata and rejects Charge-only or conflicting identifiers', async () => {
   const chargeOnly = paymentIntent(request, { metadata: {} });
-  assert.equal((await verify({ intent: chargeOnly })).result, true);
+  assert.equal((await verify({ intent: chargeOnly })).result, STRIPE_FAILURE.SUBMISSION_MISMATCH);
 
   const intentOnly = paymentIntent(request, {
     latest_charge: { ...paymentIntent().latest_charge, metadata: {} },
@@ -148,6 +148,14 @@ test('accepts exact submission metadata from either linked Stripe object but rej
     latest_charge: { ...paymentIntent().latest_charge, metadata: {} },
   });
   assert.equal((await verify({ intent: missing })).result, STRIPE_FAILURE.SUBMISSION_MISMATCH);
+
+  const conflict = paymentIntent(request, {
+    latest_charge: {
+      ...paymentIntent().latest_charge,
+      metadata: { submissionID: '5555555555555555554' },
+    },
+  });
+  assert.equal((await verify({ intent: conflict })).result, STRIPE_FAILURE.PAYMENT_IDENTITY_CONFLICT);
 });
 
 test('rejects invalid service, amount, currency and PaymentIntent input', async () => {

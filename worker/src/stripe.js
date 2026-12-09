@@ -190,8 +190,8 @@ function validatePaymentIntent(intent, request, config) {
   if (idOf(charge.payment_intent) !== request.paymentIntentId) {
     return STRIPE_FAILURE.PAYMENT_IDENTITY_CONFLICT;
   }
-  let hasExactSubmissionId = false;
-  for (const metadata of [intent.metadata, charge.metadata]) {
+  let hasExactPaymentIntentSubmissionId = false;
+  for (const [source, metadata] of [['payment_intent', intent.metadata], ['charge', charge.metadata]]) {
     if (metadata === undefined || metadata === null) continue;
     if (typeof metadata !== 'object' || Array.isArray(metadata)) {
       return STRIPE_FAILURE.UNEXPECTED_RESPONSE;
@@ -200,13 +200,15 @@ function validatePaymentIntent(intent, request, config) {
       const normalizedKey = key.toLowerCase().replace(/[^a-z]/g, '');
       if (normalizedKey === 'submissionid') {
         if (value !== request.submissionId) return STRIPE_FAILURE.PAYMENT_IDENTITY_CONFLICT;
-        if (key === 'submissionID') hasExactSubmissionId = true;
+        if (source === 'payment_intent' && key === 'submissionID') {
+          hasExactPaymentIntentSubmissionId = true;
+        }
       } else if (normalizedKey === 'accountid' && value !== config.expectedAccountId) {
         return STRIPE_FAILURE.ACCOUNT_SCOPE_MISMATCH;
       }
     }
   }
-  if (!hasExactSubmissionId) return STRIPE_FAILURE.SUBMISSION_MISMATCH;
+  if (!hasExactPaymentIntentSubmissionId) return STRIPE_FAILURE.SUBMISSION_MISMATCH;
   if (charge.currency !== 'gbp') return STRIPE_FAILURE.CURRENCY_MISMATCH;
   if (charge.amount !== request.amountMinor) return STRIPE_FAILURE.AMOUNT_MISMATCH;
   if (!Number.isSafeInteger(charge.amount_captured) || charge.amount_captured < 0 ||

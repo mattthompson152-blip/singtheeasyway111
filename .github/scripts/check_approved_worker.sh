@@ -37,10 +37,10 @@ if git diff --quiet "$baseline" "$ref" -- worker \
   approved_verifier_file worker/src/dedupe.js 17af0bab39e38bb0a6ba7cb0e65a586d658efe1e &&
   approved_verifier_file worker/src/index.js fdc8414e1383d1971b58aa676c56727b7c88ef23 &&
   approved_verifier_file worker/src/payment.js f59d7409fe51cff4d33670e9be752c89e2218e93 &&
-  approved_verifier_file worker/src/stripe.js 5e065a37b90a0b2c937b55c48fecdbde31271f8e &&
+  approved_verifier_file worker/src/stripe.js ab89325625bdb285094fae701eb5525f5a28485e &&
   approved_verifier_file worker/test/helpers.js 4324ab6ad59f5d079138f33c60c847a8fef59734 &&
-  approved_verifier_file worker/test/stripe.test.js 4a544c6db0cb8981e36d1331fd7af8fd39fede4a &&
-  approved_verifier_file worker/test/worker.test.js b34e028158279b2c3951c937e663042aa7b491a3; then
+  approved_verifier_file worker/test/stripe.test.js deb6daafdd503fc011f5d66229c40528bd096339 &&
+  approved_verifier_file worker/test/worker.test.js 631d6b6cad31882bd358bcd61d7161afc782832d; then
   exit 0
 fi
 
