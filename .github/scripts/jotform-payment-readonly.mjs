@@ -4,13 +4,6 @@ const FORM_ID = '262622799830063';
 const HOSTS = { standard: 'https://api.jotform.com', eu: 'https://eu-api.jotform.com' };
 const ID = /^\d{6,25}$/;
 const INTENT = /^pi_[A-Za-z0-9]{8,120}$/;
-const PATH_KEYS = new Set([
-  'paymentArray', 'payment', 'payments', 'payment_id', 'paymentId', 'paymentID',
-  'payment_intent', 'payment_intent_id', 'paymentIntent', 'paymentIntentId', 'paymentIntentID',
-  'stripe', 'stripe_id', 'stripeId', 'stripe_payment_intent', 'stripePaymentIntent',
-  'transaction', 'transaction_id', 'transactionId', 'transactionID',
-  'id', 'data', 'details', 'response', 'result', 'gateway', 'charge',
-]);
 const FAILURE = Object.freeze({
   CONFIGURATION: 'configuration_failure',
   AUTHORIZATION: 'authentication_or_permission_failure',
@@ -21,6 +14,7 @@ const FAILURE = Object.freeze({
   PAYMENT_ARRAY: 'paymentArray_parsing_failure',
   INTENT_MISSING: 'payment_intent_candidate_missing',
   INTENT_AMBIGUOUS: 'payment_intent_candidate_ambiguous',
+  INTENT_MALFORMED: 'payment_intent_candidate_malformed',
   INTENT_UNALLOWLISTED: 'payment_intent_candidate_unallowlisted',
 });
 const FAILURE_MESSAGES = Object.freeze({
@@ -33,6 +27,7 @@ const FAILURE_MESSAGES = Object.freeze({
   [FAILURE.PAYMENT_ARRAY]: 'Inspection blocked: paymentArray parsing failure.',
   [FAILURE.INTENT_MISSING]: 'Inspection blocked: no PaymentIntent candidate path exists.',
   [FAILURE.INTENT_AMBIGUOUS]: 'Inspection blocked: multiple PaymentIntent candidate paths exist.',
+  [FAILURE.INTENT_MALFORMED]: 'Inspection blocked: PaymentIntent candidate identifier format is invalid.',
   [FAILURE.INTENT_UNALLOWLISTED]: 'Inspection blocked: PaymentIntent candidate path is not allowlisted.',
 });
 
@@ -57,7 +52,7 @@ function paymentIntentPath(answer, fieldKey) {
   const found = [];
   let visited = 0;
 
-  function visit(value, path, safe, depth, key) {
+  function visit(value, path, depth, key) {
     if (++visited > 2000 || depth > 12) fail(FAILURE.STRIPE_FIELD);
     if (typeof value === 'string') {
       if (key === 'paymentArray') {
@@ -68,11 +63,11 @@ function paymentIntentPath(answer, fieldKey) {
           fail(FAILURE.PAYMENT_ARRAY);
         }
         if (!object(parsed)) fail(FAILURE.PAYMENT_ARRAY);
-        visit(parsed, `JSON.parse(${path})`, safe, depth + 1);
+        visit(parsed, `JSON.parse(${path})`, depth + 1);
         return;
       }
-      if (INTENT.test(value)) {
-        found.push({ path, safe });
+      if (value.startsWith('pi_')) {
+        found.push({ path, valid: INTENT.test(value) });
         return;
       }
       const trimmed = value.trim();
@@ -84,26 +79,26 @@ function paymentIntentPath(answer, fieldKey) {
           fail(FAILURE.STRIPE_FIELD);
         }
         if (!object(parsed) && !Array.isArray(parsed)) fail(FAILURE.STRIPE_FIELD);
-        visit(parsed, `JSON.parse(${path})`, safe, depth + 1);
+        visit(parsed, `JSON.parse(${path})`, depth + 1);
       }
       return;
     }
     if (Array.isArray(value)) {
       if (key === 'paymentArray') fail(FAILURE.PAYMENT_ARRAY);
-      value.forEach((entry, index) => visit(entry, `${path}[${index}]`, safe, depth + 1));
+      value.forEach((entry, index) => visit(entry, `${path}[${index}]`, depth + 1));
     } else if (object(value)) {
       for (const [name, entry] of Object.entries(value)) {
-        visit(entry, `${path}.${name}`, safe && PATH_KEYS.has(name), depth + 1, name);
+        visit(entry, `${path}.${name}`, depth + 1, name);
       }
     } else if (key === 'paymentArray') {
       fail(FAILURE.PAYMENT_ARRAY);
     }
   }
 
-  visit(answer, `content.answers["${fieldKey}"].answer`, true, 0);
+  visit(answer, `content.answers["${fieldKey}"].answer`, 0);
   if (found.length === 0) fail(FAILURE.INTENT_MISSING);
   if (found.length > 1) fail(FAILURE.INTENT_AMBIGUOUS);
-  if (!found[0].safe) fail(FAILURE.INTENT_UNALLOWLISTED);
+  if (!found[0].valid) fail(FAILURE.INTENT_MALFORMED);
   return { path: found[0].path, type: 'string', format: 'pi_<alphanumeric>' };
 }
 
