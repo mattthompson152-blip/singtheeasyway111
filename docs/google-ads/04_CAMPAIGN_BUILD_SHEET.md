@@ -8,7 +8,7 @@ OWNER-SUPPLIED REPOSITORY CONTENT. **Planning only; NOT READY.** The original ca
 | Type and network | Search; Google Search only; Search Partners off; Display Network off. Confirm actual switches in account. |
 | Goal | Verified completed paid Consultation only; verify service-specific primary action, not all-service `booking_complete`. |
 | Location | United Kingdom; presence: people in or regularly in targeted locations. Confirm current interface wording and selection. |
-| Language | English; verify account setting. |
+| Language | Search campaign language targeting was removed in September 2026; do not specify a campaign-level language. Keep the ad copy and landing page in English. |
 | Ad group | One: `Online Vocal Coaching`. No broad-match positive keywords; exact and controlled phrase candidates only after evidence and review. Exact/phrase can match similar intent, not just literal terms. |
 | Schedule | Fourteen days was previously discussed as a planning scenario only; no schedule is set or approved. A daily average multiplied by days is not a guaranteed spend cap. |
 | Average daily budget | The previously discussed £10/day is historical planning context only, not a current setting or authorization. Daily average budgets are not hard daily limits; verify current Google terms and account behavior before any future decision. |

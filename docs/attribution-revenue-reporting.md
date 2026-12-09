@@ -510,8 +510,10 @@ settings under this preparation.
 - **Merged, deployed, production verified:** No. No live form, payment,
   Worker, GA4 or Ads settings were changed.
 - **Blocked / outstanding approval:** Human owner/privacy review of the
-  consent and policy wording, provider retention/deletion/location/transfer
-  facts, and an approved way to retain booking-source consent with Jotform.
-  The confirmed field mapping also lacks first-source persistence. Attribution
-  stays disabled by default; campaign launch and expenditure remain
-  unauthorized.
+  consent and policy wording and provider retention/deletion/location/transfer
+  facts; independent, reviewable consent evidence for source and advertising;
+  and authorized verification that the owner-configured Jotform field values
+  persist on existing submissions. The field is owner-confirmed configured;
+  do not recreate or modify it. The confirmed mapping lacks first-source
+  persistence. Attribution stays disabled by default; campaign launch and
+  expenditure remain unauthorized.
