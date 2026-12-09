@@ -56,6 +56,8 @@ test('new campaign handoff is disabled until the consent basis is approved', asy
   for (const name of [...params, ...ids]) assert.equal(result.searchParams.has(name), false);
   assert.equal(result.searchParams.has('booking_source_consent'), false);
   assert.equal(result.origin + result.pathname, booking);
+  assert.match(p.w.document.getElementById('cookie-settings-modal').textContent,
+    /currently disabled.*does not collect or pass UTM values/i);
   p.w.close();
 });
 
@@ -112,6 +114,8 @@ test('malformed saved consent fails closed and leaves the booking route availabl
 test('fresh affirmative booking-source choice captures, hands off, and withdraws independently', async () => {
   const p = await page({ search: '?utm_source=tiktok&utm_medium=social&utm_campaign=voice',
     consent: { analytics: false, marketing: false } });
+  assert.doesNotMatch(p.w.document.getElementById('cookie-settings-modal').textContent,
+    /currently disabled.*does not collect or pass UTM values/i);
   assert.equal(interact(p).searchParams.has('utm_source'), false);
   p.w.openCookieSettings();
   const sourceChoice = p.w.document.getElementById('booking-source-toggle');

@@ -13,6 +13,9 @@
     
     // Google Analytics ID
     const GA_ID = 'G-72QBZSZZBP';
+    const ATTRIBUTION_STATUS_NOTICE = window.BOOKING_ATTRIBUTION_ENABLED === true
+        ? ''
+        : '<p class="booking-source-status-note">Booking-source capture and UTM handoff are currently disabled. This choice records a preference only; it does not collect or pass UTM values. Separately consented advertising identifiers remain controlled by the advertising setting.</p>';
     
     // Initialize when DOM is ready
     document.addEventListener('DOMContentLoaded', function() {
@@ -86,6 +89,7 @@
                     <p>This helps us understand which marketing activities generate genuine business.</p>
                     <p>You can book without agreeing to this tracking.</p>
                     <p>You can withdraw your permission through our cookie settings. Please see our <a href="/privacy-policy.html">Privacy Policy</a> for further details.</p>
+                    ${ATTRIBUTION_STATUS_NOTICE}
                     <p>Advertising identifiers are a separate optional choice in Cookie Settings and remain off unless selected.</p>
                 </div>
                 <div class="cookie-banner-buttons">
@@ -153,6 +157,7 @@
                         <div>
                             <h3>Optional booking source tracking</h3>
                             <p>Allows campaign information from the link you followed to be stored for this browser session and passed to the paid Jotform booking form. It may be associated with your submission and verified payment records to report bookings and revenue by source. You can book without it.</p>
+                            ${ATTRIBUTION_STATUS_NOTICE}
                         </div>
                         <label class="cookie-toggle">
                             <input type="checkbox" id="booking-source-toggle" aria-label="Optional booking source tracking">

@@ -126,6 +126,9 @@ Official first-party guidance rechecked 9 December 2026:
 | [Maximize Clicks](https://support.google.com/google-ads/answer/6268626?hl=en) | A maximum CPC limit can control bids; bid adjustments may still apply and a low cap may restrict delivery. | Official guidance |
 | [Advanced location options](https://support.google.com/google-ads/answer/1722038?hl=en-GB) | Presence and presence-or-interest are distinct location choices. | Official guidance |
 | [Google Search Network](https://support.google.com/google-ads/answer/1722047?hl=en-GB) | Search Partners may be included by default; opt out and separately inspect Display. | Official guidance |
+| [Google Ads language-targeting change](https://developers.google.com/ads/blog/posts/2026/08/google-ads-language-targeting-changes) | Since September 2026, Search campaign language criteria are removed; Search ads match based on ad language. Do not prescribe an English campaign-language control. | Official Google Ads update |
+| [Offline conversion import guidance](https://support.google.com/google-ads/answer/15479791?hl=en-EN) and [offline import guidelines](https://support.google.com/google-ads/answer/15081888?hl=en) | Offline events require conversion time plus an accepted identifier such as GCLID, user-provided data or BRAIDs; duplicate handling and timing rules must be followed. No PII-based matching is proposed here. | Official guidance |
+| [Enhanced conversions for leads / import migration](https://support.google.com/google-ads/answer/15713840?hl=en-GB) | From 15 June 2026, offline conversion and enhanced-lead imports moved to Data Manager API; legacy Google Ads API import is blocked. Use the supported current UI/Data Manager route and verify eligibility. | Official Google Ads update |
 | [GA4 event modification and creation](https://support.google.com/analytics/answer/10085872?hl=en) | Measurement Protocol server-to-server events cannot be modified in the GA4 event editor. | Official guidance |
 | [Create Ads conversions from Analytics events](https://support.google.com/analytics/answer/10632359?hl=en) | Import a relevant GA4 key event after the Ads/Analytics link; imported action may be Secondary by default and requires review. | Official guidance |
 | [GA4 Measurement Protocol validation](https://developers.google.com/analytics/devguides/collection/protocol/ga4/validating-events) | HTTP 2xx is receipt, not proof of valid processing; validate requests and inspect processed reporting separately. | Official specification |
@@ -144,16 +147,15 @@ grant the new choices; advertising defaults off. The UTM handoff remains feature
 changes to Privacy Policy sections 11, 12 and 15, flagged for review; they are
 unpublished and the published policy remains unchanged.
 
-The confirmed Jotform fields include click IDs and `ads_consent` but no
-booking-source-consent field. First-source state is not in the confirmed form
-mapping; only latest UTM values are designed for handoff. These gaps prevent
-production source-to-revenue verification. The local revenue utility requires
-explicit source/advertising consent evidence, retains unknown fees/spend as
-unknown and reports CPA only when spend and paid-booking evidence match.
-The branch now documents a proposed `booking_source_consent` field contract,
-but the field is not confirmed as added. A URL-prefilled value is not
-independent proof of informed consent; source attribution remains unknown
-without separate verified evidence.
+The owner now confirms the optional `booking_source_consent` field exists on
+the paid form; no direct inspection or submission-persistence verification
+was performed in this repository task. First-source state is not in the
+confirmed form mapping; only latest UTM values are designed for handoff.
+These limits prevent production source-to-revenue verification. The local
+revenue utility requires explicit independent source/advertising consent
+evidence, retains unknown fees/spend as unknown and reports CPA only when
+spend and paid-booking evidence match. A URL-prefilled value is not
+independent proof of informed consent.
 
 The campaign remains deleted, uncreated and unapproved at £0 spend. Use the
 exact paid form route only as a candidate until preselection, mobile behavior,

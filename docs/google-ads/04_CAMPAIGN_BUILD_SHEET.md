@@ -90,12 +90,12 @@ authorization.
 |---|---|
 | Campaign name/objective | `STEW_UK_Consultation_Search_14d`; Search campaign for completed paid Consultation bookings only. |
 | Network | Google Search only; opt out of Search Partners and disable Display. Confirm both network controls in the actual account. |
-| Location/language | United Kingdom; English; location option set to people in or regularly in the UK (presence), not presence-or-interest. |
+| Location and language | United Kingdom; choose presence (people in or regularly in the UK) rather than presence-or-interest if that option is shown. Google removed campaign-level language targeting for Search in September 2026; do not look for or specify an English campaign-language control. Keep the ads and destination in English and verify the current interface. |
 | Audience | Observation only if used; no sensitive-category targeting, age inference, or audience expansion. |
 | Keywords | Existing eight exact and two phrase primary candidates in `02_KEYWORD_PLANNER_INPUT.csv`; no broad match. The five existing secondary exact candidates are eligible for at most one documented refinement, only if Planner evidence justifies it. |
 | Bidding | Maximize Clicks with an initial maximum CPC limit of £2 as a conservative test setting, subject to the live account offering it. This controls bids, not total spend; it is not based on invented CPC forecasts. Do not use conversion-based Smart Bidding without verified Consultation-only history. |
 | Budget/period | New Search campaign total budget: £70 over 14 days (a £5/day arithmetic average, not a daily cap), only if the account supports the documented total-budget feature. This is a proposed media-spend ceiling, not approval. Confirm any tax/fees and obtain owner approval for the all-in charge. If a hard total control is unavailable, do not substitute a daily average budget or manual pause; keep the campaign uncreated. |
-| Final URL | `https://pci.jotform.com/form/262622799830063` is the owner-specified booking candidate. Confirm it presents the £25 Consultation route and preserves consent/attribution. Do not assume form preselection or live destination quality. |
+| Final URL | `https://pci.jotform.com/form/262622799830063` is the owner-specified paid form. Consultation preselection is **not verified**: repository `data-booking-option` values drive click observation and do not establish that Jotform selects the Consultation. Confirm the form's current selection and mobile behavior using authorized read-only evidence; do not alter the form or create a submission. |
 | Sitelinks/assets | Candidate copy is in `05_RSA_AND_ASSETS.csv`. Hold all non-form destination links until navigation is checked: `book-online.html` and `pricing.html` expose the separate professional route; `book-online.html` also exposes General Enquiry. |
 | Automation controls | Keep Search Partners, Display, broad match, AI Max/search-term expansion, text customization/automatically created assets, final-URL expansion, and automated audience expansion off where controls exist. Inspect account-level assets separately. |
 
@@ -138,17 +138,18 @@ Official guidance consulted 9 December 2026: [campaign total budgets](https://su
 [Search total-budget FAQ](https://support.google.com/google-ads/answer/15137812?hl=en),
 [spending limits](https://support.google.com/google-ads/answer/10486637?hl=en),
 [Maximize Clicks](https://support.google.com/google-ads/answer/6268626?hl=en),
-[location options](https://support.google.com/google-ads/answer/1722038?hl=en-GB),
-and [Search Network settings](https://support.google.com/google-ads/answer/1722047?hl=en-GB).
+ [location options](https://support.google.com/google-ads/answer/1722038?hl=en-GB),
+ [Search Network settings](https://support.google.com/google-ads/answer/1722047?hl=en-GB),
+ [Google Ads Search language-targeting change](https://developers.google.com/ads/blog/posts/2026/08/google-ads-language-targeting-changes).
 
 ## Consolidated campaign recommendation — offline, not approved
 
 | Item | Proposed, subject to all gates |
 |---|---|
 | Objective / structure | UK Search campaign for one verified paid £25 Consultation; one focused online-vocal-coaching ad group. Reuse existing phrase/exact keyword candidates and negative review; no broad match or new keyword research. |
-| Networks / location | Google Search only; Search Partners and Display excluded; UK targeting with presence in or regularly in targeted locations; English. Verify exact current account controls before any build. |
-| Final URL | Paid consumer booking route: `https://pci.jotform.com/form/262622799830063`. This is the owner-confirmed route, not evidence that the form preselects the £25 Consultation, works on mobile, or preserves consent/attribution. Do not publish until those gates pass; keep General and Professional Enquiry destinations separate. |
-| Conversion | One primary paid Consultation action only. Preferred prepared route: `consultation_booking_complete` imported from the correct, processed GA4 event after the Worker is separately released and verified. Do not use multi-service `booking_complete`, `generate_lead`, clicks, form submissions, or thank-you views as paid conversions. Do not import the same booking again through offline conversion upload. |
+| Networks / location / language | Google Search only; Search Partners and Display excluded; UK presence targeting (not presence-or-interest) if selectable. Search campaign-level language targeting was removed in September 2026; do not specify an English language control. Keep the RSA and destination in English and verify the current interface. |
+| Final URL | Paid consumer booking route: `https://pci.jotform.com/form/262622799830063`. Website links mark Consultation, Private Vocal Coaching and Programme options for click observation; that does not prove the external form preselects the Consultation. Do not publish until service selection, mobile use and consent/attribution are verified; keep General and Professional Enquiry destinations separate. |
+| Conversion | If the Worker remains unavailable, the independent alternative is one Google Ads offline conversion action using a verified paid £25 Consultation, a separately consented and independently evidenced click ID (GCLID/GBRAID/WBRAID), and an authoritative conversion timestamp. Use the current supported Google Ads Data Manager/import workflow; no PII-based matching is proposed. This upload path and timestamp mapping are not implemented or production-verified, so the alternative remains blocked until separately approved and evidenced. Do not also import `consultation_booking_complete` for the same booking. If a distinct processed GA4 event becomes available first, choose that single GA4 import instead; never count both as primary. Exclude all-service `booking_complete`, `generate_lead`, clicks, form submissions and thank-you views. |
 | Ads / bidding | Reuse existing RSA drafts. They fit current limits of up to 15 headlines at 30 characters and 4 descriptions at 90 characters. No CPC or performance forecast is available; bidding remains subject to a fresh dated Keyword Planner export and verified conversion signal. |
 | Monitoring / stop | Daily spend, query, location/network and policy-status checks during any separately authorized test; structured day-7 and final day-14 review. Stop for wrong price/service, route leakage, consent mismatch, duplicate/refunded conversion, unsupported traffic or approaching the approved total. The existing £35 no-verified-Consultation pause threshold is a proposed guard, not approval. |
 
@@ -156,7 +157,7 @@ and [Search Network settings](https://support.google.com/google-ads/answer/17220
 
 | Scenario | Average daily arithmetic | Google Ads exposure rules and required control |
 |---|---:|---|
-| A. Conservative initial test | £70 / 14 days = **£5/day** | A £5 average daily budget may spend up to **£10 on a day**. The typical full-month spending limit is **30.4 × £5 = £152**; actual campaign start/end dates affect the month. Do not assume this makes £70 an enforceable total cap. |
+| A. Conservative initial test | £70 / 14 days = **£5/day** | A £5 average daily budget may spend up to **£10 on a day** and can reach a typical full-month charging limit of **30.4 × £5 = £152** if active for a full month. A 14-day schedule and daily average do not establish a £70 hard cap. Prefer the Google Ads campaign-total-budget option only if the current account offers and confirms it for a new Search campaign. |
 | B. Approximately two-month experiment | £1,000 / 30.4 = **about £32.89/day** per intended £1,000 month; £2,000 / 60 = **£33.33/day** only as 60-day arithmetic | About £32.89/day can spend up to **£65.78 on a day** and has a typical monthly limit of about **£1,000 per active month**. Actual calendar dates and billing interface determine total exposure. Daily average does not guarantee a £2,000 two-month cap. |
 
 Google's average-daily-budget rule permits up to 2× daily spend and normally

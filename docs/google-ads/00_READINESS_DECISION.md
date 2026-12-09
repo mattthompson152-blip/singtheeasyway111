@@ -27,7 +27,7 @@ PASS means the scoped evidence is sufficient, not permission to launch. FAIL mea
 | 4. Landing-page message match | BLOCKED | `book-online.html` describes the £25 assessment and contemporary/popular focus, but the page is a multi-service directory and device rendering is unverified. It names no explicit classical exclusion. |
 | 5. Booking-route correctness | FAIL | Consultation CTA links to the correct form; General and Professional Enquiry links remain directly on the same page. This is a genuine competing-route risk, not evidence that a visitor has actually taken either path. Under the existing strict consumer-routing condition, the page is not approved. |
 | 6. Mobile and desktop destination requirements | REQUIRES OWNER EVIDENCE | No authorised live browser, AdsBot, redirect or real form/device test. Repository markup is not live usability or policy proof. |
-| 7. Privacy and consent evidence | BLOCKED | The unpublished branch prepares separate analytics, booking-source and default-off advertising choices, and draft changes to `privacy-policy.html`; neither is production evidence or legally approved. `booking_source_consent` is not confirmed as added, and its URL-prefilled value alone would not prove informed consent. Independent evidence and privacy review remain unresolved. |
+| 7. Privacy and consent evidence | BLOCKED | The unpublished branch prepares separate analytics, booking-source and default-off advertising choices, and draft changes to `privacy-policy.html`; neither is production evidence or legally approved. The owner confirms the optional `booking_source_consent` field is configured, but its URL-prefilled value alone is not independent proof of informed consent; submission persistence and independent consent evidence remain unverified. |
 | 8. Keyword research | BLOCKED | Intent review only; no dated Keyword Planner export or screenshot-derived data found. No volume, competition or CPC is invented. |
 | 9. Keyword Planner forecast | BLOCKED | No 14-day forecast for the stated settings. Run the initial plan and at most one documented refinement; see document 07. |
 | 10. Negative-keyword review | REQUIRES OWNER EVIDENCE | Every candidate is reviewed in CSV; Matt must approve individual exclusions and check query impact. No bulk application. |
@@ -96,14 +96,13 @@ analytics, booking-source analysis and advertising identifiers. Legacy consent
 records do not grant the new source or advertising purposes; advertising is
 off by default. The `BOOKING_ATTRIBUTION_ENABLED` flag remains `false`. Draft
 Privacy Policy amendments are in the branch with unresolved claims marked for
-review; neither the policy nor consent changes are published. The proposed
-`booking_source_consent` field is not confirmed in Jotform; its URL value is
-not independent consent evidence. There is no Jotform,
-Stripe, GA4, Ads, Worker or campaign production change. The confirmed
-Jotform hidden-field list lacks a booking-source-consent field, so durable
-consent evidence for any future source-to-revenue association remains a
-specific activation blocker. The prepared handoff sends only latest UTM
-values; first-source state is not in the confirmed Jotform field mapping.
+review; neither the policy nor consent changes are published. The owner
+confirms the optional `booking_source_consent` field is configured on the paid
+form; its URL value is not independent consent evidence, and submission
+persistence has not been independently verified. There is no Jotform, Stripe,
+GA4, Ads, Worker or campaign production change. The prepared handoff sends
+only latest UTM values; first-source state is not in the confirmed Jotform
+field mapping.
 
 The existing report is still offline-only: it now requires explicit consent
 evidence before attributing sources, preserves unknown fee/spend values, and
@@ -115,9 +114,14 @@ candidates, phrase/exact review, negative list and RSA draft; do not restart
 discovery. Proposed destination is the exact paid Jotform route
 `https://pci.jotform.com/form/262622799830063`, but service preselection,
 mobile experience and consent/attribution continuity remain unverified. A
-single Consultation-only `consultation_booking_complete` GA4 import remains
-the preferred future primary only after release and processed-event proof;
-do not also import the same booking through an offline conversion action.
+one primary conversion method must be selected. If the Worker remains
+unavailable, the independent alternative is one supported Google Ads offline
+conversion import using verified paid Consultation records, a separately
+consented and independently evidenced click identifier, and an authoritative
+conversion timestamp. The current report does not prepare that upload or
+establish the required timestamp, so it remains blocked. If the distinct GA4
+event is released and processed first, that single GA4 import may be used
+instead. Never count one booking through both methods.
 
 Budget scenarios are not approved: £70 over 14 days (£5/day arithmetic) or
 £1,000 per month for about two months (£32.89 average daily using 30.4

@@ -14,6 +14,7 @@ const booking = (overrides = {}) => ({
   booking_source_consent: 'granted',
   booking_source_consent_verified: true,
   ads_consent: '1',
+  advertising_consent_verified: true,
   utm_source: 'google',
   utm_medium: 'cpc',
   gclid: 'synthetic-gclid',
@@ -262,6 +263,45 @@ test('a Jotform consent value alone cannot authorize source-to-revenue attributi
   });
   assert.ok(contentOnly.exceptions.some((exception) => exception.code === 'source_without_booking_source_consent'));
   assert.equal(contentOnly.transactions[0].marketing_source, 'unknown');
+});
+
+test('advertising click IDs use separate verified consent and do not require UTM consent', () => {
+  const withoutEvidence = reconcile({
+    jotform: [booking({
+      booking_source_consent: 'denied',
+      booking_source_consent_verified: false,
+      ads_consent: '1',
+      advertising_consent_verified: false,
+      utm_source: null,
+      utm_medium: null,
+      campaign: null,
+      gclid: 'synthetic-click-id',
+    })],
+    stripe: [payment()],
+  });
+  assert.equal(withoutEvidence.transactions[0].marketing_source, 'unknown');
+  assert.equal(withoutEvidence.transactions[0].source, 'unknown');
+  assert.ok(withoutEvidence.exceptions.some((exception) =>
+    exception.code === 'click_id_without_verified_advertising_consent'));
+  assert.equal(withoutEvidence.exceptions.some((exception) =>
+    exception.code === 'source_without_booking_source_consent'), false);
+
+  const verified = reconcile({
+    jotform: [booking({
+      booking_source_consent: 'denied',
+      booking_source_consent_verified: false,
+      ads_consent: '1',
+      advertising_consent_verified: true,
+      utm_source: null,
+      utm_medium: null,
+      campaign: null,
+      gclid: 'synthetic-click-id',
+    })],
+    stripe: [payment()],
+  });
+  assert.equal(verified.transactions[0].marketing_source, 'google_ads');
+  assert.equal(verified.transactions[0].source, 'unknown');
+  assert.equal(verified.transactions[0].advertising_consent_verified, true);
 });
 
 test('pending and malformed refunds fail closed; failed refunds do not reduce retained revenue', () => {

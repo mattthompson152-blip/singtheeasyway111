@@ -26,11 +26,11 @@ The correct future primary is a **distinct service-specific verified event or de
 
 - [ ] Correct GA4 property and stream, with `G-72QBZSZZBP` matched to the actual property by Matt, not assumed solely from code; correct Ads account linked to that property and auto-tagging verified.
 - [ ] Correct current Jotform paid form, booking product, status, amount and explicit GBP from actual payment evidence; no credentials or personal data shared in this pack.
-- [ ] One separately authorised controlled end-to-end **paid £25 Consultation** test (a real booking/payment, not advertising spend), independently reconciled against owner payment and booking records; agree who bears/refunds any actual charge and capture timestamps, redacted transaction reference, service, value, currency and consent choice.
+- [ ] Use existing legitimate, owner-authorized paid £25 Consultation records where they provide adequate evidence; independently reconcile redacted booking/payment records, service, amount, GBP currency, status, consent and refunds. Do not request or create another booking/payment if existing records suffice. Any additional real payment would require separate explicit authorization and is not part of this preparation.
 - [ ] The actual GA4 `booking_complete` appears once with correct service, `25` and `GBP`; webhook redelivery/refresh/revisit does not duplicate it. Review the documented crash/retry dedupe window; observe Google Ads import and correct attribution when eligible rather than treating event receipt as attribution.
 - [ ] Verify unpaid/abandoned booking sends no primary event; analytics-denied booking works without analytics event; test acceptance, rejection and withdrawal and inspect all consent signals. Current UI grants analytics only and keeps advertising denied; no consent change is authorised here.
 - [ ] Verify current live worker configuration, payment status semantics, product map, hidden fields and event filtering. Current default £85/£700 differs from published £150/£1,400, and the code accepts absent payment currency while emitting GBP. Resolve only under separate authorisation.
-- [ ] Verify source/medium and GCLID handling from ad landing through Jotform/payment to GA4 and Ads under the actual consent choices. UTMs and click IDs are **not proven** to survive. The prepared, unpublished cookie code separates booking-source permission from analytics and separate advertising permission; legacy records do not grant the new choices. `booking_source_consent` is not confirmed as added. If configured, its URL-prefilled value records the browser-reported choice but is not independent proof of informed consent; require separate evidence before source attribution. Do not repurpose `analytics_consent` or `ads_consent`.
+- [ ] Verify source/medium and click-ID handling from ad landing through Jotform/payment to GA4 and Ads under actual consent choices. UTMs and click IDs are **not proven** to persist in submitted records. The prepared, unpublished cookie code separates booking-source permission from analytics and separate advertising permission; legacy records do not grant the new choices. The owner confirms `booking_source_consent` is configured, but its URL-prefilled value is only browser-reported status, not independent proof of informed consent. Verify submission persistence using authorized existing records where available and require separate evidence before source attribution. Do not repurpose `analytics_consent` or `ads_consent`.
 - [ ] Confirm one primary Consultation-only conversion, correct Ads goal inclusion and counting, secondary observations and no double-counted `generate_lead` or duplicate import. Check account-specific import latency and evidence without claiming immediate reporting.
 - [ ] Owner confirms separately how attended sessions, later services and revenue reconcile, without exposing personal data.
 
@@ -38,7 +38,7 @@ The correct future primary is a **distinct service-specific verified event or de
 
 - [ ] Landing and sitelinks meet strict consumer route separation; usable on mobile and desktop, crawlable and consistent with prices, policy, privacy and guardian rules.
 - [ ] Dated Keyword Planner export passes all internal thresholds, after at most one documented refinement; negative decisions and RSA combinations reviewed.
-- [ ] Google Ads policy and account settings verified: Search only, UK presence, English, networks off, automation off and proposed dates.
+- [ ] Google Ads policy and account settings verified: Search only, UK presence, Search Partners/Display off, automation off and proposed dates. Google removed campaign-level language targeting for Search in September 2026; do not require an English language control. Keep the ads and destination in English and verify the current interface.
 - [ ] Matt explicitly approves a total-spend maximum, and a compatible enforceable control is independently verified for the replacement campaign and billing circumstances. The historical £10/day planning figure, duration, alerts and end date alone are not caps.
 - [ ] After separate authorization to prepare it, Matt reviews the replacement campaign, approvals, settings, budget and goals and gives explicit launch authorization **after** every gate passes.
 
@@ -66,20 +66,28 @@ The current Worker event is multi-service. Google Ads must not import or optimiz
 - [ ] One trustworthy paid Consultation goal only; exclude `generate_lead`, clicks, page views, thank-you visits, and unfiltered multi-service `booking_complete`.
 - [ ] Correct GBP value, consent behavior, source/medium, GA4 processing and Ads attribution independently verified.
 - [ ] Search campaign only; Search Partners and Display disabled for the initial test.
-- [ ] United Kingdom location targeting uses presence in the included locations, with English language; confirm exclusions and location options.
+- [ ] United Kingdom location targeting uses presence (people in or regularly in included locations), not presence-or-interest, if the control is available; confirm exclusions. Do not set Search campaign language targeting, which Google removed in September 2026.
 - [ ] Keyword match types, search terms and negative keywords reviewed; don't enable broad expansion or automated query matching without separate evidence and approval.
 - [ ] Bidding method is suitable for the verified conversion volume; do not optimize toward an unverified or mixed goal.
 - [ ] Daily and total spend controls, account billing, taxes/fees, campaign dates, end/review condition and spend reporting independently checked. The historical £10/day is planning context only; it is not launch authority or a hard cap. Do not assume a daily budget or campaign end date enforces a total ceiling.
 - [ ] Mobile and desktop destination, prices, Consultation description, privacy/policy links, booking route and consumer/professional enquiry separation verified.
 - [ ] Campaign is not created until separately authorized; it must remain paused until every gate passes and Matt separately authorizes launch. No automatic activation.
 
-The preferred future principal is a single GA4-imported
-`consultation_booking_complete` after separately authorized Worker release,
-correct GA4 property/stream confirmation and processed-event proof. Do not
-also upload the same paid booking through an offline Ads conversion action.
-An offline import from verified Stripe payment records and consented Google
-click IDs is an alternative only if the GA4 route is unsuitable; it requires
-separate implementation, supported import/consent verification and approval.
+If the Worker remains unavailable, the prepared principal recommendation is
+one Google Ads offline conversion action populated from a deterministic,
+verified paid £25 Consultation reconciliation and a separately consented,
+independently evidenced valid Google click identifier (GCLID, GBRAID or
+WBRAID); the Jotform `ads_consent` status alone is not consent evidence. A
+verified conversion timestamp is also required. Use the current supported
+Google Ads Data Manager/import workflow; the Google Ads API offline import
+route changed in 2026. No PII-based matching is proposed. The current report
+does not prepare an Ads upload or establish a paid-conversion timestamp, so
+this alternative remains blocked pending separately approved implementation
+and evidence. Do not count a conversion without a valid matching identifier
+and timestamp. If the distinct `consultation_booking_complete` is released
+and processed first, it may instead be the sole primary via GA4 import. Never
+upload/import the same booking through both methods.
+
 The only owner-confirmed paid booking route is
 `https://pci.jotform.com/form/262622799830063`; service preselection and mobile
 behavior remain unverified.
@@ -91,7 +99,9 @@ Neither proposed budget is approved: £70 over 14 days (£5 average daily), or
 reduce it. Confirm the current interface's supported total-budget control and
 actual exposure, otherwise do not create a campaign.
 
-No campaign or account operation is authorized by this checklist.
+No campaign or account operation is authorized by this checklist. Search
+campaign-level language targeting was removed in September 2026; verify
+current Search controls rather than looking for an English language setting.
 
 ## 9 December 2026 service-isolation recommendation
 

@@ -82,6 +82,7 @@ function normalizedJotform(row) {
     booking_source_consent: sourceConsentGranted(row.booking_source_consent),
     booking_source_consent_verified: row.booking_source_consent_verified === true,
     advertising_consent: consented(row.ads_consent),
+    advertising_consent_verified: row.advertising_consent_verified === true,
     first_source: sourceSnapshot(row.first_source),
     latest_source: sourceSnapshot(row.latest_source),
     booking_session_source: sourceSnapshot(row.booking_session_source),
@@ -164,18 +165,23 @@ export function reconcile({ jotform = [], stripe = [], adSpend = [] }) {
     }
     const hasVerifiedSourceConsent = submission.booking_source_consent
       && submission.booking_source_consent_verified;
+    const hasVerifiedAdvertisingConsent = submission.advertising_consent
+      && submission.advertising_consent_verified;
     const hasSourceData = [
-      submission.utm_source, submission.utm_medium, submission.utm_content, submission.utm_term,
-      submission.utm_id, submission.campaign, submission.gclid, submission.gbraid, submission.wbraid,
+      submission.utm_source, submission.utm_medium, submission.utm_campaign, submission.utm_content,
+      submission.utm_term, submission.utm_id, submission.campaign,
       submission.first_source, submission.latest_source, submission.booking_session_source,
     ].some(Boolean);
+    const hasClickId = [submission.gclid, submission.gbraid, submission.wbraid].some(Boolean);
     if (submission.booking_source_consent && !submission.booking_source_consent_verified) {
       exceptions.push({ code: 'source_consent_unverified', submission_id: submission.submission_id });
     } else if (!submission.booking_source_consent && hasSourceData) {
       exceptions.push({ code: 'source_without_booking_source_consent', submission_id: submission.submission_id });
     }
-    if (!submission.advertising_consent && [submission.gclid, submission.gbraid, submission.wbraid].some(Boolean)) {
+    if (hasClickId && !submission.advertising_consent) {
       exceptions.push({ code: 'click_id_without_advertising_consent', submission_id: submission.submission_id });
+    } else if (hasClickId && !submission.advertising_consent_verified) {
+      exceptions.push({ code: 'click_id_without_verified_advertising_consent', submission_id: submission.submission_id });
     }
     const payment = intents.get(submission.payment_intent_id);
     if (!payment) {
@@ -222,7 +228,7 @@ export function reconcile({ jotform = [], stripe = [], adSpend = [] }) {
       ? (payment.refunded_amount_minor >= payment.amount_received_minor ? 'fully_refunded' : 'partially_refunded')
       : payment.failed_refund_status ? `refund_${payment.failed_refund_status}` : 'not_refunded';
     const netBeforeFees = payment.amount_received_minor - payment.refunded_amount_minor;
-    const source = submission.advertising_consent && (submission.gclid || submission.gbraid || submission.wbraid)
+    const source = hasVerifiedAdvertisingConsent && hasClickId
       ? 'google_ads'
       : hasVerifiedSourceConsent
         ? (submission.utm_source === 'google' && submission.utm_medium && ['cpc', 'ppc', 'paid'].includes(submission.utm_medium)
@@ -232,7 +238,7 @@ export function reconcile({ jotform = [], stripe = [], adSpend = [] }) {
             : sourceName(submission.booking_session_source) || sourceName(submission.latest_source)
               || sourceName(submission.first_source) || 'unknown')
         : 'unknown';
-    const confidence = submission.advertising_consent && (submission.gclid || submission.gbraid || submission.wbraid)
+    const confidence = hasVerifiedAdvertisingConsent && hasClickId
       ? 'high' : source === 'unknown' ? 'unknown' : 'low';
     const sourceMedium = hasVerifiedSourceConsent
       ? (submission.utm_source || sourceName(submission.latest_source) || sourceName(submission.booking_session_source) || sourceName(submission.first_source) || 'unknown')
@@ -254,6 +260,7 @@ export function reconcile({ jotform = [], stripe = [], adSpend = [] }) {
       net_after_fees_minor: payment.fee_minor === null ? null : netBeforeFees - payment.fee_minor,
       disputed: payment.disputed,
       booking_source_consent_verified: hasVerifiedSourceConsent,
+      advertising_consent_verified: hasVerifiedAdvertisingConsent,
       marketing_source: source,
       source: sourceMedium,
       medium,
