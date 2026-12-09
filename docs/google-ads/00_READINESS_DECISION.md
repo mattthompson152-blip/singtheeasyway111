@@ -2,6 +2,19 @@
 
 OWNER-SUPPLIED REPOSITORY CONTENT. **NOT READY; the original campaign was deleted, no replacement exists, and advertising spend remains £0.** The current preparation branch is based on `main` at `0fa1b356c679d68b6dc2072f36f018e7e3b59722`; repository code does not prove deployment or account state. The owner's current instruction supersedes older pack statements that an existing paused campaign remains. The previously discussed £10/day is planning context only, not a current setting, approved budget or launch authority.
 
+## Offline implementation checkpoint
+
+The current branch has added no live tracking activation, Jotform field,
+payment, GA4 or Google Ads account change. `assets/js/attribution-source.mjs`
+is a consent-gated offline source-capture component.
+`assets/scripts/revenue-reconciliation.mjs` is an offline, synthetic-fixture
+tested reconciliation utility. It does not establish live Jotform field
+continuity, Stripe settlement, GA4 processing or Google Ads attribution.
+
+The campaign remains blocked. Verified paid Consultation measurement,
+Jotform hidden-field continuity, GA4/Ads linkage and an enforceable spend
+control remain owner-side external requirements.
+
 PASS means the scoped evidence is sufficient, not permission to launch. FAIL means a known conflict with the stated requirement. BLOCKED means a required result cannot be established or used. REQUIRES OWNER EVIDENCE means live/account/owner proof is missing.
 
 | Gate | Status | Evidence / resolution |

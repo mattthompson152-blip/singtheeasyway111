@@ -2,6 +2,21 @@
 
 **Status: Consultation-only event implemented and tested on an unmerged branch; NOT merged, deployed, or verified in production.** The existing `booking_complete` behavior remains the all-service paid event. Production Worker state and GA4 processing/attribution remain unverified. This document is technical reference, not authorization to modify production.
 
+## Offline source-to-revenue implementation
+
+The repository now contains consent-aware, synthetic-only source capture and
+payment reconciliation utilities:
+
+- `assets/js/attribution-source.mjs` is not loaded by current public HTML. It
+  captures supported UTM and click parameters only after analytics consent,
+  with click identifiers additionally gated by marketing consent.
+- `assets/scripts/revenue-reconciliation.mjs` is a repeatable offline importer.
+- `assets/scripts/test-revenue-reconciliation.mjs` uses synthetic identifiers.
+
+No Jotform field, Jotform webhook, Stripe record, GA4 account or Google Ads
+account was modified. The utilities do not prove live source continuity,
+payment settlement or event processing.
+
 `booking_complete` is recorded server-side for every mapped service only after verified paid Jotform submission (form `262622799830063`), once per Jotform submission ID and only with analytics consent. For a verified £25 GBP Consultation only, the Worker additionally emits `consultation_booking_complete` through its own Durable Object dedupe key and the same payment/consent/delivery safeguards. Google Ads must import and optimize only against the verified Consultation-specific event; do not import the all-service `booking_complete` as a Consultation goal. `generate_lead` remains a separate observation and is not another paid booking. Page loads (including `/thank-you.html`) never count. `pricing_viewed`, `book_online_click`, `consultation_selection`, `single_lesson_selection` and `development_programme_selection` remain secondary funnel events, not conversions.
 
 ## Hosting finding
