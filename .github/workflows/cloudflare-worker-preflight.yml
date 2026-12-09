@@ -43,6 +43,7 @@ jobs:
           python3 ../.github/scripts/test_worker_preservation_probe.py
           python3 ../.github/scripts/test_check_approved_worker.py
           python3 ../.github/scripts/test_worker_rollback_compatibility.py
+          node --test ../.github/scripts/test_worker_mixed_version.mjs
           node --test ../.github/release-fallback/index.test.mjs
       - name: Build comparison bundles without deploying
         env:
