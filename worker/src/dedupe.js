@@ -5,10 +5,19 @@
 // do that. One object exists per dedupe key (submission ID, or
 // "<submission ID>:lead").
 //
-// States: pending -> sent | delivery_uncertain | no_consent | needs_review | consented_missing_identifiers
+// States: pending -> dispatching -> sent | delivery_uncertain
+// Pending verification can also end in a terminal non-dispatch outcome.
+// A later Stripe refund can mark a sent booking for manual reconciliation.
 // Only the key, outcome, booking type and timestamp are stored. No personal data.
 
-export const TERMINAL = ['sent', 'delivery_uncertain', 'no_consent', 'needs_review', 'consented_missing_identifiers'];
+export const TERMINAL = [
+  'sent',
+  'delivery_uncertain',
+  'no_consent',
+  'needs_review',
+  'consented_missing_identifiers',
+  'refund_reconciliation_required',
+];
 
 // A stale pending claim may have been sent before a crash. It requires review
 // rather than an automatic retry, which could create a duplicate event.
@@ -29,8 +38,13 @@ export class DedupeStore {
   claim(key) {
     const existing = this.row(key);
     if (existing) {
-      if (existing.outcome === 'pending' && this.now() - existing.ts > PENDING_TTL_MS) {
-        this.sql.exec("UPDATE dedupe SET outcome = 'delivery_uncertain', ts = ? WHERE key = ? AND outcome = 'pending'", this.now(), key);
+      if (['pending', 'dispatching'].includes(existing.outcome) && this.now() - existing.ts > PENDING_TTL_MS) {
+        this.sql.exec(
+          "UPDATE dedupe SET outcome = 'delivery_uncertain', ts = ? WHERE key = ? AND outcome = ?",
+          this.now(),
+          key,
+          existing.outcome,
+        );
         return { claimed: false, state: 'delivery_uncertain' };
       }
       return { claimed: false, state: existing.outcome };
@@ -39,10 +53,52 @@ export class DedupeStore {
     return { claimed: true };
   }
 
+  prepareDispatch(key) {
+    const existing = this.row(key);
+    if (!existing || existing.outcome !== 'pending') {
+      return { prepared: false, state: existing?.outcome || null };
+    }
+    if (this.now() - existing.ts > PENDING_TTL_MS) {
+      this.sql.exec(
+        "UPDATE dedupe SET outcome = 'delivery_uncertain', ts = ? WHERE key = ? AND outcome = 'pending'",
+        this.now(),
+        key,
+      );
+      return { prepared: false, state: 'delivery_uncertain' };
+    }
+    this.sql.exec(
+      "UPDATE dedupe SET outcome = 'dispatching', ts = ? WHERE key = ? AND outcome = 'pending'",
+      this.now(),
+      key,
+    );
+    return this.row(key)?.outcome === 'dispatching'
+      ? { prepared: true }
+      : { prepared: false, state: this.row(key)?.outcome || null };
+  }
+
   finalize(key, outcome, bookingType = null) {
     if (!TERMINAL.includes(outcome)) throw new Error('invalid outcome');
-    this.sql.exec("UPDATE dedupe SET outcome = ?, booking_type = ?, ts = ? WHERE key = ? AND outcome = 'pending'", outcome, bookingType, this.now(), key);
+    this.sql.exec(
+      "UPDATE dedupe SET outcome = ?, booking_type = ?, ts = ? WHERE key = ? AND outcome IN ('pending', 'dispatching')",
+      outcome,
+      bookingType,
+      this.now(),
+      key,
+    );
     return { ok: this.row(key)?.outcome === outcome };
+  }
+
+  recordRefundForReconciliation(key) {
+    const existing = this.row(key);
+    if (!existing || existing.outcome !== 'sent') {
+      return { recorded: false, state: existing?.outcome || null };
+    }
+    this.sql.exec(
+      "UPDATE dedupe SET outcome = 'refund_reconciliation_required', ts = ? WHERE key = ? AND outcome = 'sent'",
+      this.now(),
+      key,
+    );
+    return { recorded: this.row(key)?.outcome === 'refund_reconciliation_required' };
   }
 }
 
@@ -58,7 +114,9 @@ export class SubmissionDedupe {
     const key = String(body.key || '');
     let result;
     if (url.pathname === '/claim') result = this.store.claim(key);
+    else if (url.pathname === '/prepare-dispatch') result = this.store.prepareDispatch(key);
     else if (url.pathname === '/finalize') result = this.store.finalize(key, body.outcome, body.booking_type || null);
+    else if (url.pathname === '/refund-reconciliation') result = this.store.recordRefundForReconciliation(key);
     else return new Response('not found', { status: 404 });
     return Response.json(result);
   }
@@ -73,6 +131,8 @@ export function dedupeClient(namespace) {
   };
   return {
     claim: (key) => call('/claim', { key }),
+    prepareDispatch: (key) => call('/prepare-dispatch', { key }),
     finalize: (key, outcome, booking_type) => call('/finalize', { key, outcome, booking_type }),
+    recordRefundForReconciliation: (key) => call('/refund-reconciliation', { key }),
   };
 }

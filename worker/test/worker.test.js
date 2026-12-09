@@ -3,11 +3,13 @@ import assert from 'node:assert/strict';
 import { handleRequest } from '../src/index.js';
 import { dedupeClient, PENDING_TTL_MS } from '../src/dedupe.js';
 import { getPaymentIntentId, isPaymentVerified } from '../src/payment.js';
+import { createStripeVerifier, STRIPE_FAILURE } from '../src/stripe.js';
 import { EVENT_PARAM_WHITELIST, PAYLOAD_KEY_WHITELIST } from '../src/ga4.js';
 import { ENV, PAYMENT_INTENT_ID, SECRET, SID, fakeNamespace, payment, submission, webhook, mocks } from './helpers.js';
 
-const verifiedTestSettlement = async ({ paymentIntentId, amount, currency, bookingType }) =>
-  paymentIntentId === PAYMENT_INTENT_ID && amount > 0 && currency === 'GBP' &&
+const verifiedTestSettlement = async ({ paymentIntentId, submissionId, amount, amountMinor, currency, bookingType }) =>
+  paymentIntentId === PAYMENT_INTENT_ID && submissionId === SID &&
+  amount > 0 && amountMinor === amount * 100 && currency === 'GBP' &&
   ['consultation', 'single_lesson', 'development_programme'].includes(bookingType);
 
 function dependencies(m, ns, verifyStripeSettlementAndRefund = verifiedTestSettlement) {
@@ -121,7 +123,7 @@ for (const [name, p] of Object.entries(unpaid)) {
     assert.equal(isPaymentVerified(sub), false);
     const ns = fakeNamespace();
     const first = await run(sub, {}, ns);
-    assert.equal(first.body.status, 'unpaid_or_unverified');
+    assert.equal(first.body.status, name === 'noStatus' ? 'unpaid_or_unverified' : STRIPE_FAILURE.JOTFORM_EVIDENCE_CONFLICT);
     assert.equal(first.calls.ga.length, 0);
     assert.equal(ns.count(), 0);
     // redelivery after payment succeeds
@@ -180,9 +182,19 @@ test('missing, malformed, conflicting or ambiguous PaymentIntent identifiers fai
 test('PaymentIntent id and Jotform status alone cannot dispatch a conversion', async () => {
   const ns = fakeNamespace();
   const result = await run(submission(), {}, ns, webhook(), null);
-  assert.equal(result.body.status, 'unpaid_or_unverified');
+  assert.equal(result.body.status, STRIPE_FAILURE.NOT_CONFIGURED);
   assert.equal(result.calls.ga.length, 0);
   assert.equal(ns.count(), 0);
+});
+
+test('only literal true from the complete verifier can reach dedupe or GA4', async () => {
+  for (const resultValue of [false, 'true', { verified: true }, new Boolean(true)]) {
+    const ns = fakeNamespace();
+    const result = await run(submission(), {}, ns, webhook(), async () => resultValue);
+    assert.equal(result.body.status, STRIPE_FAILURE.VERIFICATION_UNAVAILABLE);
+    assert.equal(result.calls.ga.length, 0);
+    assert.equal(ns.count(), 0);
+  }
 });
 
 test('unverified or refunded Stripe settlement blocks dispatch before dedupe claim', async () => {
@@ -193,17 +205,229 @@ test('unverified or refunded Stripe settlement blocks dispatch before dedupe cla
     assert.deepEqual({
       bookingType: request.bookingType,
       amount: request.amount,
+      amountMinor: request.amountMinor,
+      submissionId: request.submissionId,
       currency: request.currency,
-    }, { bookingType: 'consultation', amount: 25, currency: 'GBP' });
+    }, {
+      bookingType: 'consultation',
+      amount: 25,
+      amountMinor: 2500,
+      submissionId: SID,
+      currency: 'GBP',
+    });
     return false;
   });
-  assert.equal(rejected.body.status, 'unpaid_or_unverified');
+  assert.equal(rejected.body.status, STRIPE_FAILURE.VERIFICATION_UNAVAILABLE);
   assert.equal(rejected.calls.ga.length, 0);
   assert.equal(ns.count(), 0);
 
   const verified = await run(sub, {}, ns, webhook(), verifiedTestSettlement);
   assert.equal(verified.body.status, 'sent');
   assert.equal(verified.calls.ga.length, 2);
+});
+
+test('rechecks Stripe evidence after the claim immediately before each GA4 dispatch', async () => {
+  const ns = fakeNamespace();
+  let verifierCalls = 0;
+  const result = await run(submission(), {}, ns, webhook(), async () => {
+    verifierCalls++;
+    return verifierCalls < 3;
+  });
+  assert.equal(verifierCalls, 3);
+  assert.equal(result.body.status, 'sent');
+  assert.deepEqual(result.calls.ga.map((payload) => payload.events[0].name), ['booking_complete']);
+  assert.equal((await dedupeClient(ns).claim(SID + ':lead')).state, 'needs_review');
+});
+
+test('records a refund found between paid conversion and the separate lead event', async () => {
+  const ns = fakeNamespace();
+  let verifierCalls = 0;
+  const result = await run(submission(), {}, ns, webhook(), async () => {
+    verifierCalls++;
+    return verifierCalls < 3 ? true : STRIPE_FAILURE.REFUNDED;
+  });
+  assert.equal(result.body.status, 'sent');
+  assert.deepEqual(result.calls.ga.map((payload) => payload.events[0].name), ['booking_complete']);
+  assert.equal((await dedupeClient(ns).claim(SID)).state, 'refund_reconciliation_required');
+  assert.equal((await dedupeClient(ns).claim(SID + ':lead')).state, 'needs_review');
+});
+
+test('production wiring fails closed without runtime Stripe configuration', async () => {
+  const sub = submission();
+  const m = mocks(sub);
+  const ns = fakeNamespace();
+  const res = await handleRequest(webhook(), ENV, {
+    fetch: m.fetch,
+    dedupe: dedupeClient(ns),
+  });
+  assert.equal((await res.json()).status, STRIPE_FAILURE.NOT_CONFIGURED);
+  assert.equal(m.calls.ga.length, 0);
+  assert.equal(ns.count(), 0);
+});
+
+test('real adapter integration validates Stripe evidence before guarded GA4 dispatch', async () => {
+  const intent = {
+    object: 'payment_intent',
+    id: PAYMENT_INTENT_ID,
+    status: 'succeeded',
+    livemode: false,
+    amount: 2500,
+    amount_received: 2500,
+    amount_capturable: 0,
+    currency: 'gbp',
+    metadata: { submissionID: SID },
+    latest_charge: {
+      object: 'charge',
+      id: 'ch_Synthetic12345',
+      payment_intent: PAYMENT_INTENT_ID,
+      status: 'succeeded',
+      currency: 'gbp',
+      amount: 2500,
+      amount_captured: 2500,
+      amount_refunded: 0,
+      captured: true,
+      paid: true,
+      refunded: false,
+    },
+  };
+  const stripeEnv = {
+    ...ENV,
+    STRIPE_VERIFIER_ENABLED: 'true',
+    STRIPE_API_KEY: 'rk_test_synthetic12345',
+    STRIPE_EXPECTED_LIVEMODE: 'false',
+    STRIPE_EXPECTED_ACCOUNT_ID: 'acct_synthetic12345',
+    STRIPE_ACCOUNT_SCOPE_CONFIRMED: 'true',
+  };
+  const m = mocks(submission());
+  const order = [];
+  const fetchImpl = async (url, init) => {
+    const address = String(url);
+    if (address.includes('api.stripe.com/v1/payment_intents/')) {
+      order.push('stripe_payment');
+      return new Response(JSON.stringify(intent));
+    }
+    if (address.includes('api.stripe.com/v1/refunds?')) {
+      order.push('stripe_refunds');
+      return new Response(JSON.stringify({ object: 'list', data: [], has_more: false }));
+    }
+    if (address.startsWith('https://www.google-analytics.com/')) order.push('ga4');
+    return m.fetch(url, init);
+  };
+  const ns = fakeNamespace();
+  const res = await handleRequest(webhook(), stripeEnv, {
+    fetch: fetchImpl,
+    stripeFetch: fetchImpl,
+    dedupe: dedupeClient(ns),
+    verifyStripeSettlementAndRefund: createStripeVerifier(stripeEnv, fetchImpl),
+  });
+  assert.equal((await res.json()).status, 'sent');
+  assert.deepEqual(order, [
+    'stripe_payment', 'stripe_refunds',
+    'stripe_payment', 'stripe_refunds', 'ga4',
+    'stripe_payment', 'stripe_refunds', 'ga4',
+  ]);
+  assert.equal(m.calls.ga.length, 2);
+  assert.ok(!JSON.stringify(m.calls.ga).includes(PAYMENT_INTENT_ID));
+});
+
+test('real adapter blocks refunded test transactions even when Jotform also reports refunded', async () => {
+  const intent = {
+    object: 'payment_intent',
+    id: PAYMENT_INTENT_ID,
+    status: 'succeeded',
+    livemode: false,
+    amount: 2500,
+    amount_received: 2500,
+    amount_capturable: 0,
+    currency: 'gbp',
+    metadata: { submissionID: SID },
+    latest_charge: {
+      object: 'charge',
+      id: 'ch_Synthetic12345',
+      payment_intent: PAYMENT_INTENT_ID,
+      status: 'succeeded',
+      currency: 'gbp',
+      amount: 2500,
+      amount_captured: 2500,
+      amount_refunded: 2500,
+      captured: true,
+      paid: true,
+      refunded: true,
+    },
+  };
+  const stripeEnv = {
+    ...ENV,
+    STRIPE_VERIFIER_ENABLED: 'true',
+    STRIPE_API_KEY: 'rk_test_synthetic12345',
+    STRIPE_EXPECTED_LIVEMODE: 'false',
+    STRIPE_EXPECTED_ACCOUNT_ID: 'acct_synthetic12345',
+    STRIPE_ACCOUNT_SCOPE_CONFIRMED: 'true',
+  };
+  const sub = submission({ answers: { 4: payment('REFUNDED') } });
+  const m = mocks(sub);
+  const order = [];
+  const fetchImpl = async (url, init) => {
+    const address = String(url);
+    if (address.includes('api.stripe.com/v1/payment_intents/')) {
+      order.push('stripe_payment');
+      return new Response(JSON.stringify(intent));
+    }
+    if (address.includes('api.stripe.com/v1/refunds?')) {
+      order.push('stripe_refunds');
+      return new Response(JSON.stringify({
+        object: 'list',
+        data: [{
+          object: 'refund',
+          id: 're_Synthetic12345',
+          payment_intent: PAYMENT_INTENT_ID,
+          amount: 2500,
+          currency: 'gbp',
+          status: 'succeeded',
+        }],
+        has_more: false,
+      }));
+    }
+    return m.fetch(url, init);
+  };
+  const ns = fakeNamespace();
+  const res = await handleRequest(webhook(), stripeEnv, {
+    fetch: fetchImpl,
+    stripeFetch: fetchImpl,
+    dedupe: dedupeClient(ns),
+    verifyStripeSettlementAndRefund: createStripeVerifier(stripeEnv, fetchImpl),
+  });
+  assert.equal((await res.json()).status, STRIPE_FAILURE.REFUNDED);
+  assert.deepEqual(order, ['stripe_payment', 'stripe_refunds']);
+  assert.equal(m.calls.ga.length, 0);
+  assert.equal((await dedupeClient(ns).claim(SID)).claimed, true);
+});
+
+test('a later Stripe refund marks a sent booking for manual reconciliation without GA4 correction', async () => {
+  const ns = fakeNamespace();
+  const first = await run(submission(), {}, ns);
+  assert.equal(first.body.status, 'sent');
+  assert.equal(first.calls.ga.length, 2);
+
+  const later = await run(submission(), {}, ns, webhook(), async () => STRIPE_FAILURE.REFUNDED);
+  assert.equal(later.body.status, STRIPE_FAILURE.REFUNDED);
+  assert.equal(later.calls.ga.length, 0);
+  assert.equal((await dedupeClient(ns).claim(SID)).state, 'refund_reconciliation_required');
+  assert.equal((await dedupeClient(ns).claim(SID + ':lead')).state, 'sent');
+});
+
+test('Stripe failure logs contain only fixed categories, not submission or PaymentIntent IDs', async () => {
+  const lines = [];
+  const originalLog = console.log;
+  console.log = (...args) => lines.push(args.join(' '));
+  try {
+    await run(submission(), {}, fakeNamespace(), webhook(), async () => STRIPE_FAILURE.REFUNDED);
+  } finally {
+    console.log = originalLog;
+  }
+  const output = lines.join('\n');
+  assert.ok(output.includes(STRIPE_FAILURE.REFUNDED));
+  assert.ok(!output.includes(SID));
+  assert.ok(!output.includes(PAYMENT_INTENT_ID));
 });
 
 const products = [
@@ -442,6 +666,30 @@ test('stale pending claim after a crash is not automatically resent', async () =
     assert.equal((await dedupe.finalize(SID, 'sent', 'consultation')).ok, false);
   } finally {
     Date.now = realNow;
+  }
+});
+
+test('stale ownership fencing prevents dispatch after another request marks the claim uncertain', async () => {
+  const ns = fakeNamespace();
+  const originalNow = Date.now;
+  let now = originalNow();
+  let verifierCalls = 0;
+  Date.now = () => now;
+  try {
+    const result = await run(submission(), {}, ns, webhook(), async () => {
+      verifierCalls++;
+      if (verifierCalls === 2) {
+        now += PENDING_TTL_MS + 1;
+        const staleClaim = await dedupeClient(ns).claim(SID);
+        assert.deepEqual(staleClaim, { claimed: false, state: 'delivery_uncertain' });
+      }
+      return true;
+    });
+    assert.equal(result.body.status, 'delivery_uncertain');
+    assert.equal(result.calls.ga.length, 0);
+    assert.equal((await dedupeClient(ns).claim(SID)).state, 'delivery_uncertain');
+  } finally {
+    Date.now = originalNow;
   }
 });
 

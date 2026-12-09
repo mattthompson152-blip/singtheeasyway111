@@ -43,3 +43,34 @@ The correct future primary is a **distinct service-specific verified event or de
 - [ ] Matt has reviewed the **existing paused campaign**, its approvals, settings, budget and goals and separately given explicit launch authorisation **after** every gate passes.
 
 If any check fails or is missing: **no launch, £0 advertising spend**. Fixing protected systems, account settings or website content needs separate precise authorisation.
+
+## Release-dependent GA4 verification plan
+
+This is a future validation plan only. No GA4 event, consent setting, property, stream, or account was accessed or changed.
+
+| Validation | Required evidence |
+|---|---|
+| Paid event and service | `booking_complete` appears only after the Stripe verifier returns literal `true`; confirm `booking_type` is `consultation`, `single_lesson`, or `development_programme` and the matching GBP value is 25, 150, or 1,400. The Worker also emits a separately deduplicated `generate_lead`; it must never be treated as another paid booking. |
+| Consent | Analytics-denied submissions produce no GA4 call. With analytics consent, confirm only the consented client/session identifiers are used. Advertising consent remains separate; no consent change or identifier bypass is allowed. |
+| Refunds and test payments | Verify full, partial, pending, failed, conflicting, or unavailable Stripe refund evidence blocks dispatch. Refunds of Matt's test transactions are not revenue. Later refunds require reconciliation; no automatic GA4 delete/reversal is implemented. |
+| Duplicate and uncertainty | Confirm concurrent and repeated Jotform deliveries do not duplicate `booking_complete`. A crash, timeout, non-2xx, or ambiguous GA4 response after dispatch begins remains `delivery_uncertain`; do not resend automatically. |
+| API receipt versus processing | Record the Measurement Protocol HTTP result as transport/API receipt only. Separately verify actual event processing in the correct GA4 property and reporting/key-event surfaces after their normal processing delay. Do not equate 2xx, DebugView acceptance, or a Worker `sent` state with Ads attribution. |
+| Attribution | Verify GA4 property/stream and Ads link, campaign tagging, consent and source/medium/session attribution from observed reporting. A Jotform submission or event receipt alone does not establish attributed source/medium; do not assume click IDs survive the journey. |
+
+The current Worker event is multi-service. Google Ads must not import or optimize against an unfiltered all-service event as a Consultation-only goal. Before a campaign, require a verified Consultation-specific conversion or an officially supported, independently demonstrated filter. No event modification or Ads goal change is included here.
+
+## Release-dependent Google Ads checklist
+
+**Offline preparation:** approved ad copy and destination consistency can be reviewed without account changes. **Live-account evidence required:** conversion goals/import and counting, billing and spend controls, campaign targeting, current policy/status, bidding, Keyword Planner and campaign status. Keep the existing campaign paused; do not recreate or activate a campaign.
+
+- [ ] One trustworthy paid Consultation goal only; exclude `generate_lead`, clicks, page views, thank-you visits, and unfiltered multi-service `booking_complete`.
+- [ ] Correct GBP value, consent behavior, source/medium, GA4 processing and Ads attribution independently verified.
+- [ ] Search campaign only; Search Partners and Display disabled for the initial test.
+- [ ] United Kingdom location targeting uses presence in the included locations, with English language; confirm exclusions and location options.
+- [ ] Keyword match types, search terms and negative keywords reviewed; don't enable broad expansion or automated query matching without separate evidence and approval.
+- [ ] Bidding method is suitable for the verified conversion volume; do not optimize toward an unverified or mixed goal.
+- [ ] Daily and total spend controls, account billing, taxes/fees, campaign dates, end/review condition and spend reporting independently checked. The historical £10/day is planning context only; it is not launch authority or a hard cap. Do not assume a daily budget or campaign end date enforces a total ceiling.
+- [ ] Mobile and desktop destination, prices, Consultation description, privacy/policy links, booking route and consumer/professional enquiry separation verified.
+- [ ] Campaign remains paused until every gate passes and Matt separately authorizes launch. No automatic activation.
+
+No campaign or account operation is authorized by this checklist.
