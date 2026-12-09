@@ -81,9 +81,10 @@ No campaign or account operation is authorized by this checklist.
 existing multi-service event with its existing fields:
 `booking_type`, `value`, `currency`, and `transaction_id`. Do not import or
 optimize against it as though every occurrence were a Consultation. The
-supported implementation path to assess under separate change authority is a
-distinct server-side event (for example, `consultation_booking_complete`)
-emitted only when the verified, consented, deduplicated payment is explicitly
+distinct server-side event `consultation_booking_complete` has been
+implemented in the current draft branch through the same payment, consent,
+and Durable Object deduplication path. It is emitted only when the verified,
+consented, deduplicated payment is explicitly
 `booking_type=consultation`, `value=25`, and `currency=GBP`. Preserve the same
 verified transaction identity and refund/payment safeguards. Do not add a
 second primary action for the same booking.
@@ -109,8 +110,8 @@ After implementation and a controlled verification authorized separately:
    after normal processing delay. Verify source/medium and Ads attribution in
    reporting; do not assume UTMs or click IDs survived the form/payment path.
 
-The name above is a proposed event name, not an implemented schema or a claim
-that GA4 accepts existing server-side data modifications. Google's event
-editor cannot modify events sent server-to-server through Measurement
-Protocol. Consent must remain the existing gate; do not add GA4 events,
-payments, refunds, webhooks, or account changes under this preparation.
+This implementation is not merged or deployed and its event has not been
+dispatched to GA4. Google's event editor cannot modify events sent
+server-to-server through Measurement Protocol. Consent must remain the
+existing gate; do not add production GA4 events, payments, refunds, webhooks,
+or account changes under this preparation.
