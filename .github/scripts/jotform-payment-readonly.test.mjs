@@ -1,101 +1,138 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { candidate, inspect, summarize } from './jotform-payment-readonly.mjs';
-import { identifyProduct } from '../../worker/src/index.js';
-import { loadConfig } from '../../worker/src/config.js';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { inspect } from './jotform-payment-readonly.mjs';
 
-const FORM_ID = '262622799830063';
-const draft = { identifyProduct, loadConfig };
+const SID = '5555555555555555555';
+const INTENT = 'pi_Synthetic123456789';
+const options = { region: 'standard', apiKey: 'SYNTHETIC_API_KEY', submissionId: SID };
 const sample = () => ({
-  id: '5555555555555555555',
-  form_id: FORM_ID,
-  status: 'ACTIVE',
+  id: SID,
+  form_id: '262622799830063',
   answers: {
-    1: { name: 'customer', answer: 'SECRET_CUSTOMER_DATA' },
-    2: { name: 'bookingOptions', type: 'control_radio', answer: 'Consultation' },
+    1: { name: 'customer', answer: 'SYNTHETIC_CUSTOMER_DATA' },
     3: {
-      name: 'stripe', type: 'control_stripe',
-      answer: { status: 'COMPLETED', paymentArray: JSON.stringify({
-        total: '25.00 GBP', product: ['Consultation'], payment_id: 'SECRET_TRANSACTION',
-      }) },
+      name: 'bookingOptions', type: 'control_stripe',
+      answer: { paymentArray: JSON.stringify({ transaction_id: INTENT }) },
     },
   },
 });
+const inspectSample = (sub) => inspect({ ...options, get: async () => sub });
 
-test('paid Consultation is reported with only allowlisted facts and field shapes', () => {
-  const result = summarize(sample(), draft);
-  assert.equal(result.result, 'jotform_paid_consultation_candidate');
-  assert.equal(result.payment_field_type_is_control_stripe, true);
-  assert.equal(result.separate_bookingOptions_field_present, true);
-  assert.equal(result.parser_amount_is_25, true);
-  assert.equal(result.parser_currency_is_explicit_gbp, true);
-  assert.equal(result.main_product_match, true);
-  const text = JSON.stringify(result);
-  for (const forbidden of ['SECRET_CUSTOMER_DATA', 'SECRET_TRANSACTION', '5555555555555555555']) {
-    assert.ok(!text.includes(forbidden));
+test('one exact submission GET returns only a safe nested path, type and format', async () => {
+  const calls = [];
+  const original = globalThis.fetch;
+  globalThis.fetch = async (url, init) => {
+    calls.push({ url, method: init.method, apiKey: init.headers.APIKEY, redirect: init.redirect });
+    return new Response(JSON.stringify({ responseCode: 200, content: sample() }));
+  };
+  try {
+    const report = await inspect(options);
+    assert.deepEqual(calls, [{
+      url: `https://api.jotform.com/submission/${SID}`, method: 'GET',
+      apiKey: options.apiKey, redirect: 'error',
+    }]);
+    assert.deepEqual(report, {
+      path: 'JSON.parse(content.answers["3"].answer.paymentArray).transaction_id',
+      type: 'string',
+      format: 'pi_<alphanumeric>',
+    });
+    for (const secret of [SID, INTENT, options.apiKey, 'SYNTHETIC_CUSTOMER_DATA']) {
+      assert.ok(!JSON.stringify(report).includes(secret));
+    }
+  } finally {
+    globalThis.fetch = original;
   }
 });
 
-test('unpaid and unknown payment statuses are not described as paid', () => {
+test('supports object paymentArray and intent directly in answer', async () => {
   const sub = sample();
-  sub.answers[3].answer.status = 'customer supplied text';
-  const result = summarize(sub, draft);
-  assert.equal(result.result, 'consultation_candidate_payment_not_verified');
-  assert.deepEqual(result.payment_status_categories, ['OTHER_REDACTED']);
-  assert.ok(!JSON.stringify(result).includes('customer supplied text'));
-  sub.answers[3].answer.status = 'REFUNDED';
-  assert.equal(candidate(sub).paid, false);
-  sub.answers[3].answer.status = 'COMPLETED';
-  sub.status = 'DELETED';
-  assert.equal(candidate(sub).paid, false);
+  sub.answers[3].answer.paymentArray = { paymentIntent: INTENT };
+  assert.equal((await inspectSample(sub)).path, 'content.answers["3"].answer.paymentArray.paymentIntent');
+  sub.answers[3].answer = { payment_intent: INTENT };
+  assert.equal((await inspectSample(sub)).path, 'content.answers["3"].answer.payment_intent');
+  sub.answers[3].answer = { payment_intent: { id: INTENT } };
+  assert.equal((await inspectSample(sub)).path, 'content.answers["3"].answer.payment_intent.id');
 });
 
-test('non-consultation, missing or ambiguous payment controls are excluded', () => {
-  const sub = sample();
-  sub.answers[3].answer.paymentArray = JSON.stringify({ product: ['Private Vocal Coaching'] });
-  assert.equal(candidate(sub), null);
-  sub.answers[3].answer.paymentArray = JSON.stringify({ product: ['Consultation'] });
-  sub.answers[4] = { ...sub.answers[3] };
-  assert.equal(candidate(sub), null);
+test('rejects invalid selection before any request', async () => {
+  let calls = 0;
+  for (const override of [{ submissionId: 'invalid' }, { submissionId: '' }, { region: 'invalid' }, { apiKey: '' }]) {
+    await assert.rejects(inspect({ ...options, ...override, get: async () => { calls++; } }));
+  }
+  assert.equal(calls, 0);
 });
 
-test('unrelated payment fields cannot identify a Consultation product', () => {
-  const sub = sample();
-  sub.answers[3].answer.paymentArray = JSON.stringify({ transaction: { id: 1000 }, customer: 'Consultation' });
-  assert.equal(candidate(sub), null);
+test('rejects wrong submission or form and missing or ambiguous payment fields', async () => {
+  for (const change of [
+    (s) => { s.id = '6666666666666666666'; },
+    (s) => { s.form_id = '999999999'; },
+    (s) => { s.answers[3].name = 'other'; },
+    (s) => { s.answers[3].type = 'control_radio'; },
+    (s) => { s.answers[4] = { ...s.answers[3] }; },
+    (s) => { s.answers = []; },
+  ]) {
+    const sub = sample();
+    change(sub);
+    await assert.rejects(inspectSample(sub));
+  }
 });
 
-test('inspection uses read-only form list then submission detail, preferring paid candidate', async () => {
-  const unpaid = sample();
-  unpaid.id = '6666666666666666666';
-  unpaid.answers[3].answer.status = 'PENDING';
-  const paid = sample();
-  const paths = [];
-  const get = async (_host, path) => {
-    paths.push(path);
-    return path.startsWith('/form/') ? [unpaid, paid] : paid;
+test('rejects missing, malformed, ambiguous or unsafe paths without returning values', async () => {
+  for (const answer of [
+    {},
+    { paymentArray: INTENT },
+    { paymentArray: '{bad json' },
+    { paymentArray: '[]' },
+    { paymentArray: [{ transaction_id: INTENT }] },
+    { paymentArray: 123 },
+    { paymentArray: JSON.stringify({ transaction_id: 'pi_x_secret_not_an_intent' }) },
+    { payment_intent: INTENT, paymentArray: JSON.stringify({ transaction_id: INTENT }) },
+    { private_customer_key: INTENT },
+    { paymentArray: JSON.stringify({ transaction_id: INTENT, private_customer_key: INTENT }) },
+  ]) {
+    const sub = sample();
+    sub.answers[3].answer = answer;
+    await assert.rejects(inspectSample(sub), (error) => {
+      assert.ok(!String(error).includes(INTENT));
+      assert.ok(!String(error).includes('private_customer_key'));
+      return true;
+    });
+  }
+});
+
+test('API failure does not expose the response or credentials', async () => {
+  const original = globalThis.fetch;
+  globalThis.fetch = async () => { throw new Error(`PRIVATE_RESPONSE ${INTENT} ${SID} ${options.apiKey}`); };
+  try {
+    await assert.rejects(inspect(options), { message: 'api' });
+  } finally {
+    globalThis.fetch = original;
+  }
+});
+
+test('CLI emits only allowlisted metadata or a generic failure', () => {
+  const script = fileURLToPath(new URL('./jotform-payment-readonly.mjs', import.meta.url));
+  const env = {
+    ...process.env, JOTFORM_API_REGION: options.region,
+    JOTFORM_READ_API_KEY: options.apiKey, JOTFORM_INSPECTION_SUBMISSION_ID: SID,
   };
-  const result = await inspect({ host: 'mock', apiKey: 'secret', draft, get });
-  assert.equal(result.result, 'jotform_paid_consultation_candidate');
-  assert.deepEqual(paths, [`/form/${FORM_ID}/submissions?limit=100&offset=0`, `/submission/${paid.id}`]);
-  assert.ok(!JSON.stringify(result).includes(paid.id));
-});
-
-test('missing candidates and mismatched detailed records fail closed', async () => {
-  const empty = await inspect({ host: 'mock', apiKey: 'secret', draft, get: async () => [] });
-  assert.equal(empty.result, 'no_classifiable_consultation_in_first_500_submissions');
-  const get = async (_host, path) => path.startsWith('/form/') ? [sample()] : { ...sample(), id: '7777777777777777777' };
-  await assert.rejects(inspect({ host: 'mock', apiKey: 'secret', draft, get }));
-});
-
-test('unclassified Stripe answers reveal only field shapes, not their data', async () => {
-  const sub = sample();
-  sub.answers[3].name = 'PRIVATE_FIELD_NAME';
-  sub.answers[3].answer = { customer: 'PRIVATE_CUSTOMER', status: 'PRIVATE_STATUS' };
-  const result = await inspect({ host: 'mock', apiKey: 'secret', draft, get: async () => [sub] });
-  assert.equal(result.result, 'no_classifiable_consultation_in_first_500_submissions');
-  assert.equal(result.unselected_stripe_structure.payment_answer_known_fields.status, 'string');
-  for (const secret of ['PRIVATE_FIELD_NAME', 'PRIVATE_CUSTOMER', 'PRIVATE_STATUS', sub.id]) {
-    assert.ok(!JSON.stringify(result).includes(secret));
+  for (const fail of [false, true]) {
+    const mock = fail
+      ? `globalThis.fetch = async () => { throw new Error(${JSON.stringify(`PRIVATE_RESPONSE ${INTENT} ${SID} ${options.apiKey}`)}); };`
+      : `globalThis.fetch = async () => new Response(${JSON.stringify(JSON.stringify({ responseCode: 200, content: sample() }))});`;
+    const preload = `data:text/javascript,${encodeURIComponent(mock)}`;
+    const result = spawnSync(process.execPath, ['--import', preload, script], { env, encoding: 'utf8' });
+    assert.equal(result.status, fail ? 1 : 0);
+    if (fail) assert.equal(result.stdout, '');
+    else assert.deepEqual(JSON.parse(result.stdout), {
+      path: 'JSON.parse(content.answers["3"].answer.paymentArray).transaction_id',
+      type: 'string',
+      format: 'pi_<alphanumeric>',
+    });
+    for (const secret of [SID, INTENT, options.apiKey, 'SYNTHETIC_CUSTOMER_DATA', 'PRIVATE_RESPONSE']) {
+      assert.ok(!(result.stdout + result.stderr).includes(secret));
+    }
   }
 });
