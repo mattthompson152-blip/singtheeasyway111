@@ -2,8 +2,8 @@
 //
 // A Durable Object (SQLite-backed) is used because it is single-threaded and
 // its SQL is synchronous, so claim() is a true atomic put-if-absent. KV cannot
-// do that. One object exists per dedupe key (submission ID, or
-// "<submission ID>:lead").
+// do that. One object exists per dedupe key (submission ID, or an event key
+// such as "<submission ID>:lead" or "<submission ID>:consultation").
 //
 // States: pending -> dispatching -> sent | delivery_uncertain
 // Pending verification can also end in a terminal non-dispatch outcome.

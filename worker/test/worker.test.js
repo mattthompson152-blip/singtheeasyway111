@@ -129,7 +129,7 @@ for (const [name, p] of Object.entries(unpaid)) {
     // redelivery after payment succeeds
     const second = await run(submission(), {}, ns);
     assert.equal(second.body.status, 'sent');
-    assert.equal(second.calls.ga.length, 2);
+    assert.equal(second.calls.ga.length, 3);
   });
 }
 
@@ -223,23 +223,24 @@ test('unverified or refunded Stripe settlement blocks dispatch before dedupe cla
 
   const verified = await run(sub, {}, ns, webhook(), verifiedTestSettlement);
   assert.equal(verified.body.status, 'sent');
-  assert.equal(verified.calls.ga.length, 2);
+  assert.equal(verified.calls.ga.length, 3);
 });
 
-test('rechecks Stripe evidence after the claim immediately before each GA4 dispatch', async () => {
+test('rechecks Stripe evidence before each event and blocks Consultation dispatch after a refund', async () => {
   const ns = fakeNamespace();
   let verifierCalls = 0;
   const result = await run(submission(), {}, ns, webhook(), async () => {
     verifierCalls++;
     return verifierCalls < 3;
   });
-  assert.equal(verifierCalls, 3);
+  assert.equal(verifierCalls, 4);
   assert.equal(result.body.status, 'sent');
   assert.deepEqual(result.calls.ga.map((payload) => payload.events[0].name), ['booking_complete']);
+  assert.equal((await dedupeClient(ns).claim(SID + ':consultation')).state, 'needs_review');
   assert.equal((await dedupeClient(ns).claim(SID + ':lead')).state, 'needs_review');
 });
 
-test('records a refund found between paid conversion and the separate lead event', async () => {
+test('records a refund found before the Consultation-only event and separate lead event', async () => {
   const ns = fakeNamespace();
   let verifierCalls = 0;
   const result = await run(submission(), {}, ns, webhook(), async () => {
@@ -249,6 +250,7 @@ test('records a refund found between paid conversion and the separate lead event
   assert.equal(result.body.status, 'sent');
   assert.deepEqual(result.calls.ga.map((payload) => payload.events[0].name), ['booking_complete']);
   assert.equal((await dedupeClient(ns).claim(SID)).state, 'refund_reconciliation_required');
+  assert.equal((await dedupeClient(ns).claim(SID + ':consultation')).state, 'needs_review');
   assert.equal((await dedupeClient(ns).claim(SID + ':lead')).state, 'needs_review');
 });
 
@@ -326,8 +328,9 @@ test('real adapter integration validates Stripe evidence before guarded GA4 disp
     'stripe_payment', 'stripe_refunds',
     'stripe_payment', 'stripe_refunds', 'ga4',
     'stripe_payment', 'stripe_refunds', 'ga4',
+    'stripe_payment', 'stripe_refunds', 'ga4',
   ]);
-  assert.equal(m.calls.ga.length, 2);
+  assert.equal(m.calls.ga.length, 3);
   assert.ok(!JSON.stringify(m.calls.ga).includes(PAYMENT_INTENT_ID));
 });
 
@@ -407,7 +410,7 @@ test('a later Stripe refund marks a sent booking for manual reconciliation witho
   const ns = fakeNamespace();
   const first = await run(submission(), {}, ns);
   assert.equal(first.body.status, 'sent');
-  assert.equal(first.calls.ga.length, 2);
+  assert.equal(first.calls.ga.length, 3);
 
   const later = await run(submission(), {}, ns, webhook(), async () => STRIPE_FAILURE.REFUNDED);
   assert.equal(later.body.status, STRIPE_FAILURE.REFUNDED);
@@ -444,14 +447,20 @@ for (const [label, type, value] of products) {
     } });
     const { body, calls } = await run(sub);
     assert.equal(body.status, 'sent');
-    const [main, lead] = calls.ga;
+    const [main, consultation, lead] = type === 'consultation'
+      ? calls.ga
+      : [calls.ga[0], null, calls.ga[1]];
     assert.equal(main.events[0].name, 'booking_complete');
     assert.equal(lead.events[0].name, 'generate_lead');
+    assert.equal(consultation?.events[0].name, type === 'consultation' ? 'consultation_booking_complete' : undefined);
     assert.ok(!JSON.stringify(calls.ga).includes(PAYMENT_INTENT_ID));
-    for (const p of [main.events[0].params, lead.events[0].params]) {
+    const eventParams = [main.events[0].params, lead.events[0].params];
+    if (consultation) eventParams.push(consultation.events[0].params);
+    for (const p of eventParams) {
       assert.equal(p.booking_type, type); assert.equal(p.value, value);
       assert.equal(p.currency, 'GBP'); assert.equal(p.transaction_id, SID);
     }
+    assert.equal(calls.ga.length, type === 'consultation' ? 3 : 2);
   });
 }
 
@@ -602,22 +611,84 @@ test('gclid in submission is not forwarded to GA4', async () => {
   assert.ok(!JSON.stringify(calls.ga).includes('EAIaIQ'));
 });
 
-test('duplicate delivery -> exactly one booking_complete and one generate_lead', async () => {
+test('duplicate delivery -> exactly one booking_complete, Consultation conversion, and generate_lead', async () => {
   const ns = fakeNamespace();
   const m = mocks(submission());
   const deps = dependencies(m, ns);
   assert.equal((await (await handleRequest(webhook(), ENV, deps)).json()).status, 'sent');
   assert.equal((await (await handleRequest(webhook(), ENV, deps)).json()).status, 'duplicate');
-  assert.deepEqual(m.calls.ga.map((c) => c.events[0].name), ['booking_complete', 'generate_lead']);
+  assert.deepEqual(m.calls.ga.map((c) => c.events[0].name), [
+    'booking_complete', 'consultation_booking_complete', 'generate_lead',
+  ]);
 });
 
-test('concurrent duplicate deliveries -> exactly one GA4 send each', async () => {
+test('concurrent duplicate deliveries -> exactly one GA4 send per eligible event', async () => {
   const ns = fakeNamespace();
   const m = mocks(submission(), { delay: 20 });
   const deps = dependencies(m, ns);
   await Promise.all(Array.from({ length: 6 }, () => handleRequest(webhook(), ENV, deps)));
   const names = m.calls.ga.map((c) => c.events[0].name).sort();
-  assert.deepEqual(names, ['booking_complete', 'generate_lead']);
+  assert.deepEqual(names, ['booking_complete', 'consultation_booking_complete', 'generate_lead']);
+});
+
+test('Consultation event delivery uncertainty is independently fenced and never resent', async () => {
+  const ns = fakeNamespace();
+  const m = mocks(submission());
+  const originalFetch = m.fetch;
+  m.fetch = async (url, init) => {
+    if (String(url).startsWith('https://www.google-analytics.com/mp/collect')) {
+      const payload = JSON.parse(init.body);
+      m.calls.ga.push(payload);
+      return new Response(null, { status: payload.events[0].name === 'consultation_booking_complete' ? 500 : 204 });
+    }
+    return originalFetch(url, init);
+  };
+  const deps = dependencies(m, ns);
+  const first = await handleRequest(webhook(), ENV, deps);
+  assert.equal(first.status, 502);
+  assert.equal((await first.json()).status, 'delivery_uncertain');
+  const second = await handleRequest(webhook(), ENV, deps);
+  assert.equal((await second.json()).status, 'delivery_uncertain');
+  assert.deepEqual(m.calls.ga.map((call) => call.events[0].name), [
+    'booking_complete', 'consultation_booking_complete', 'generate_lead',
+  ]);
+  assert.equal((await dedupeClient(ns).claim(SID)).state, 'sent');
+  assert.equal((await dedupeClient(ns).claim(SID + ':consultation')).state, 'delivery_uncertain');
+  assert.equal((await dedupeClient(ns).claim(SID + ':lead')).state, 'sent');
+});
+
+test('stale Consultation-event ownership is fenced before GA4 dispatch', async () => {
+  const ns = fakeNamespace();
+  const originalNow = Date.now;
+  let now = originalNow();
+  let verifierCalls = 0;
+  Date.now = () => now;
+  try {
+    const result = await run(submission(), {}, ns, webhook(), async () => {
+      verifierCalls++;
+      if (verifierCalls === 3) {
+        now += PENDING_TTL_MS + 1;
+        assert.deepEqual(await dedupeClient(ns).claim(SID + ':consultation'), {
+          claimed: false,
+          state: 'delivery_uncertain',
+        });
+      }
+      return true;
+    });
+    assert.equal(result.body.status, 'delivery_uncertain');
+    assert.deepEqual(result.calls.ga.map((call) => call.events[0].name), ['booking_complete', 'generate_lead']);
+    assert.equal((await dedupeClient(ns).claim(SID + ':consultation')).state, 'delivery_uncertain');
+  } finally {
+    Date.now = originalNow;
+  }
+});
+
+test('refund verification failures never dispatch the Consultation conversion', async () => {
+  for (const failure of [STRIPE_FAILURE.REFUNDED, STRIPE_FAILURE.REFUND_PENDING, STRIPE_FAILURE.PARTIAL_REFUND]) {
+    const result = await run(submission(), {}, fakeNamespace(), webhook(), async () => failure);
+    assert.equal(result.body.status, failure);
+    assert.equal(result.calls.ga.length, 0);
+  }
 });
 
 test('ambiguous GA4 delivery is retained for review, not resent on webhook retry', async () => {

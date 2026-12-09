@@ -17,7 +17,7 @@ spec.loader.exec_module(preflight)
 with open("wrangler.toml", "rb") as f:
     config = tomllib.load(f)
 
-VERSION = "79ba520c-0000-4000-8000-000000000000"
+VERSION = "bd76b7ee-15b3-4805-8725-e588b1a8196d"
 
 
 def fixture():
@@ -150,7 +150,12 @@ class PreflightTests(unittest.TestCase):
         report = preflight.private_report(value, baseline, diagnostic)
         self.assertEqual(report["usage_model"], "standard")
         self.assertEqual(report["comparison"], "normalized_different")
-        self.assertIn("Live usage_model settings require private review", self.inspect(value)[1])
+        value["modules"][0]["content_base64"] = base64.b64encode(b"baseline").decode()
+        messages, blockers = self.inspect(value)
+        self.assertFalse(blockers)
+        self.assertTrue(any("usage_model=standard has no effect" in message for message in messages))
+        value["usage_model"] = "unbound"
+        self.assertTrue(any("usage_model value requires private review" in blocker for blocker in self.inspect(value)[1]))
 
     def test_private_report_fails_closed_for_invalid_code(self):
         value = fixture()

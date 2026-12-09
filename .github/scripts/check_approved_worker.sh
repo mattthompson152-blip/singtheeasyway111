@@ -23,6 +23,31 @@ fi
 approved_verifier_file() {
   test "$(git ls-tree "$ref" -- "$1")" = "$(printf '100644 blob %s\t%s' "$2" "$1")"
 }
+# This is the Consultation-only GA4 event addition to the approved verifier.
+# The event uses the existing Stripe verification and Durable Object fencing.
+if git diff --quiet "$baseline" "$ref" -- worker \
+    ':(exclude)worker/CONFIG_PRESENCE_DIAGNOSTIC.md' \
+    ':(exclude)worker/src/config.js' \
+    ':(exclude)worker/src/dedupe.js' \
+    ':(exclude)worker/src/index.js' \
+    ':(exclude)worker/src/payment.js' \
+    ':(exclude)worker/src/stripe.js' \
+    ':(exclude)worker/wrangler.toml' \
+    ':(exclude)worker/test/helpers.js' \
+    ':(exclude)worker/test/stripe.test.js' \
+    ':(exclude)worker/test/worker.test.js' &&
+  approved_verifier_file worker/CONFIG_PRESENCE_DIAGNOSTIC.md efb24a0df53d96709c2a5b2ffb58c2d97352a965 &&
+  approved_verifier_file worker/src/config.js b01b9e96b18ea5531349fa7a2ff2eaee710b3a04 &&
+  approved_verifier_file worker/src/dedupe.js d52c018f13ff3856deba16d938d0a90c6906f8c2 &&
+  approved_verifier_file worker/src/index.js 482ad3629dbcc7784aeb178553f1b0fb6357db70 &&
+  approved_verifier_file worker/src/payment.js f59d7409fe51cff4d33670e9be752c89e2218e93 &&
+  approved_verifier_file worker/src/stripe.js 00f763e9c720513e683faeb03e45a67b349454ad &&
+  approved_verifier_file worker/wrangler.toml 9c8436ca850e681cbe8661b41da4251c36920368 &&
+  approved_verifier_file worker/test/helpers.js 4324ab6ad59f5d079138f33c60c847a8fef59734 &&
+  approved_verifier_file worker/test/stripe.test.js bf5fa6de2e80ad5f596e7979f2985062781fbcab &&
+  approved_verifier_file worker/test/worker.test.js 3773562317eb655e99fd2b36c4bbc476c6dd9d03; then
+  exit 0
+fi
 if git diff --quiet "$baseline" "$ref" -- worker \
     ':(exclude)worker/CONFIG_PRESENCE_DIAGNOSTIC.md' \
     ':(exclude)worker/src/config.js' \

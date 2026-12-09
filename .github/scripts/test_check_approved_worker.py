@@ -46,7 +46,14 @@ verifier = {
     "worker/test/worker.test.js": "7e86ffcb6fbbd070bb3ec48a6ed3d69724f0544a",
     "worker/wrangler.toml": "9c8436ca850e681cbe8661b41da4251c36920368",
 }
+consultation = {
+    **verifier,
+    "worker/src/dedupe.js": "d52c018f13ff3856deba16d938d0a90c6906f8c2",
+    "worker/src/index.js": "482ad3629dbcc7784aeb178553f1b0fb6357db70",
+    "worker/test/worker.test.js": "3773562317eb655e99fd2b36c4bbc476c6dd9d03",
+}
 files = dict(verifier if scenario.startswith("verifier") else
+             consultation if scenario.startswith("consultation") else
              mapping if scenario in ("mapping", "wrong-config", "wrong-tests") else
              baseline if scenario in ("original", "missing-baseline") else diagnostic)
 if scenario == "wrong-config":
@@ -71,6 +78,12 @@ elif scenario == "verifier-wrong-wrangler":
     files["worker/wrangler.toml"] = "wrong"
 elif scenario == "verifier-extra-change":
     files["worker/extra.js"] = "unreviewed"
+elif scenario == "consultation-wrong-index":
+    files["worker/src/index.js"] = "wrong"
+elif scenario == "consultation-wrong-tests":
+    files["worker/test/worker.test.js"] = "wrong"
+elif scenario == "consultation-extra-change":
+    files["worker/extra.js"] = "unreviewed"
 if args[0] == "merge-base":
     sys.exit(1 if scenario == "missing-baseline" else 0)
 if args[0] == "diff":
@@ -88,9 +101,10 @@ elif args[0] == "ls-tree":
     if path in files:
         mode = "100755" if (
             (scenario == "wrong-diagnostic-mode" and path == "worker/src/index.js") or
-            (scenario == "verifier-wrong-mode" and path == "worker/src/stripe.js")
+            (scenario == "verifier-wrong-mode" and path == "worker/src/stripe.js") or
+            (scenario == "consultation-wrong-mode" and path == "worker/src/index.js")
         ) else "100644"
-        print(f"{mode} blob {files[path]}\\t{path}")
+        print(f"{mode} blob {files[path]}\t{path}")
 else:
     sys.exit(1)
 """
@@ -106,7 +120,7 @@ class ApprovedWorkerTests(unittest.TestCase):
             return subprocess.run(["bash", str(SCRIPT)], env=env, capture_output=True).returncode
 
     def test_accepts_original_exact_mapping_and_exact_diagnostic(self):
-        for scenario in ("original", "mapping", "diagnostic", "verifier"):
+        for scenario in ("original", "mapping", "diagnostic", "verifier", "consultation"):
             with self.subTest(scenario=scenario):
                 self.assertEqual(self.check_scenario(scenario), 0)
 
@@ -117,6 +131,8 @@ class ApprovedWorkerTests(unittest.TestCase):
             "missing-diagnostic-doc", "wrong-diagnostic-mode", "combined-mapping-diagnostic",
             "verifier-wrong-stripe", "verifier-wrong-payment", "verifier-extra-change",
             "verifier-wrong-mode", "verifier-wrong-wrangler",
+            "consultation-wrong-index", "consultation-wrong-tests", "consultation-extra-change",
+            "consultation-wrong-mode",
         ):
             with self.subTest(scenario=scenario):
                 self.assertNotEqual(self.check_scenario(scenario), 0)

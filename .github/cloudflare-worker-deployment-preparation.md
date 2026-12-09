@@ -233,3 +233,157 @@ existing records. A Worker `sent`/HTTP 2xx is not proof of GA4 processing or
 Ads attribution. Do not send test payments, refunds, webhooks, or GA4 events;
 stop on any new error, incorrect service/value/currency, changed route/binding,
 or uncertain namespace continuity and seek separate rollback authority.
+
+## 9 December 2026 read-only preflight result
+
+The single owner-authorized workflow dispatch completed as run
+`48368451993` against current `main` commit
+`0fa1b356c679d68b6dc2072f36f018e7e3b59722`. Both encrypted reports were
+decrypted locally with the retained RSA private key in permission-restricted
+session storage; neither key nor report was committed or printed. The
+preflight failed closed on the blockers below. It made only read requests and
+did not upload, deploy, roll back, or shift traffic.
+
+- **Current active version and traffic:** `fc9a549d-46c7-4ee4-b4d3-a6d0ffe0a084`,
+  allocated 100% in the latest deployment observed by the preflight. It is
+  different from the previously reported `c3b709bd` screenshot prefix and the
+  historical `79ba520c...` preflight version.
+- **Code and compatibility:** the live code comparison is
+  `normalized_baseline`; exact bytes differ from both local bundles and the
+  preflight logged a bundle mismatch. The current live code therefore has not
+  been proven to equal the approved Worker source. Compatibility date is
+  `2025-01-01`; migration tag is `v1`; `usage_model=standard` remains a
+  private-review blocker. The bundle normalization is only a comparison
+  classification, not source identity or semantic equivalence.
+- **Workers.dev and routes:** Cloudflare reports the script subdomain enabled
+  and previews enabled. Current deployment settings did not expose a
+  `workers_dev` setting value. The domains read returned zero custom domains;
+  zone routes were deliberately not requested. Thus the complete current
+  route list remains unknown; use the already supplied dashboard screenshots
+  only for their visible routes and do not infer unseen routes are absent.
+- **Bindings:** the preflight confirmed the expected Jotform, GA4, webhook,
+  fixed Stripe variables, and `SUBMISSION_DEDUPE` namespace binding. It
+  confirmed the four Stripe runtime variables are present, including a
+  well-formed account-specific value, without printing values. However,
+  `STRIPE_RESTRICTED_API_KEY` was **missing or not a secret binding** in the
+  current version. An additional plain-text binding named
+  `SING_THE_EASY_WAY_WORKER_RELEASE` was unexpected; its value remains
+  withheld. These are release blockers and contradict earlier owner-reported
+  Stripe secret presence; do not overwrite or recreate settings under this
+  preparation.
+- **Durable Object:** the active binding is class `SubmissionDedupe` and its
+  namespace ID matches the single listed namespace for
+  `singtheeasyway-booking-tracker_SubmissionDedupe`; the version migration tag
+  is `v1`. This establishes current binding-to-namespace consistency, not
+  continuity from the earlier screenshot or compatibility of the recorded
+  rollback candidate.
+- **Rollback:** no fresh read established whether
+  `79ba520c-7c3a-4180-9f04-f9447f2c2830` is still retained/deployable or has
+  compatible bindings and namespace. The prior visible dashboard selector is
+  historical only. Rollback readiness is not proven.
+
+The workflow's exact-source guard, dependency tests, and Wrangler dry-run
+steps succeeded for the current main source. The exact-source guard and its
+focused tests were also rerun successfully on the Consultation-event branch;
+the Worker suite passed all 82 tests, preservation-probe tests passed (4), and
+the preflight logic tests passed (11). A Wrangler `versions upload --dry-run
+--keep-vars --strict --no-upload-source-maps` was rerun on this candidate and
+exited successfully at 41.45 KiB (10.49 KiB gzip). It performs no upload and
+does not prove live settings or binding preservation. The main Worker source remains
+unchanged from approved release commit
+`e0366356aec57981e87701ab9c9d2c2e977f36e7`; subsequent merged changes were
+release/preflight work only. This does not resolve the live source mismatch or
+binding blockers. **Inactive-upload readiness: BLOCKED** by the missing Stripe
+secret binding, unexpected live binding, code mismatch, settings review, and
+unverified current routes/rollback continuity. Do not upload until each is
+resolved by authorized read-only evidence and preservation is proven.
+## 9 December 2026 Consultation-event implementation checkpoint
+
+The current branch adds `consultation_booking_complete` for the verified
+Consultation (`consultation`, 25 GBP) only. It reuses the existing
+`verifyLatest` function, consent gate, `sendOnce` state machine, and
+`SubmissionDedupe` namespace under a separate `<submissionID>:consultation`
+key. The original all-service `booking_complete` and `generate_lead` events
+remain; the new event adds no Durable Object migration. Google Ads must import
+only the Consultation-specific event as its paid Consultation conversion.
+
+The exact-source guard is extended with exact blobs for the event handler,
+dedupe key documentation, and focused tests. The guard's accepted/rejected
+cases are expanded accordingly. This implementation is only on the current
+draft branch, not on `main`; the read-only preflight above therefore describes
+the pre-change `main` source. The offline Worker suite passes all 82 tests.
+The draft is not merged or deployed; no production GA4 event was sent.
+
+**Release gate remains BLOCKED.** The current preflight found the Stripe
+restricted-key secret missing or wrong type and an unexpected plain-text
+binding; it also reported a live code/bundle mismatch, `usage_model` review
+requirement, and incomplete route evidence. The successful candidate dry run is offline evidence only. Before any future
+release consideration, run the exact-source guard and documented Wrangler
+dry run against the merged exact source, then resolve current
+production bindings, source/settings, route, namespace/rollback evidence.
+None of these blockers is an upload or deployment authorization.
+
+## 9 December 2026 source/configuration reconciliation
+
+Follow-up to the single read-only preflight, run `48373334626` on `main` at
+`0fa1b356c679d68b6dc2072f36f018e7e3b59722`. No Cloudflare read was repeated
+for this reconciliation; the encrypted report from that run was decrypted
+locally. No production setting changed during the preflight.
+
+- **Current version and preserved bindings:** version
+  `bd76b7ee-15b3-4805-8725-e588b1a8196d` received 100% of observed traffic.
+  This differs from `fc9a549d-46c7-4ee4-b4d3-a6d0ffe0a084` in the previous
+  preflight; the evidence establishes a new active version but does not
+  attribute its creation solely to the Stripe secret replacement. The version
+  remained unchanged during this run. `STRIPE_RESTRICTED_API_KEY` is a
+  `secret_text` binding. All four Stripe runtime variables passed the
+  presence/format checks. Jotform and GA4 bindings matched their expected
+  names/types and repository variables. `SUBMISSION_DEDUPE` is still class
+  `SubmissionDedupe`, namespace
+  `1bc58ac5fcb24a1dbe7cf9bc756a504b`; compatibility date remains
+  `2025-01-01` and migration tag `v1`.
+- **Exact source difference:** the decrypted live-to-historical-baseline diff
+  is one appended comment, `//# sourceMappingURL=index.js.map`. The pinned
+  normalizer uses esbuild with `legalComments: none`, so this comment is
+  removed and the report classifies the live bundle as `normalized_baseline`.
+  This explains the byte mismatch against that baseline and is not itself an
+  executable code change. However, that baseline is commit
+  `3b79abfd3db73149e6d6c058459e27bba9de5156`, not the current approved
+  release source. Comparing that baseline with current `main` shows material
+  Worker changes across ten files, including the Stripe verifier, stricter
+  payment/deduplication handling, updated product/GBP validation and runtime
+  configuration. The live bundle normalizes to the older source, not the
+  current approved Worker. Therefore `normalized_baseline` is not release
+  equivalence: the live-source discrepancy remains a genuine blocker. The
+  source-map file and mapping were not validated.
+- **Additional binding:** the earlier preflight record identified
+  `SING_THE_EASY_WAY_WORKER_RELEASE` as an unexpected plaintext binding. This
+  run again reports an additional live binding, but deliberately does not
+  expose its name or value. Existing evidence therefore cannot confirm that
+  the current extra binding is that same name, nor confirm that the owner-
+  reported plaintext removal is complete. Do not remove or overwrite it as
+  part of this read-only preparation.
+- **Usage model and version guard:** Cloudflare's [Wrangler deprecation
+  documentation](https://developers.cloudflare.com/workers/wrangler/deprecations/)
+  says `usage_model` no longer has an effect after Workers Standard Pricing
+  rollout. The observed value `standard` is not, by itself, a production
+  compatibility mismatch; the current repository config does not set it. The
+  preflight correction in this branch treats `standard` as informational and
+  retains a blocker for other nonempty/unknown values; it does not change
+  production pricing. The stale static `79ba520c` version-prefix assertion is
+  removed. The preflight still validates the full active version ID and
+  requires the latest deployment to allocate exactly 100% to one version; it
+  no longer compares that deployment with a historical hard-coded prefix.
+- **Remaining preservation evidence:** the probe's successful domains read
+  is not a complete route inventory; the earlier zone-route request returned
+  HTTP 403 and must not be repeated unchanged. Existing screenshots establish
+  only their visible route entries. Current complete route preservation is
+  still unproven. The rollback candidate's retention, deployability, binding
+  inheritance and Durable Object compatibility are also not freshly
+  established. These remain prerequisites to inactive-upload readiness.
+
+The corrected Stripe Secret and runtime variables remove the earlier
+Stripe-binding blocker, but **inactive upload remains BLOCKED** by the live
+Worker matching a historical pre-verifier baseline, the unresolved extra
+binding identity, and incomplete route/rollback evidence. No upload, deploy,
+rollback or traffic change was made.

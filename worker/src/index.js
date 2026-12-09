@@ -327,6 +327,19 @@ export async function handleRequest(request, env, deps = {}) {
     verifyLatest,
     submissionId,
   );
+  const consultationResult = ['sent', 'duplicate'].includes(bookingResult) &&
+      product.booking_type === 'consultation' && product.value === 25 && CURRENCY === 'GBP'
+    ? await sendOnce(
+      dedupe,
+      submissionId + ':consultation',
+      config,
+      buildPayload({ ...base, eventName: 'consultation_booking_complete' }),
+      product.booking_type,
+      fetchImpl,
+      verifyLatest,
+      submissionId,
+    )
+    : null;
   const leadResult = ['sent', 'duplicate'].includes(bookingResult)
     ? await sendOnce(
       dedupe,
@@ -339,7 +352,7 @@ export async function handleRequest(request, env, deps = {}) {
       submissionId,
     )
     : null;
-  const results = [bookingResult, leadResult].filter((result) => result !== null);
+  const results = [bookingResult, consultationResult, leadResult].filter((result) => result !== null);
 
   let status = 'duplicate';
   if (results.includes('delivery_uncertain')) status = 'delivery_uncertain';

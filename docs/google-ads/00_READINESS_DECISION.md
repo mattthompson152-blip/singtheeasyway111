@@ -1,6 +1,6 @@
 # Readiness decision
 
-OWNER-SUPPLIED REPOSITORY CONTENT. **NOT READY; the original campaign was deleted, no replacement exists, and advertising spend remains £0.** The current preparation branch is based on `main` at `953ac12a8e6ce46ad790cd4682bc9fab926d1d5b`; repository code does not prove deployment or account state. The owner's current instruction supersedes older pack statements that an existing paused campaign remains. The previously discussed £10/day is planning context only, not a current setting, approved budget or launch authority.
+OWNER-SUPPLIED REPOSITORY CONTENT. **NOT READY; the original campaign was deleted, no replacement exists, and advertising spend remains £0.** The current preparation branch is based on `main` at `0fa1b356c679d68b6dc2072f36f018e7e3b59722`; repository code does not prove deployment or account state. The owner's current instruction supersedes older pack statements that an existing paused campaign remains. The previously discussed £10/day is planning context only, not a current setting, approved budget or launch authority.
 
 PASS means the scoped evidence is sufficient, not permission to launch. FAIL means a known conflict with the stated requirement. BLOCKED means a required result cannot be established or used. REQUIRES OWNER EVIDENCE means live/account/owner proof is missing.
 
@@ -18,7 +18,7 @@ PASS means the scoped evidence is sufficient, not permission to launch. FAIL mea
 | 10. Negative-keyword review | REQUIRES OWNER EVIDENCE | Every candidate is reviewed in CSV; Matt must approve individual exclusions and check query impact. No bulk application. |
 | 11. Advert accuracy and character limits | REQUIRES OWNER EVIDENCE | Counted recommended draft in build sheet; final owner and Google review, combinations and live offer remain unverified. |
 | 12. Google Ads policy review | REQUIRES OWNER EVIDENCE | Official policy screened; Google account-level review, destination and final ads remain unverified. |
-| 13. Conversion implementation | BLOCKED | Worker sends `booking_complete` and `generate_lead` for all mapped products, not a proven Consultation-only Ads primary. Defaults retain £85/£700; live override unknown. Missing payment currency can still result in emitted GBP. |
+| 13. Conversion implementation | BLOCKED | `consultation_booking_complete` is implemented and tested on the current unmerged branch, but is not deployed or production-verified. Existing `booking_complete` and `generate_lead` remain separate; live configuration and processed Consultation events are unverified. |
 | 14. Live conversion verification | REQUIRES OWNER EVIDENCE | No end-to-end paid test, reconciliation, duplicate/redelivery, consent-denied or unpaid test supplied. |
 | 15. GA4 and Google Ads linkage | REQUIRES OWNER EVIDENCE | Correct property, linkage, import and primary/secondary settings are not established. |
 | 16. Attribution preservation | BLOCKED | Code passes selected consent-gated identifiers, not UTMs; advertising consent is denied by current UI. No proof of source/medium or Ads attribution through Jotform/payment. |
@@ -34,27 +34,29 @@ Complete the no-spend Keyword Planner export and the remaining account, destinat
 ## 9 December 2026 offline checkpoint
 
 Current repository authority is `main` at
-`7b688f62970fee12e36c494f61ebb52ba7ba9b0f`. No Google Ads or GA4 account was accessed
+`0fa1b356c679d68b6dc2072f36f018e7e3b59722`. No Google Ads or GA4 account was accessed
 or changed, no event was dispatched, no conversion action was created, and no
 campaign or spend exists. The £10/day figure remains historical planning only.
 
 The Consultation-only conversion path must not use the unfiltered
-multi-service `booking_complete` or `generate_lead`. Recommended future
-measurement is a distinct server-side Consultation event emitted only after
-the existing payment, consent, and deduplication gates confirm
-`booking_type=consultation`, `value=25`, `currency=GBP`, and the verified
-transaction ID. Mark that event as a GA4 key event only after an authorized
-implementation and end-to-end verification, then import it into the correctly
-linked Ads account and make only that verified action primary for this
-campaign. Keep `generate_lead`, clicks, page views, and the all-service event
+multi-service `booking_complete` or `generate_lead`. The distinct
+`consultation_booking_complete` event is implemented in the current draft
+branch through the existing payment, consent, and deduplication path. It is
+emitted only for `booking_type=consultation`, `value=25`, `currency=GBP`, and
+the verified transaction ID. It is **not merged or deployed**. After
+separately authorized release and end-to-end verification, mark only this
+event as the GA4 key event, import it into the correctly linked Ads account,
+and set only that verified action primary for the Consultation campaign.
+Keep `generate_lead`, clicks, page views, and all-service `booking_complete`
 separate and out of the campaign's primary goal. GA4's event editor cannot
 modify server-to-server Measurement Protocol events. A Measurement Protocol
 HTTP 2xx is receipt, not proof of processing; inspect processed GA4 reporting
 and Ads attribution independently.
 
 **Current campaign decision: BLOCKED, £0 spend.** Exact-match and phrase
-keyword candidates, RSA copy, route candidates, and a capped 14-day test plan
-are recorded in the existing preparation files. The current source landing
+keyword candidates, RSA copy, route candidates, and a proposed 14-day plan
+with a £70 intended media-spend ceiling conditional on an enforceable total
+budget are recorded in the existing preparation files. The current source landing
 page still exposes separate General and Professional Enquiry routes, so
 website sitelinks remain held pending a consumer-route and device review. Use
 only the owner-specified PCI Jotform route as the booking URL candidate; its
@@ -64,3 +66,10 @@ Do not launch until service-specific conversion processing, consent,
 deduplication, refunds, property/linkage, attribution, route quality, and an
 all-in enforceable spending limit are independently verified and Matt gives
 separate launch approval.
+
+The Consultation-specific event has 82 passing Worker tests on the draft
+branch, including payment/refund gating, consent, duplicate/concurrent
+delivery, stale ownership, and uncertain GA4 delivery. This is offline
+evidence only; do not mark/import it or claim production processing until the
+code is merged and separately released, GA4 reports the event as processed,
+and attribution and the correct Google Ads goal are independently verified.

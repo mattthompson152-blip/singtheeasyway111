@@ -82,7 +82,7 @@ Callouts retained for review: `Live On Microsoft Teams` (23), `Owner-Delivered C
 ## 9 December 2026 proposed build (offline only)
 
 **Status: draft; not created, configured, or approved to spend.** Current
-default branch is `main` at `7b688f62970fee12e36c494f61ebb52ba7ba9b0f`. The original
+default branch is `main` at `0fa1b356c679d68b6dc2072f36f018e7e3b59722`. The original
 campaign remains deleted. The historical £10/day is not a budget proposal or
 authorization.
 
@@ -123,6 +123,16 @@ Do not scale without a verified paid Consultation, correct GBP value,
 consent and attribution, suitable acquisition economics, and separate owner
 approval. A 14-day schedule and a daily budget alone are not hard total-spend
 controls.
+
+If campaign-total budget is unavailable, the operational fallback would
+require an explicitly named owner to check actual spend at least daily, enable
+available spend notifications, set conservative daily spend and calendar
+reminders, and manually pause immediately at an agreed lower threshold that
+leaves headroom for reporting/serving lag. Those steps are not a hard cap and
+cannot guarantee a £70 maximum. If Matt requires the £70 ceiling to be
+enforceable, keep the replacement campaign uncreated/unlaunched until a
+supported total-budget control is verified; do not treat alerts or a daily
+budget as equivalent.
 
 Official guidance consulted 9 December 2026: [campaign total budgets](https://support.google.com/google-ads/answer/10486938?hl=en),
 [Search total-budget FAQ](https://support.google.com/google-ads/answer/15137812?hl=en),
