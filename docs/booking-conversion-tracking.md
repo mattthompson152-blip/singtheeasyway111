@@ -1,6 +1,6 @@
 # Booking conversion tracking (`booking_complete`)
 
-**Status: implemented in code, NOT verified live.** No real Jotform payment, GA4 receipt or deployment has been tested by the author of this change. The owner must run the paid tests in "Owner test script" before relying on any number.
+**Status: merged and tested offline; NOT deployed or verified in production.** The 79 Worker tests and preservation checks passed before this release-preparation task. Owner-provided Stripe Dashboard evidence and already completed/refunded test payments are settled; do not repeat those investigations or request another payment, screenshot or submission ID. Production Worker state and GA4 processing/attribution remain unverified. This document is technical reference, not authorization to modify production.
 
 `booking_complete` is the only primary conversion. It is recorded **only** server-side, from a verified, PAID Jotform submission (form `262622799830063`), once per Jotform submission ID, and only when the visitor consented to analytics. Page loads (including `/thank-you.html`) never count. `pricing_viewed`, `book_online_click`, `consultation_selection`, `single_lesson_selection` and `development_programme_selection` are secondary funnel events, not conversions.
 
@@ -18,7 +18,7 @@ The repo root has a `CNAME` (`singtheeasyway.com`) and no `wrangler.toml`, `netl
 2. Jotform pre-fills hidden fields from the URL parameters. The visible form, payment flow and the parameter-free redirect to `/thank-you.html` are unchanged.
 3. Jotform webhook -> `POST https://<worker-name>.<ACCOUNT_SUBDOMAIN>.workers.dev/jotform?token=<WEBHOOK_SECRET>`.
 4. Worker: constant-time token check (401), POST only, takes only `submissionID` and `formID` from the payload, rejects a wrong form ID, never logs the payload.
-5. Worker re-fetches the submission from the Jotform API and checks form ID, submission ID, status `ACTIVE`, and Jotform's payment-state screening. The PaymentIntent is read once from the owner-verified path `JSON.parse(content.answers["13"].answer.paymentArray).transactionid`; it is a lookup key only. The draft verifier in PR #58 independently retrieves Stripe evidence and returns literal `true` only after all payment, capture, identity, amount, currency and refund checks pass. The production Worker remains fail-closed until this draft is reviewed, merged, deployed under separately authorised release controls, and provided the required runtime configuration.
+5. Worker re-fetches the submission from the Jotform API and checks form ID, submission ID, status `ACTIVE`, and Jotform's payment-state screening. The PaymentIntent is read once from the owner-verified path `JSON.parse(content.answers["13"].answer.paymentArray).transactionid`; it is a lookup key only. The merged verifier independently retrieves Stripe evidence and returns literal `true` only after all payment, capture, identity, amount, currency and refund checks pass. The production Worker remains unverified until a controlled release and runtime configuration are separately authorized and completed.
 6. Product is read from the **verified submission** (the product field and/or payment block product names), never from client data, via the config map (`worker/src/config.js`, override with `PRODUCT_MAP_JSON`). The paid amount must equal the mapped value in GBP, otherwise `needs_review` and nothing is sent.
 
    | Booking Option | booking_type | value |
@@ -37,7 +37,7 @@ The repo root has a `CNAME` (`singtheeasyway.com`) and no `wrangler.toml`, `netl
    - Terminal outcomes (`no_consent`, `needs_review`, `consented_missing_identifiers`) are permanent by design. To reprocess one after fixing a mapping you must delete that Durable Object's data (Cloudflare dashboard) or ask for an admin endpoint to be added.
 9. The Worker replies with `{"status":"..."}` only: `sent`, `duplicate`, `in_progress`, `no_consent`, `needs_review`, `consented_missing_identifiers`, the fixed `stripe_*` categories, `delivery_uncertain` (502), `invalid_product_map` (500), plus 4xx errors. Logs contain only a fixed outcome word and submission ID.
 
-## Draft Stripe verifier (not deployed)
+## Merged Stripe verifier (not deployed)
 
 `worker/src/stripe.js` uses only server-side GET requests to Stripe's documented API:
 
@@ -50,11 +50,23 @@ The verifier has a five-second timeout per request, a 1.5 MB response limit, no 
 
 Before `booking_complete` dispatch, the Worker checks Stripe once before claiming the dedupe key and again after the atomic Durable Object claim. It then atomically transitions the current claim from `pending` to `dispatching` before the GA4 request; this prevents a stale owner from sending after a competing request has fenced the claim as uncertain. The Worker checks again before the separately deduplicated `generate_lead`. If the final check or ownership transition fails, nothing is sent for that event. This narrows but cannot eliminate the race between the final Stripe read and the GA4 request. A refund discovered before a separate lead dispatch, or on a later authenticated Jotform webhook, marks an already-sent booking as `refund_reconciliation_required`; it never deletes or reverses a GA4 event and never resends one. There is no independent Stripe refund webhook or polling job, so a later refund with no subsequent Jotform webhook still requires owner-controlled reconciliation. No accounting adjustment policy is inferred.
 
-### Credential and account scope
+### Stripe production configuration (separate authorization required)
 
-The adapter is disabled unless all of the following are explicitly configured: secret `STRIPE_API_KEY`; `STRIPE_VERIFIER_ENABLED=true`; `STRIPE_EXPECTED_LIVEMODE=true|false`; a syntactically valid `STRIPE_EXPECTED_ACCOUNT_ID`; and `STRIPE_ACCOUNT_SCOPE_CONFIRMED=true`. It accepts only Stripe restricted-key prefixes (`rk_live_` or `rk_test_`) whose mode matches the expected mode. Production must use a live restricted key; unrestricted `sk_` keys are rejected. The adapter sends no `Stripe-Account` header and does not support Connect or unexpected transfer/application context. It rejects conflicting Stripe account metadata when present.
+The adapter is disabled unless the following Cloudflare Worker bindings are present:
 
-The account ID and confirmation variable are an explicit deployment attestation, not a cryptographic account lookup. The standard PaymentIntent/Charge/Refund responses used here do not identify the owning account. Before production configuration, the owner must verify privately that the restricted key is issued for the exact Stripe account connected to the paid Jotform form and that the expected account ID is correct. If that account binding cannot be established, the verifier must remain disabled. Matt has supplied direct Stripe Dashboard evidence that the exact Jotform `submissionID` appears in metadata on the payment associated with the correct PaymentIntent; no customer or transaction values are recorded here. That evidence confirms the metadata historically, but does not establish which object exposes it in the PaymentIntent API response. Stripe documents a one-time metadata snapshot from PaymentIntent to Charge, but the verifier does not rely on propagation: the runtime PaymentIntent response itself must contain canonical `metadata.submissionID`; Charge metadata, when present, is only a conflict check. No live API request was made to establish the Jotform-specific response shape.
+| Binding | Type | Required production value |
+|---|---|---|
+| `STRIPE_API_KEY` | Secret | Restricted live key issued for the exact Stripe account connected to the paid Jotform form; only required read access |
+| `STRIPE_VERIFIER_ENABLED` | Plain-text var | `true` |
+| `STRIPE_EXPECTED_LIVEMODE` | Plain-text var | `true` |
+| `STRIPE_EXPECTED_ACCOUNT_ID` | Plain-text var | Exact `acct_...` account ID verified privately against the key and Jotform Stripe account |
+| `STRIPE_ACCOUNT_SCOPE_CONFIRMED` | Plain-text var | `true`, only after owner verifies the account binding |
+
+Use the Cloudflare Worker secret-binding mechanism for `STRIPE_API_KEY`; never put the key in source, Wrangler vars, logs, Actions inputs or chat. Do not set these bindings until separately authorized. Production must use an `rk_live_` key whose mode matches the explicit runtime setting; unrestricted `sk_` keys are rejected. The adapter sends no `Stripe-Account` header and does not support Connect or unexpected transfer/application context. It rejects conflicting Stripe account metadata when present.
+
+Grant the key read access only to PaymentIntents, Charges (the expanded latest Charge), and Refunds; grant no write access or other resource access. The API calls are GET PaymentIntent retrieval with `expand[]=latest_charge`, plus `GET /v1/refunds` filtered by PaymentIntent with cursor pagination. Stripe's permissions reference is current but did not expose endpoint-to-dashboard permission labels in the available evidence; verify the exact labels privately in the key-creation UI before granting. Do not guess or broaden permissions.
+
+The expected account ID and confirmation variable are an explicit deployment attestation, not a cryptographic account lookup. Standard PaymentIntent/Charge/Refund responses do not independently identify the owning account. Before configuration, the owner must privately verify the restricted key belongs to the exact Stripe account connected to the paid Jotform form. If that cannot be established, keep the verifier disabled. Matt supplied Dashboard evidence that the exact Jotform `submissionID` appears in metadata on the payment associated with the correct PaymentIntent; no transaction/customer values are recorded here. This confirms historical metadata presence but not the exact Jotform-specific API response shape. The runtime PaymentIntent response must contain canonical `metadata.submissionID`; Charge metadata is only checked for conflicts and cannot substitute. No live API request was made.
 
 Stripe's restricted-key documentation describes read/write permissions per resource and recommends restricted keys. The minimum intended resource access is **Read** for Payment Intents, Charges (expanded latest Charge), and Refunds, with **None** for all other resources and no write permission. The exact current Dashboard labels for these categories were not independently established by the documentation available during this change; verify the labels at credential provisioning and grant nothing broader. No key was created, changed, or accessed for this implementation.
 
@@ -72,14 +84,14 @@ Official Stripe sources (publisher: Stripe; accessed 9 December 2026):
 
 ### Release, GA4 and campaign gates (preparation only)
 
-- **Cloudflare release:** follow `worker/CONFIG_PRESENCE_DIAGNOSTIC.md` and `.github/cloudflare-worker-deployment-preparation.md`. This PR adds an exact blob-and-mode source allowlist for the combined mapping/verifier/diagnostic Worker set, with guard tests; unrelated or altered Worker sources remain blocked. The allowlist is not deployment authority. The known Worker route-list HTTP 403 remains unresolved; do not infer route absence or repeat that investigation here. Before any separately authorized release, capture and compare the active Worker version, complete routes/custom domains, compatibility/runtime settings, all vars and secret binding names/inheritance (never secret values), Durable Object namespace identity and migration state, traffic/webhook routing, GA4 measurement configuration, and a retained deployable rollback version. Stop if anything is unknown or drifted. Do not deploy or migrate as part of this PR.
+- **Cloudflare release:** follow `worker/CONFIG_PRESENCE_DIAGNOSTIC.md` and `.github/cloudflare-worker-deployment-preparation.md`. The merged exact-source guard recognizes the reviewed mapping/verifier/diagnostic Worker blobs; unrelated or altered Worker sources remain blocked. The guard is not deployment authority. The known Worker route-list HTTP 403 remains unresolved; do not infer route absence or repeat that investigation. Before any separately authorized release, capture and compare the active Worker version, complete routes/custom domains, compatibility/runtime settings, all vars and secret binding names/inheritance (never secret values), Durable Object namespace identity and migration state, traffic/webhook routing, GA4 measurement configuration, and a retained deployable rollback version. Stop if anything is unknown or drifted. The current branch only updates the read-only preflight to recognize required Stripe bindings and documents; it does not deploy or migrate.
 - **Stripe bindings and Durable Object continuity:** production requires a `STRIPE_API_KEY` secret using a restricted key with only the verified read access required for PaymentIntents, Charges, and Refunds, plus `STRIPE_VERIFIER_ENABLED=true`, `STRIPE_EXPECTED_LIVEMODE=true`, the privately verified `STRIPE_EXPECTED_ACCOUNT_ID`, and `STRIPE_ACCOUNT_SCOPE_CONFIRMED=true`. None is configured here. Keep the existing `SUBMISSION_DEDUPE` binding, `SubmissionDedupe` class, SQLite namespace identity, and migration state; this verifier adds no SQL schema migration. Never clear or replace existing dedupe storage. A rollback to old code may treat newer `dispatching` or refund-reconciliation outcomes as duplicates and leave them for manual review; it must not trigger automatic resends. Preserve a verified, deployable prior Worker version and recheck its routes/settings before any separately authorized rollback.
 - **GA4 validation after release authority:** separately verify one `booking_complete` for each product with correct `booking_type`, exact GBP value and currency, analytics consent, no event when consent is absent, no second paid event on duplicate webhook, and no GA4 dispatch for refund/verification failures. Keep `generate_lead` separate and never include it as another paid booking. A successful Measurement Protocol HTTP response is only API receipt; independently confirm actual event processing and the relevant reporting/key-event and Ads-link state in GA4. Preserve source/medium and session attribution only where observed; do not assume attribution from receipt. No GA4 event was sent in this task.
-- **Google Ads:** keep the existing campaign paused and spend at £0. Before a separate launch authorization, verify that the sole primary goal is a trustworthy paid Conversion event (not `generate_lead`), values are accurate GBP, attribution/consent are proven, Search only is enabled with UK presence targeting and English, keyword match types and negative lists are reviewed, bidding is suitable for the verified data, and mobile/desktop landing and booking routes match the offer. Independently verify the daily budget, any enforceable total spend limit, billing, start/end/review conditions and campaign status. The historical £10/day figure is planning context only, not current spending authority; no replacement campaign, activation, billing change or spend is authorized.
+- **Google Ads:** the original campaign was deleted; no replacement exists and spend remains £0. Before separate authorization to prepare and launch a replacement, verify that the sole primary goal is a Consultation-only verified paid conversion (not the multi-service `booking_complete` without a service filter and not `generate_lead`), values are accurate GBP, attribution/consent are proven, Search only is enabled with UK presence targeting and English, keyword match types and negative lists are reviewed, bidding is suitable for verified data, and mobile/desktop landing and booking routes match the offer. Independently verify a total-spend maximum, enforceable controls, billing, start/end/review conditions and campaign status. The historical £10/day figure is planning context only, not a current setting or spending authority; no replacement campaign, activation, billing change or spend is authorized.
 
-## Assumptions the owner must confirm (not guessed silently)
+## Runtime requirements not established by offline evidence
 
-1. **Independent Stripe verification.** The verified Jotform path supplies a PaymentIntent identifier only. `isPaymentVerified()` checks Jotform-reported status/refund fields but is not independent Stripe evidence. The draft verifier in this PR independently checks settlement, capture, identity, amount, currency and refunds. Owner-provided dashboard evidence confirms submission-ID metadata on the associated payment, but does not establish its exact API object location. The verifier therefore requires canonical `metadata.submissionID` on the retrieved PaymentIntent; Charge metadata cannot substitute and any conflict fails closed. It is not deployed or configured with a production Stripe credential; the current production Worker therefore remains fail-closed, and a Jotform status such as `COMPLETED` alone cannot dispatch a conversion.
+1. **Independent Stripe verification.** The verified Jotform path supplies a PaymentIntent identifier only. `isPaymentVerified()` checks Jotform-reported status/refund fields but is not independent Stripe evidence. The merged verifier checks settlement, capture, identity, amount, currency and refunds. Owner-provided Dashboard evidence confirms submission-ID metadata on the payment, but not its exact PaymentIntent API response location. Therefore the code requires canonical `metadata.submissionID` on the retrieved PaymentIntent; Charge metadata cannot substitute and any conflict fails closed. The code is merged but not deployed or configured with a production Stripe credential; the current production Worker remains unverified, and a Jotform status such as `COMPLETED` alone cannot dispatch a conversion.
 2. **Product field unique name.** Confirmed by the owner as `bookingOptions` and set in `worker/wrangler.toml`; not defaulted in code. `PRODUCT_FIELD_NAME` must be set (see "Finding the Booking Options unique name"); without it the Worker returns `not_configured` and processes nothing. The product field value must be present in the verified submission and, if the payment block lists products, must agree with it; otherwise `needs_review`.
 3. **Amount format.** Total is read from the payment block (`total`, e.g. `25.00 GBP`). If it can't be read the result is `needs_review`.
 4. **API host.** `JOTFORM_API_BASE`: `https://api.jotform.com` (default), `https://eu-api.jotform.com` for EU-safe accounts, or your enterprise/PCI/HIPAA host if the account requires it (the form is on `pci.jotform.com`; use whichever host accepts your read-only key for this form).
@@ -88,9 +100,9 @@ Official Stripe sources (publisher: Stripe; accessed 9 December 2026):
 
 In Jotform, open the form in the builder, click the Booking Options field, open its Properties (gear), then Advanced, and read **Unique Name**. Alternatively, call `GET <API host>/form/262622799830063/questions?apiKey=<read-only key>` and read the `name` of the question whose `text` is the Booking Options label. Use exactly that value (case-sensitive) as `PRODUCT_FIELD_NAME`. Do not guess.
 
-## Inspecting one paid submission (Stripe status)
+## Settled payment evidence and remaining runtime requirement
 
-After one real paid test: `GET <API host>/submission/<submissionID>?apiKey=<read-only key>` (or open the submission in Jotform, then Submissions > the entry > "Edit/JSON view" if offered). In `content.answers`, find the entry whose `type` starts `control_` for your payment gateway (e.g. `control_stripe`). Note the exact `status` value (inside `answer` or its `paymentArray`) plus `total` and the `product` list, and the top-level `status` (`ACTIVE`). Check that value is in `PAID_STATUSES` in `worker/src/payment.js`; if not, send me the value (no personal data) and it is added. Also do the same for one abandoned/unpaid attempt and compare. Redact names and emails before sharing.
+Owner-supplied Dashboard evidence already established the correct PaymentIntent, Jotform form ID, `submissionID` metadata on the payment record, an associated Charge, and subsequent refunds. Do not request or repeat that evidence. It does not by itself prove the exact PaymentIntent API response shape: on any separately authorized runtime verification, the retrieved PaymentIntent must contain canonical `metadata.submissionID` matching the verified Jotform submission; missing or conflicting data fails closed. No live Stripe API request was made for this preparation.
 
 ## Google Ads attribution (investigation)
 
@@ -143,34 +155,18 @@ Sources I could consult were limited (the sandbox could not open developers.goog
 
 Secrets are set with `wrangler secret put` and never committed. `.dev.vars` is git-ignored.
 
-## Deploy
+## Deployment (not authorized)
 
-```bash
-cd worker
-npm install
-npx wrangler login
-npx wrangler secret put WEBHOOK_SECRET
-npx wrangler secret put JOTFORM_API_KEY
-npx wrangler secret put GA4_API_SECRET
-npx wrangler deploy        # applies the Durable Object migration (new_sqlite_classes) and workers.dev route
-```
+Do not run `wrangler deploy` or configure credentials from this document. There is no Worker deployment workflow; the existing Cloudflare workflow is read-only. For any future separately authorized staged release, use the existing PR #50 preservation and rollback procedure in `.github/cloudflare-worker-deployment-preparation.md`. Preserve current routes, settings, bindings, Durable Object namespace/data and rollback capability; do not apply a Durable Object migration or change the Jotform webhook as a shortcut.
 
-## Rollback
+## Rollback (not authorized)
 
-Remove the webhook in Jotform; `npx wrangler rollback` or delete the Worker; revert the PR. Booking and payment are unaffected because the Worker is outside the booking path.
+Do not delete the Worker or remove the Jotform webhook as a rollback shortcut. A rollback requires separate authorization and must follow `.github/cloudflare-worker-deployment-preparation.md`, using a currently verified retained version and checking routes, settings, bindings and namespace continuity. Rollback does not undo external events or Durable Object data changes.
 
 ## Tests
 
 `cd worker && npm install && npm test` (Node `node:test`; real SQLite via `node:sqlite` behind the production Durable Object class; jsdom for the client link tests). Plus `python3 assets/scripts/check-site.py`.
 
-## Owner test script (three real paid bookings, only if separately authorised)
+## Production verification (blocked; no payment or event dispatch authorized)
 
-Use a browser with analytics consent accepted. Check GA4 DebugView/Realtime after each.
-
-| Booking | Expected `booking_complete` | transaction_id |
-| --- | --- | --- |
-| Consultation (£25) | `booking_type=consultation`, `value=25`, `currency=GBP` | a unique Jotform submission ID |
-| Private Vocal Coaching (£150) | `single_lesson`, `150`, `GBP` | a different unique ID |
-| Development Programme (£1,400) | `development_programme`, `1400`, `GBP` | a different unique ID |
-
-Each should also produce exactly one `generate_lead` with the same ID. Then check: refresh `/thank-you.html` -> no new event; revisit -> none; open `/thank-you.html` manually -> none; Resend the webhook -> no second event (`duplicate`); decline analytics, book and pay -> booking works, no GA4 event (`no_consent`); an abandoned/unpaid checkout -> no event (`unpaid_or_unverified`).
+Do not create a payment, refund, webhook replay or GA4 event under this preparation. After separate production-release authority, verify event receipt and processing, consent, deduplication, refund exclusion, GBP/service values and attribution using a specifically approved procedure that does not repeat settled payment tests. A GA4 HTTP 2xx alone proves neither processing nor Ads attribution. Until then, production conversion tracking is not verified and Google Ads remains unready.

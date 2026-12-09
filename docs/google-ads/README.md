@@ -2,7 +2,7 @@
 
 OWNER-SUPPLIED REPOSITORY CONTENT. Updated 8 December 2026 against `main` at `3b79abfd3db73149e6d6c058459e27bba9de5156`. This is a manual-review pack, not a launch authorisation.
 
-**NOT READY. Keep the existing campaign paused and advertising spend at £0.** Matt reports an existing Search campaign, `Sing The Easy Way Controlled test`, paused with a £10 average daily budget, updated payment method, no successful traffic and previous £0 spend. These are owner reports, not independently verified account evidence. Do not create a replacement campaign or change any account, site or protected system under this instruction.
+**NOT READY. The original campaign was deleted; no replacement exists. Advertising spend remains £0.** Older statements in this pack that an existing campaign is paused are superseded by the owner's current instruction. The previously discussed £10/day is planning context only, not a current account setting, approved budget or launch authority. Do not create a campaign or change any account, site or protected system under this preparation.
 
 | Document | Purpose |
 |---|---|
@@ -16,4 +16,4 @@ OWNER-SUPPLIED REPOSITORY CONTENT. Updated 8 December 2026 against `main` at `3b
 | [07_MANUAL_IMPLEMENTATION_SEQUENCE.md](07_MANUAL_IMPLEMENTATION_SEQUENCE.md) | No-spend forecasting and conditional paused-review sequence |
 | [08_TECHNICAL_REMEDY_PROPOSALS.md](08_TECHNICAL_REMEDY_PROPOSALS.md) | Source-specific remedies, dependencies, risks and tests; no implementation |
 
-`KEEP` in a table means only retain as a draft for further review, never approved for use. The original £70 ceiling remains the recommended conservative decision pending Matt's explicit confirmation; £10/day for 14 days is £140 as a simple average, not a £70 cap. Future account changes, tracking remediation, site changes and launch each require separate authority.
+`KEEP` in a table means only retain as a draft for further review, never approved for use. No total-spend maximum is currently approved or configured; any future budget and enforceable control require separate owner decision and verification. Future account changes, tracking remediation, site changes and launch each require separate authority.

@@ -1,6 +1,6 @@
 # Conversion and prelaunch gate
 
-OWNER-SUPPLIED REPOSITORY CONTENT. **Keep the existing owner-reported campaign paused and advertising spend £0** unless every gate passes and Matt separately explicitly authorises launch. A named event or code file is not proof of live measurement. A `thank-you.html` view is only a receipt-page view, not payment or confirmed appointment.
+OWNER-SUPPLIED REPOSITORY CONTENT. **The original campaign was deleted; no replacement exists. Advertising spend remains £0.** No campaign may be created or launched unless every gate passes and Matt separately explicitly authorises that work. A named event or code file is not proof of live measurement. A `thank-you.html` view is only a receipt-page view, not payment or confirmed appointment.
 
 ## Measurement hierarchy
 
@@ -39,8 +39,8 @@ The correct future primary is a **distinct service-specific verified event or de
 - [ ] Landing and sitelinks meet strict consumer route separation; usable on mobile and desktop, crawlable and consistent with prices, policy, privacy and guardian rules.
 - [ ] Dated Keyword Planner export passes all internal thresholds, after at most one documented refinement; negative decisions and RSA combinations reviewed.
 - [ ] Google Ads policy and account settings verified: Search only, UK presence, English, networks off, automation off and proposed dates.
-- [ ] Matt confirms the proposed £70 total limit or explicitly approves a different maximum, and a compatible enforceable control is independently verified for this existing campaign and billing circumstances. The £10 daily average, seven/14 days, alerts and end date alone are not caps. Do not create a replacement campaign.
-- [ ] Matt has reviewed the **existing paused campaign**, its approvals, settings, budget and goals and separately given explicit launch authorisation **after** every gate passes.
+- [ ] Matt explicitly approves a total-spend maximum, and a compatible enforceable control is independently verified for the replacement campaign and billing circumstances. The historical £10/day planning figure, duration, alerts and end date alone are not caps.
+- [ ] After separate authorization to prepare it, Matt reviews the replacement campaign, approvals, settings, budget and goals and gives explicit launch authorization **after** every gate passes.
 
 If any check fails or is missing: **no launch, £0 advertising spend**. Fixing protected systems, account settings or website content needs separate precise authorisation.
 
@@ -61,7 +61,7 @@ The current Worker event is multi-service. Google Ads must not import or optimiz
 
 ## Release-dependent Google Ads checklist
 
-**Offline preparation:** approved ad copy and destination consistency can be reviewed without account changes. **Live-account evidence required:** conversion goals/import and counting, billing and spend controls, campaign targeting, current policy/status, bidding, Keyword Planner and campaign status. Keep the existing campaign paused; do not recreate or activate a campaign.
+**Offline preparation:** ad copy and destination consistency can be reviewed without account changes. **Live-account evidence required:** conversion goals/import and counting, billing and spend controls, campaign targeting, current policy/status, bidding, Keyword Planner and campaign status. No replacement campaign currently exists; do not create or activate one without separate authorization.
 
 - [ ] One trustworthy paid Consultation goal only; exclude `generate_lead`, clicks, page views, thank-you visits, and unfiltered multi-service `booking_complete`.
 - [ ] Correct GBP value, consent behavior, source/medium, GA4 processing and Ads attribution independently verified.
@@ -71,6 +71,6 @@ The current Worker event is multi-service. Google Ads must not import or optimiz
 - [ ] Bidding method is suitable for the verified conversion volume; do not optimize toward an unverified or mixed goal.
 - [ ] Daily and total spend controls, account billing, taxes/fees, campaign dates, end/review condition and spend reporting independently checked. The historical £10/day is planning context only; it is not launch authority or a hard cap. Do not assume a daily budget or campaign end date enforces a total ceiling.
 - [ ] Mobile and desktop destination, prices, Consultation description, privacy/policy links, booking route and consumer/professional enquiry separation verified.
-- [ ] Campaign remains paused until every gate passes and Matt separately authorizes launch. No automatic activation.
+- [ ] Campaign is not created until separately authorized; it must remain paused until every gate passes and Matt separately authorizes launch. No automatic activation.
 
 No campaign or account operation is authorized by this checklist.

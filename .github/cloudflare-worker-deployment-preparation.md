@@ -6,17 +6,28 @@ write operations without separate owner authorisation.
 
 ## Evidence and blockers
 
-- On 8 December 2026, the read-only probe observed active version
+- The merged release candidate is current `main` at
+  `953ac12a8e6ce46ad790cd4682bc9fab926d1d5b`, containing merged PR #51
+  (service-map correction) and PR #58 (PaymentIntent mapping and Stripe
+  verifier). This repository commit is not evidence that Cloudflare has the
+  code. No deployment of this release candidate has occurred.
+- On 8 December 2026, the last available read-only probe observed active version
   `79ba520c-7c3a-4180-9f04-f9447f2c2830` before and after the reads. The
   live module is byte-identical to the local pre-diagnostic baseline except
   for one added relative `sourceMappingURL` comment. The diagnostic remains
   undeployed; source-map availability and mapping were not checked.
 - `usage_model` is `standard`. Cloudflare documents the Wrangler config
   property as deprecated; do not modify pricing settings to resolve this.
-- Eight expected live binding names/types and the repository variable values
-  matched. Secret values remain unreadable and their correctness or
-  preservation has not been proven. The single matching Durable Object
-  namespace was SQLite-backed; its identity must remain unchanged.
+- Eight pre-Stripe live binding names/types and repository variable values
+  matched. The Stripe verifier adds one secret binding (`STRIPE_API_KEY`) and
+  four plain-text bindings (`STRIPE_VERIFIER_ENABLED`,
+  `STRIPE_EXPECTED_LIVEMODE`, `STRIPE_EXPECTED_ACCOUNT_ID`, and
+  `STRIPE_ACCOUNT_SCOPE_CONFIRMED`). The existing read-only preflight now
+  recognizes and validates these bindings without printing their values.
+  Their current live presence and values remain unverified. Existing secret
+  values remain unreadable and their correctness or preservation has not
+  been proven. The observed Durable Object namespace was SQLite-backed;
+  preserve its identity, data and migration state.
 - The Worker subdomain and preview URLs were enabled, schedules empty, and
   the account custom-domain list empty in the first, complete response.
   The token's zone listing showed one visible zone, but listing its Worker routes
@@ -26,14 +37,13 @@ write operations without separate owner authorisation.
   including observability, placement, limits, logging, compatibility and
   subdomain/preview configuration. Absence from one API response is not proof
   of a default or of preservation.
-- The observed live baseline uses £85 for Single Lesson and £700 for the
-  Development Programme, while current governance specifies £150 and £1,400.
-  Draft PR #51 proposes those corrected values and preserves Consultation at
-  £25. It is not deployed; confirm its merge and actual deployed version
-  before considering the price correction active. The exact Jotform option
-  labels and submission shape remain unverified. No `PRODUCT_MAP_JSON`
-  binding appeared in the read-only comparison; recheck it before release.
-  The diagnostic alone does not repair this mismatch or prove conversions work.
+- PR #51 is merged: current source defaults are £25 Consultation, £150
+  Private Vocal Coaching and £1,400 Development Programme, with explicit GBP
+  validation. The 8 December live baseline predates these fixes and reported
+  £85/£700; it is historical, not proof of current production settings. The
+  default product map exists in `worker/src/config.js`;
+  `PRODUCT_MAP_JSON` is optional, and no such override appeared in the prior
+  read-only comparison. Current live code/configuration remain unverified.
 
 ## Smallest candidate method
 
@@ -42,21 +52,24 @@ prefer a two-stage, version-based release over an immediate `wrangler deploy`:
 
 1. Recheck the exact active version, all bindings, settings, complete
    zone routes and custom domains, namespace identity and existing rollback
-   version immediately before making changes. Stop on any drift. Confirm the
+   version immediately before making changes. Stop on any drift. The prior
+   zone Worker-route read returned HTTP 403; do not repeat that probe or infer
+   route absence. Have an already-authorized Cloudflare operator obtain and
+   privately record the complete current route mapping through an authorized
+   dashboard or account source. If that cannot be obtained, cancel release.
+   Confirm the
    existing credential has only the required scope for each authorised stage;
    read access does not prove upload or deployment permission.
 2. With the pinned lockfile and the approved source, build using
    `wrangler versions upload --dry-run --keep-vars --strict
    --no-upload-source-maps`. Compare its bundle to the approved diagnostic.
-   This is a local build, not a preservation proof. On 8 December 2026 its
-   bundle matched the corresponding diagnostic `deploy --dry-run` byte for
-   byte; repeat after any source or toolchain change. The guard accepts the
-   original diagnostic and the exact mapping source reviewed in PR #51. PR
-   #58 proposes an additional exact blob-and-mode allowlist for the combined
-   mapping, Stripe-verifier, and diagnostic Worker source set; every other
-   changed Worker path or altered blob remains blocked. The allowlist only
-   recognizes that exact reviewed source set. Passing this source check is
-   not approval to deploy any version.
+   This is a local build, not a preservation proof. The 8 December byte
+   comparison predates PR #51/#58 and is not evidence for this candidate;
+   repeat the workflow's dry-run comparison against current `main`. The
+   merged source guard accepts the original approved diagnostic and exact
+   reviewed mapping/verifier/diagnostic blobs; altered blobs or unexpected
+   Worker files remain blocked. Passing this source check is not approval to
+   deploy any version.
 3. Only with explicit authority for an upload, use
    `wrangler versions upload --keep-vars --strict --no-upload-source-maps`
    to create an inactive version. Upload itself is a Cloudflare write, even
@@ -73,11 +86,16 @@ prefer a two-stage, version-based release over an immediate `wrangler deploy`:
    deploy <verified-version-id>@100`. Monitor without replaying webhooks.
    Confirm the active version, routes, settings and bindings again.
 
-`--keep-vars` preserves dashboard variables, but conflicts and secret-name
-collisions need review. The pinned Wrangler states that omitted secrets are
-inherited, but no read-only check can establish their actual values. A staged
-version is not itself proof that route, runtime or secret behaviour is safe.
-Do not modify the Durable Object class or migration for this diagnostic.
+`--keep-vars` is required to preserve dashboard variables during the staged
+release, but conflicts and secret-name collisions need review. Verify that
+the four Stripe runtime variables and `STRIPE_API_KEY` are present on the
+candidate version; preflight withholds actual values and cannot prove that
+the restricted key matches the attested account/mode or that its resource
+permissions are least-privilege. The pinned Wrangler states that omitted
+secrets are inherited, but no read-only check establishes their actual
+values. A staged version is not proof that route, runtime or secret behaviour
+is safe. PR #58 adds no Durable Object migration; retain the existing
+`SUBMISSION_DEDUPE` namespace and SQLite data.
 
 ## Rollback, only with separate authorisation
 

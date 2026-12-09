@@ -1,6 +1,6 @@
 # Readiness decision
 
-OWNER-SUPPLIED REPOSITORY CONTENT. **NOT READY; keep the existing campaign paused; advertising spend remains £0.** Updated against `main` at `3b79abfd3db73149e6d6c058459e27bba9de5156`; repository code does not prove deployment or account state. Matt reports `Sing The Easy Way Controlled test` is paused with £10/day, updated payment method, no successful traffic and previous £0 spend; independent evidence is outstanding.
+OWNER-SUPPLIED REPOSITORY CONTENT. **NOT READY; the original campaign was deleted, no replacement exists, and advertising spend remains £0.** The current preparation branch is based on `main` at `953ac12a8e6ce46ad790cd4682bc9fab926d1d5b`; repository code does not prove deployment or account state. The owner's current instruction supersedes older pack statements that an existing paused campaign remains. The previously discussed £10/day is planning context only, not a current setting, approved budget or launch authority.
 
 PASS means the scoped evidence is sufficient, not permission to launch. FAIL means a known conflict with the stated requirement. BLOCKED means a required result cannot be established or used. REQUIRES OWNER EVIDENCE means live/account/owner proof is missing.
 
@@ -22,11 +22,11 @@ PASS means the scoped evidence is sufficient, not permission to launch. FAIL mea
 | 14. Live conversion verification | REQUIRES OWNER EVIDENCE | No end-to-end paid test, reconciliation, duplicate/redelivery, consent-denied or unpaid test supplied. |
 | 15. GA4 and Google Ads linkage | REQUIRES OWNER EVIDENCE | Correct property, linkage, import and primary/secondary settings are not established. |
 | 16. Attribution preservation | BLOCKED | Code passes selected consent-gated identifiers, not UTMs; advertising consent is denied by current UI. No proof of source/medium or Ads attribution through Jotform/payment. |
-| 17. Budget containment | BLOCKED | £10/day is an average; 14 days implies £140 at that average, not £70. No verified enforceable £70 total control or equivalent, including billing/tax implications. Google says existing daily-budget campaigns cannot switch to campaign-total budgets. |
+| 17. Budget containment | BLOCKED | No replacement campaign or budget control exists to verify. The historical £10/day planning figure is not a hard daily limit or spending approval. Confirm the maximum total exposure and verify a compatible enforceable control, including billing/tax implications, before any future launch. |
 | 18. Billing review | REQUIRES OWNER EVIDENCE | Matt reports updating payment method; current account currency, billing status, tax and controls are not independently verified. Do not enter/change billing here. |
 | 19. Campaign settings | REQUIRES OWNER EVIDENCE | Live interface, networks, location presence, assets, bidding, dates and total-budget compatibility not verified. |
 | 20. Owner approval | REQUIRES OWNER EVIDENCE | No separate explicit launch authorisation. |
 
 ## Exact next action
 
-Matt should provide the **single consolidated, redacted evidence bundle** in `07_MANUAL_IMPLEMENTATION_SEQUENCE.md`, including the no-spend Planner export. In parallel, decide whether to retain the recommended £70 maximum and approve a separately scoped remedy for the destination and measurement only after reviewing `08_TECHNICAL_REMEDY_PROPOSALS.md`. No launch or changes are authorised.
+Complete the no-spend Keyword Planner export and the remaining account, destination and conversion verification in `07_MANUAL_IMPLEMENTATION_SEQUENCE.md` only when separately authorized. No replacement campaign, account changes, launch or spend are authorized by this pack.
