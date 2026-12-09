@@ -119,12 +119,12 @@ test('distinguishes invalid Stripe payment-field structure', async () => {
   }
 });
 
-test('distinguishes missing, ambiguous and unallowlisted PaymentIntent candidate paths', async () => {
+test('rejects missing, ambiguous and malformed PaymentIntent candidates', async () => {
   const cases = [
     [{}, 'payment_intent_candidate_missing'],
     [{ payment_intent: INTENT, paymentArray: JSON.stringify({ transaction_id: INTENT }) },
       'payment_intent_candidate_ambiguous'],
-    [{ private_customer_key: INTENT }, 'payment_intent_candidate_unallowlisted'],
+    [{ transaction_id: 'pi_short' }, 'payment_intent_candidate_malformed'],
   ];
   for (const [answer, expected] of cases) {
     const sub = sample();
@@ -145,31 +145,54 @@ test('distinguishes missing, ambiguous and unallowlisted PaymentIntent candidate
   }
 });
 
-test('CLI reports fixed candidate-path categories without exposing candidate values', () => {
+test('reports a unique unallowlisted candidate path without exposing its value', async () => {
+  const sub = sample();
+  sub.answers[3].answer = { unlisted_gateway_reference: INTENT };
+  const report = await inspectSample(sub);
+  assert.deepEqual(report, {
+    path: 'content.answers["3"].answer.unlisted_gateway_reference',
+    type: 'string',
+    format: 'pi_<alphanumeric>',
+  });
+  for (const privateValue of [INTENT, SID, options.apiKey, 'SYNTHETIC_CUSTOMER_DATA']) {
+    assert.ok(!JSON.stringify(report).includes(privateValue));
+  }
+});
+
+test('CLI reports a unique unallowlisted path without exposing candidate values', () => {
   const script = fileURLToPath(new URL('./jotform-payment-readonly.mjs', import.meta.url));
   const env = {
     ...process.env, JOTFORM_API_REGION: options.region,
     JOTFORM_READ_API_KEY: options.apiKey, JOTFORM_INSPECTION_SUBMISSION_ID: SID,
   };
-  const cases = [
-    [{}, 'Inspection blocked: no PaymentIntent candidate path exists.'],
-    [{ payment_intent: INTENT, paymentArray: JSON.stringify({ transaction_id: INTENT }) },
-      'Inspection blocked: multiple PaymentIntent candidate paths exist.'],
-    [{ private_customer_key: INTENT }, 'Inspection blocked: PaymentIntent candidate path is not allowlisted.'],
-  ];
-  for (const [answer, message] of cases) {
-    const submission = sample();
-    submission.answers[3].answer = answer;
-    const response = JSON.stringify({ responseCode: 200, content: submission });
-    const mock = `globalThis.fetch = async () => new Response(${JSON.stringify(response)});`;
-    const preload = `data:text/javascript,${encodeURIComponent(mock)}`;
-    const result = spawnSync(process.execPath, ['--import', preload, script], { env, encoding: 'utf8' });
-    assert.equal(result.status, 1);
-    assert.equal(result.stdout, '');
-    assert.equal(result.stderr.trim(), message);
-    for (const privateValue of [SID, INTENT, options.apiKey, 'SYNTHETIC_CUSTOMER_DATA', 'private_customer_key']) {
-      assert.ok(!(result.stdout + result.stderr).includes(privateValue));
-    }
+  const submission = sample();
+  submission.answers[3].answer = { unlisted_gateway_reference: INTENT };
+  const response = JSON.stringify({ responseCode: 200, content: submission });
+  const mock = `globalThis.fetch = async () => new Response(${JSON.stringify(response)});`;
+  const preload = `data:text/javascript,${encodeURIComponent(mock)}`;
+  const result = spawnSync(process.execPath, ['--import', preload, script], { env, encoding: 'utf8' });
+  assert.equal(result.status, 0);
+  assert.deepEqual(JSON.parse(result.stdout), {
+    path: 'content.answers["3"].answer.unlisted_gateway_reference',
+    type: 'string',
+    format: 'pi_<alphanumeric>',
+  });
+  assert.equal(result.stderr, '');
+  for (const privateValue of [SID, INTENT, options.apiKey, 'SYNTHETIC_CUSTOMER_DATA']) {
+    assert.ok(!(result.stdout + result.stderr).includes(privateValue));
+  }
+
+  const malformedSubmission = sample();
+  malformedSubmission.answers[3].answer = { transaction_id: 'pi_short' };
+  const malformedResponse = JSON.stringify({ responseCode: 200, content: malformedSubmission });
+  const malformedMock = `globalThis.fetch = async () => new Response(${JSON.stringify(malformedResponse)});`;
+  const malformedPreload = `data:text/javascript,${encodeURIComponent(malformedMock)}`;
+  const malformedResult = spawnSync(process.execPath, ['--import', malformedPreload, script], { env, encoding: 'utf8' });
+  assert.equal(malformedResult.status, 1);
+  assert.equal(malformedResult.stdout, '');
+  assert.equal(malformedResult.stderr.trim(), 'Inspection blocked: PaymentIntent candidate identifier format is invalid.');
+  for (const privateValue of [SID, 'pi_short', options.apiKey, 'SYNTHETIC_CUSTOMER_DATA']) {
+    assert.ok(!(malformedResult.stdout + malformedResult.stderr).includes(privateValue));
   }
 });
 
