@@ -77,19 +77,23 @@ function parseAmount(value) {
 // Extracts the paid amount, currency and product names from the payment block.
 export function getPaymentDetails(submission) {
   const details = { amount: null, currency: null, products: [] };
+  const currencies = new Set();
   for (const p of findPaymentAnswers(submission)) {
     const inner = asObject(p.answer) || {};
     const arr = asObject(p.paymentArray) || asObject(inner.paymentArray) || {};
     const total = [arr.total, inner.total, inner.amount, p.total, p.amount].find((v) => v !== undefined && v !== null && v !== '');
     if (details.amount === null && total !== undefined) {
       details.amount = parseAmount(total);
-      const c = typeof total === 'string' ? /\b([A-Za-z]{3})\b/.exec(total) : null;
-      details.currency = (c && c[1].toUpperCase()) || (inner.currency || arr.currency || '').toString().toUpperCase() || null;
+    }
+    const c = typeof total === 'string' ? /\b([A-Za-z]{3})\b/.exec(total) : null;
+    for (const currency of [c && c[1], p.currency, inner.currency, arr.currency]) {
+      if (currency !== undefined && currency !== null && currency !== '') currencies.add(String(currency).trim().toUpperCase());
     }
     const products = arr.product || inner.product || [];
     (Array.isArray(products) ? products : [products]).forEach((x) => {
       if (typeof x === 'string' && x.trim()) details.products.push(x);
     });
   }
+  if (currencies.size === 1) details.currency = [...currencies][0];
   return details;
 }

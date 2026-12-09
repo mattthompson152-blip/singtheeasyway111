@@ -24,19 +24,27 @@ export const HIDDEN_FIELDS = {
 // PRODUCT_MAP_JSON using the same shape.
 export const DEFAULT_PRODUCT_MAP = {
   consultation: { labels: ['Consultation'], booking_type: 'consultation', value: 25 },
-  single_lesson: { labels: ['Single Lesson'], booking_type: 'single_lesson', value: 85 },
-  development_programme: { labels: ['Development Programme'], booking_type: 'development_programme', value: 700 },
+  single_lesson: { labels: ['Private Vocal Coaching'], booking_type: 'single_lesson', value: 150 },
+  development_programme: { labels: ['Development Programme'], booking_type: 'development_programme', value: 1400 },
 };
 
 function validProductMap(map) {
   if (!map || typeof map !== 'object' || Array.isArray(map)) return false;
   const keys = Object.keys(map);
   if (keys.length === 0) return false;
+  const allowed = {
+    consultation: { label: 'consultation', value: 25 },
+    single_lesson: { label: 'private vocal coaching', value: 150 },
+    development_programme: { label: 'development programme', value: 1400 },
+  };
+  const seen = new Set();
   return keys.every((k) => {
     const p = map[k];
-    return p && Array.isArray(p.labels) && p.labels.length > 0 && p.labels.every((l) => typeof l === 'string' && l.trim()) &&
-      typeof p.booking_type === 'string' && /^[a-z_]{1,40}$/.test(p.booking_type) &&
-      typeof p.value === 'number' && Number.isFinite(p.value) && p.value > 0;
+    if (!p || typeof p.booking_type !== 'string' || !Object.hasOwn(allowed, p.booking_type) || seen.has(p.booking_type)) return false;
+    seen.add(p.booking_type);
+    const expected = allowed[p.booking_type];
+    return p.value === expected.value && Array.isArray(p.labels) && p.labels.length > 0 &&
+      p.labels.every((l) => typeof l === 'string' && l.trim().toLowerCase() === expected.label);
   });
 }
 
@@ -51,9 +59,10 @@ export function loadConfig(env) {
   if (env.PRODUCT_MAP_JSON) {
     try {
       const parsed = JSON.parse(env.PRODUCT_MAP_JSON);
-      // An invalid override is ignored rather than silently weakening checks.
-      if (validProductMap(parsed)) productMap = parsed;
-    } catch (e) { /* keep defaults */ }
+      productMap = validProductMap(parsed) ? parsed : null;
+    } catch (e) {
+      productMap = null;
+    }
   }
   return {
     webhookSecret: env.WEBHOOK_SECRET || '',
