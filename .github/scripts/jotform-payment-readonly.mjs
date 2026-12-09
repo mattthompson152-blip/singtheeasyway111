@@ -19,7 +19,9 @@ const FAILURE = Object.freeze({
   SUBMISSION_MISMATCH: 'submission_or_form_mismatch',
   STRIPE_FIELD: 'invalid_stripe_payment_field_structure',
   PAYMENT_ARRAY: 'paymentArray_parsing_failure',
-  INTENT_PATH: 'payment_intent_path_unavailable',
+  INTENT_MISSING: 'payment_intent_candidate_missing',
+  INTENT_AMBIGUOUS: 'payment_intent_candidate_ambiguous',
+  INTENT_UNALLOWLISTED: 'payment_intent_candidate_unallowlisted',
 });
 const FAILURE_MESSAGES = Object.freeze({
   [FAILURE.CONFIGURATION]: 'Inspection blocked: configuration failure.',
@@ -29,7 +31,9 @@ const FAILURE_MESSAGES = Object.freeze({
   [FAILURE.SUBMISSION_MISMATCH]: 'Inspection blocked: submission or form mismatch.',
   [FAILURE.STRIPE_FIELD]: 'Inspection blocked: invalid Stripe payment-field structure.',
   [FAILURE.PAYMENT_ARRAY]: 'Inspection blocked: paymentArray parsing failure.',
-  [FAILURE.INTENT_PATH]: 'Inspection blocked: PaymentIntent path missing, ambiguous, or unallowlisted.',
+  [FAILURE.INTENT_MISSING]: 'Inspection blocked: no PaymentIntent candidate path exists.',
+  [FAILURE.INTENT_AMBIGUOUS]: 'Inspection blocked: multiple PaymentIntent candidate paths exist.',
+  [FAILURE.INTENT_UNALLOWLISTED]: 'Inspection blocked: PaymentIntent candidate path is not allowlisted.',
 });
 
 class InspectionFailure extends Error {
@@ -97,7 +101,9 @@ function paymentIntentPath(answer, fieldKey) {
   }
 
   visit(answer, `content.answers["${fieldKey}"].answer`, true, 0);
-  if (found.length !== 1 || !found[0].safe) fail(FAILURE.INTENT_PATH);
+  if (found.length === 0) fail(FAILURE.INTENT_MISSING);
+  if (found.length > 1) fail(FAILURE.INTENT_AMBIGUOUS);
+  if (!found[0].safe) fail(FAILURE.INTENT_UNALLOWLISTED);
   return { path: found[0].path, type: 'string', format: 'pi_<alphanumeric>' };
 }
 
