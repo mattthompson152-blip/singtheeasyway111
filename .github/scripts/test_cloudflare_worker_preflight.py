@@ -23,6 +23,12 @@ VERSION = "79ba520c-0000-4000-8000-000000000000"
 def fixture():
     bindings = [{"name": name, "type": "secret_text"} for name in preflight.SECRET_NAMES]
     bindings += [{"name": name, "type": "plain_text", "text": value} for name, value in config["vars"].items()]
+    bindings += [
+        {"name": "STRIPE_VERIFIER_ENABLED", "type": "plain_text", "text": "true"},
+        {"name": "STRIPE_EXPECTED_LIVEMODE", "type": "plain_text", "text": "true"},
+        {"name": "STRIPE_EXPECTED_ACCOUNT_ID", "type": "plain_text", "text": "acct_synthetic"},
+        {"name": "STRIPE_ACCOUNT_SCOPE_CONFIRMED", "type": "plain_text", "text": "true"},
+    ]
     bindings += [{"name": "SUBMISSION_DEDUPE", "type": "durable_object_namespace", "class_name": "SubmissionDedupe"}]
     return {
         "id": VERSION,
@@ -68,6 +74,32 @@ class PreflightTests(unittest.TestCase):
         output = " ".join(messages + blockers)
         for value in ("PRIVATE_NAME", "PRIVATE_VALUE", "CUSTOMER_DATA"):
             self.assertNotIn(value, output)
+
+    def test_stripe_runtime_bindings_are_required_and_values_are_never_reported(self):
+        value = fixture()
+        messages, blockers = self.inspect(value)
+        self.assertFalse(blockers)
+        output = " ".join(messages)
+        for secret_value in ("acct_synthetic", "PRIVATE_STRIPE_KEY"):
+            self.assertNotIn(secret_value, output)
+
+        cases = [
+            ("STRIPE_API_KEY", {"name": "STRIPE_API_KEY", "type": "plain_text", "text": "PRIVATE_STRIPE_KEY"}),
+            ("STRIPE_VERIFIER_ENABLED", {"name": "STRIPE_VERIFIER_ENABLED", "type": "plain_text", "text": "false"}),
+            ("STRIPE_EXPECTED_LIVEMODE", {"name": "STRIPE_EXPECTED_LIVEMODE", "type": "plain_text", "text": "false"}),
+            ("STRIPE_EXPECTED_ACCOUNT_ID", {"name": "STRIPE_EXPECTED_ACCOUNT_ID", "type": "plain_text", "text": "not-an-account"}),
+            ("STRIPE_ACCOUNT_SCOPE_CONFIRMED", {"name": "STRIPE_ACCOUNT_SCOPE_CONFIRMED", "type": "plain_text", "text": "false"}),
+        ]
+        for name, replacement in cases:
+            with self.subTest(name=name):
+                candidate = fixture()
+                candidate["bindings"] = [binding for binding in candidate["bindings"] if binding["name"] != name]
+                candidate["bindings"].append(replacement)
+                messages, blockers = self.inspect(candidate)
+                self.assertTrue(blockers)
+                output = " ".join(messages + blockers)
+                self.assertNotIn("PRIVATE_STRIPE_KEY", output)
+                self.assertNotIn("not-an-account", output)
 
     def test_ambiguous_code_and_wrong_object_block(self):
         value = fixture()

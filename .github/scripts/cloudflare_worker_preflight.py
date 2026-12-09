@@ -15,7 +15,14 @@ import urllib.request
 
 WORKER = "singtheeasyway-booking-tracker"
 EXPECTED_VERSION_PREFIX = "79ba520c"
-SECRET_NAMES = ("WEBHOOK_SECRET", "JOTFORM_API_KEY", "GA4_API_SECRET")
+SECRET_NAMES = ("WEBHOOK_SECRET", "JOTFORM_API_KEY", "GA4_API_SECRET", "STRIPE_API_KEY")
+STRIPE_RUNTIME_VARS = (
+    "STRIPE_VERIFIER_ENABLED",
+    "STRIPE_EXPECTED_LIVEMODE",
+    "STRIPE_EXPECTED_ACCOUNT_ID",
+    "STRIPE_ACCOUNT_SCOPE_CONFIRMED",
+)
+STRIPE_ACCOUNT_ID_RE = re.compile(r"^acct_[A-Za-z0-9]+$")
 ID_RE = re.compile(r"^[0-9a-f]{32}$")
 VERSION_RE = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
 
@@ -89,7 +96,7 @@ def inspect_version(version, expected_id, config, baseline, diagnostic):
     if len(set(names)) != len(names):
         raise PreflightError("Binding names are ambiguous")
     by_name = {b["name"]: b for b in bindings}
-    expected_names = set(config["vars"]) | set(SECRET_NAMES) | {"SUBMISSION_DEDUPE"}
+    expected_names = set(config["vars"]) | set(SECRET_NAMES) | set(STRIPE_RUNTIME_VARS) | {"SUBMISSION_DEDUPE"}
     if set(names) - expected_names:
         blockers.append("Additional live binding names require private review")
     for name in SECRET_NAMES:
@@ -103,6 +110,20 @@ def inspect_version(version, expected_id, config, baseline, diagnostic):
             messages.append(name + ": matches repository")
         else:
             blockers.append(name + ": missing, different type or different value")
+    for name in STRIPE_RUNTIME_VARS:
+        binding = by_name.get(name, {})
+        if binding.get("type") != "plain_text":
+            blockers.append(name + ": required plain-text Stripe setting is missing or has the wrong type")
+            continue
+        value = binding.get("text")
+        if name == "STRIPE_EXPECTED_ACCOUNT_ID":
+            valid = isinstance(value, str) and STRIPE_ACCOUNT_ID_RE.fullmatch(value) is not None
+        else:
+            valid = value == "true"
+        if valid:
+            messages.append(name + ": required release setting present; value withheld")
+        else:
+            blockers.append(name + ": required release setting is absent or invalid")
     durable = by_name.get("SUBMISSION_DEDUPE", {})
     if (durable.get("type") != "durable_object_namespace"
             or durable.get("class_name") != "SubmissionDedupe"

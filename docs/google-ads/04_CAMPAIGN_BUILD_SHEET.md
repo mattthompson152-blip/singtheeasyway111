@@ -1,24 +1,24 @@
 # Conditional manual build sheet
 
-OWNER-SUPPLIED REPOSITORY CONTENT. **Planning only; NOT READY.** Matt reports an existing paused Search campaign; no account evidence was accessed. Do not create a replacement, change the existing campaign, publish, enable or spend under this instruction.
+OWNER-SUPPLIED REPOSITORY CONTENT. **Planning only; NOT READY.** The original campaign was deleted; no replacement campaign exists. No account evidence was accessed. Do not create, enable, publish or spend under this preparation.
 
 | Field | Proposed value / required verification |
 |---|---|
-| Campaign | `Sing The Easy Way Controlled test` — owner-reported existing campaign; independently verify its state and do not rename or duplicate. |
+| Campaign | Search-only replacement campaign — not created; campaign name and settings remain for manual review and separate authorization. |
 | Type and network | Search; Google Search only; Search Partners off; Display Network off. Confirm actual switches in account. |
 | Goal | Verified completed paid Consultation only; verify service-specific primary action, not all-service `booking_complete`. |
 | Location | United Kingdom; presence: people in or regularly in targeted locations. Confirm current interface wording and selection. |
 | Language | English; verify account setting. |
 | Ad group | One: `Online Vocal Coaching`. No broad-match positive keywords; exact and controlled phrase candidates only after evidence and review. Exact/phrase can match similar intent, not just literal terms. |
-| Schedule | Original proposed 14 days, not independently set or approved. £10 × 14 = £140 nominal average, **not** a cap; seven days × £10 = £70 nominal average, also **not** a cap. No fixed duration resolves the conflict alone. |
-| Average daily budget | Matt reports £10/day set; it is **not a hard daily limit**. Google's standard daily charging limit for most campaigns is twice the average (£20 here); stable full-month example is £304, subject to actual applicable billing/budget circumstances. |
-| Total | Recommend retaining the previous £70 **maximum pending Matt's explicit decision**, not claiming it is set or authorised. Google says an existing average-daily-budget campaign cannot switch to a campaign total budget; do not create a replacement. A monthly-invoicing account budget may cap an entire account only if eligible and verified; it affects other campaigns, credits and charges, not just this campaign. Manual pause/alerts are not guaranteed caps. If a truly enforceable equivalent with correct scope, inclusive financial exposure and billing terms cannot be verified, stay paused and spend £0. |
+| Schedule | Fourteen days was previously discussed as a planning scenario only; no schedule is set or approved. A daily average multiplied by days is not a guaranteed spend cap. |
+| Average daily budget | The previously discussed £10/day is historical planning context only, not a current setting or authorization. Daily average budgets are not hard daily limits; verify current Google terms and account behavior before any future decision. |
+| Total | No total maximum is currently approved or configured. Before a future launch, obtain an explicit owner decision on total financial exposure and verify a compatible enforceable control, its scope and billing/tax treatment. Manual pause/alerts are not guaranteed caps. |
 | Automation | No Performance Max, Display, Demand Gen, YouTube, remarketing, audience expansion, broad keywords or automatic keyword expansion. Verify AI Max/search term matching, text customisation/legacy automatically created assets and final URL expansion are off; verify account-level dynamic assets cannot serve. If unavailable, stop. Do not assume one switch disables all automated assets. |
 | Audience | No ADHD/autism or other sensitive targeting; no professional-industry or competitor keywords. Age 16+ service eligibility is communicated on destination; do not assume platform age categories perfectly enforce it. |
 | Asset selection | `05_RSA_AND_ASSETS.csv`: review candidate combinations and four inspected sitelink destinations, all held pending route and device gates. |
 | Billing | GBP account and tax/fees, valid billing status and £70 total financial exposure must be verified by Matt; no billing edits in this task. |
 
-**Commercial assessment:** £10/day can be a reasonable provisional pacing scenario, but no forecast, attributable paid-Consultation history or economics establishes that it is sensible for this business. A £25 first purchase does not automatically make a £70 acquisition investment profitable; assess contribution margin, suitable subsequent coaching and capacity without inventing conversion rates or revenue. The old 15-click/£70/£4.67 internal gate remains a conditional screening rule, not approval of a 14-day £10 plan. Request separately modelled 7-day £10 and 14-day £10 scenarios; record that their £70/£140 figures are forecast assumptions, not spending caps. Do not change the £70 condition or allow £140 without Matt's separate explicit decision and verified controls.
+**Commercial assessment:** No forecast, attributable paid-Consultation history or economics establishes a suitable budget. A £25 first purchase does not automatically make an acquisition investment profitable; assess contribution margin, suitable subsequent coaching and capacity without inventing conversion rates or revenue. Existing internal forecast thresholds are screening rules only, not spending approval. Any daily-budget scenarios must be labeled as forecasts, not total-spend caps.
 
 ## Destination decision
 
@@ -75,6 +75,6 @@ Callouts retained for review: `Live On Microsoft Teams` (23), `Owner-Delivered C
 
 1. Review the dated forecast, destination and conversion evidence; resolve blockers through separately authorised work.
 2. Verify account, billing, property, consent, attribution and total-budget control without changing them under this task.
-3. Under separately authorised account-change work, review the **existing paused campaign**, its current settings and changes; never create another campaign.
+3. Only under separately authorized account-change work, prepare and review a replacement campaign; it does not currently exist.
 4. Only after explicit permission, align its goal, ad group, reviewed exact/phrase keywords, negatives and approved RSA and destination. Review paused status and all policy warnings.
 5. Stop before enabling or publishing anything; launch requires a later separate explicit instruction after all gates pass.

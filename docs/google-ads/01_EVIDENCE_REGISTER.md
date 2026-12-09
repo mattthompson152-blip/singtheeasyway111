@@ -2,7 +2,7 @@
 
 OWNER-SUPPLIED REPOSITORY CONTENT. Default branch `main`, fetched and inspected on 8 December 2026 at **3b79abfd3db73149e6d6c058459e27bba9de5156**. Current user instruction is highest authority. No public website or external business account was accessed. The 4 December source list below is retained as a research record and rechecked against current files; old SHA references in the original pack are historical, not the current audit baseline.
 
-PR #45 is **merged**, no longer open or draft, and the nine original documents exist on current `main`. No open PR touching this package or newer Google Ads pack was found at inspection. No genuine dated Planner export was found in the current tracked filenames/text. Matt reports the existing `Sing The Easy Way Controlled test` campaign paused, £10/day, updated payment method, no successful traffic and prior £0 spend; account access and independent verification were not available.
+PR #45 is **merged**, no longer open or draft, and the nine original documents exist on current `main`. No open PR touching this package or newer Google Ads pack was found at inspection. No genuine dated Planner export was found in the current tracked filenames/text. Older pack entries reported an existing paused `Sing The Easy Way Controlled test` campaign; the owner's current instruction supersedes that report: the original campaign was deleted and replacement preparation is unfinished. The previously discussed £10/day is planning context only. Account access and independent verification were not performed.
 
 ## Repository sources consulted
 

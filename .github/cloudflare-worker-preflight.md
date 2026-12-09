@@ -29,6 +29,16 @@ identical original source or a complete semantic equivalence check. In
 particular, `normalized_different` does not distinguish source changes from
 other bundling differences. `unavailable` is a blocker.
 
+The preflight expects the established Jotform, GA4 and Durable Object
+bindings plus the Stripe verifier's `STRIPE_API_KEY` secret and four
+plain-text runtime variables. It checks binding presence/type and requires
+the production booleans and account-ID format, but it never prints runtime
+values or reads secret values. This does not prove the restricted key belongs
+to the configured Stripe account, has the required least-privilege scopes,
+or is the correct live-mode key; those require private owner verification.
+Missing Stripe bindings block release. Do not use a temporary diagnostic
+route to replace this preservation procedure.
+
 Even a match does not clear deployment. Privately verify the live settings,
 routes, Durable Object namespace and migration, secret binding preservation,
 and rollback plan immediately before any separately authorised deployment.
