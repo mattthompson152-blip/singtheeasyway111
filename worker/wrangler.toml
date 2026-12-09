@@ -16,6 +16,11 @@ JOTFORM_FORM_ID = "262622799830063"
 JOTFORM_API_BASE = "https://api.jotform.com"
 # Unique Name of the Booking Options field in Jotform (confirmed by owner).
 PRODUCT_FIELD_NAME = "bookingOptions"
+STRIPE_VERIFIER_ENABLED = "true"
+STRIPE_EXPECTED_LIVEMODE = "true"
+STRIPE_ACCOUNT_SCOPE_CONFIRMED = "true"
+# STRIPE_EXPECTED_ACCOUNT_ID is account-specific and remains dashboard-managed.
+# Preserve it with --keep-vars; do not replace it with a guessed repository value.
 
 [[durable_objects.bindings]]
 name = "SUBMISSION_DEDUPE"

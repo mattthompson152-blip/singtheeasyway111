@@ -20,6 +20,7 @@ baseline = {
     "worker/test/stripe.test.js": "baseline-stripe-tests",
     "worker/test/worker.test.js": "baseline-tests",
     "worker/CONFIG_PRESENCE_DIAGNOSTIC.md": "baseline-diagnostic-doc",
+    "worker/wrangler.toml": "baseline-wrangler",
 }
 mapping = {
     **baseline,
@@ -43,6 +44,7 @@ verifier = {
     "worker/test/helpers.js": "4324ab6ad59f5d079138f33c60c847a8fef59734",
     "worker/test/stripe.test.js": "bf5fa6de2e80ad5f596e7979f2985062781fbcab",
     "worker/test/worker.test.js": "7e86ffcb6fbbd070bb3ec48a6ed3d69724f0544a",
+    "worker/wrangler.toml": "9c8436ca850e681cbe8661b41da4251c36920368",
 }
 files = dict(verifier if scenario.startswith("verifier") else
              mapping if scenario in ("mapping", "wrong-config", "wrong-tests") else
@@ -65,6 +67,8 @@ elif scenario == "verifier-wrong-stripe":
     files["worker/src/stripe.js"] = "wrong"
 elif scenario == "verifier-wrong-payment":
     files["worker/src/payment.js"] = "wrong"
+elif scenario == "verifier-wrong-wrangler":
+    files["worker/wrangler.toml"] = "wrong"
 elif scenario == "verifier-extra-change":
     files["worker/extra.js"] = "unreviewed"
 if args[0] == "merge-base":
@@ -112,7 +116,7 @@ class ApprovedWorkerTests(unittest.TestCase):
             "wrong-diagnostic-index", "wrong-diagnostic-tests", "wrong-diagnostic-doc",
             "missing-diagnostic-doc", "wrong-diagnostic-mode", "combined-mapping-diagnostic",
             "verifier-wrong-stripe", "verifier-wrong-payment", "verifier-extra-change",
-            "verifier-wrong-mode",
+            "verifier-wrong-mode", "verifier-wrong-wrangler",
         ):
             with self.subTest(scenario=scenario):
                 self.assertNotEqual(self.check_scenario(scenario), 0)
