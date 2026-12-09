@@ -22,14 +22,24 @@ class PreservationProbeTests(unittest.TestCase):
         version = {"id": VERSION, "main_module": "index.js", "modules": [{
             "name": "index.js", "content_base64": base64.b64encode(b"live code\n").decode(),
         }], "bindings": [{"name": "SECRET", "value": "SECRET_VALUE"}]}
+        read_paths = []
+
+        def record_read(path, token):
+            read_paths.append(path)
+            return {"status": "http_403"}
+
         with patch.object(probe.preflight, "fetch_result", side_effect=[{}, version, {}]), \
              patch.object(probe.preflight, "active_version", side_effect=[VERSION, "different"]), \
-             patch.object(probe, "read", return_value={"status": "http_403"}):
+             patch.object(probe, "read", side_effect=record_read):
             report = probe.make_report("token", "0" * 32, b"local code\n")
         self.assertIn("live code", report["diff"])
         self.assertNotEqual(report["version_before"], report["version_after"])
         self.assertNotIn("SECRET_VALUE", json.dumps(report["version_metadata"]))
-        self.assertEqual(report["evidence"]["zones"]["status"], "http_403")
+        self.assertEqual(set(report["evidence"]), {
+            "settings", "script_settings", "subdomain", "schedules", "namespaces", "domains",
+        })
+        self.assertEqual(len(read_paths), 6)
+        self.assertFalse(any("/zones/" in path or "/routes" in path for path in read_paths))
 
     def test_missing_module_fails_closed(self):
         with patch.object(probe.preflight, "fetch_result", side_effect=[{}, {"id": VERSION}]), \

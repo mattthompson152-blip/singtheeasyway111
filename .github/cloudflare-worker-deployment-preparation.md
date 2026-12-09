@@ -161,3 +161,75 @@ data changes. Resource deletion or a Durable Object lifecycle change can
 prevent rollback. A rollback to a version with older secrets may restore old
 secret bindings; verify without exposing or rotating values. Do not delete the
 Worker or remove its webhook as a rollback shortcut.
+
+## 9 December 2026 checkpoint
+
+The current repository authority is `main` at
+`7b688f62970fee12e36c494f61ebb52ba7ba9b0f`; this is later than the historical
+approved Worker release commit. No Worker upload, production deployment,
+traffic change, rollback, secret change, or billing operation was performed.
+
+The latest available read-only Actions run is historical:
+`48148105479`, run from `10de9ed5d2a3f30bea12ce700ae419fce7bbc76c` on
+8 December. It read active version
+`79ba520c-7c3a-4180-9f04-f9447f2c2830` at 100% at that time, confirmed the
+then-expected Jotform/GA4/webhook secret bindings and Durable Object binding,
+and blocked on live `usage_model` review and a bundle mismatch. The later
+dashboard screenshot record has active prefix `c3b709bd`; therefore the
+historical full ID and 100% allocation are not current production evidence.
+The prior token/API request succeeded for Worker reads; this does not prove
+the current release token can upload or deploy.
+
+No new preflight was dispatched. Supplying the public key would run the
+encrypted preservation probe, which in the current `main` implementation
+requests zone routes after the prior route-list request returned HTTP 403.
+That would repeat the prohibited request. The smallest correction is to omit
+zone-route API reads and retain the supplied dashboard screenshots as the
+route evidence; the encrypted report must not imply that unseen routes are
+absent. A fresh 2048-bit RSA pair was generated only in the session's
+permission-restricted private storage (private key mode 0600); no key or
+encrypted report was placed in the repository or printed. The existing
+procedure supports this format and local decryption, but no report was
+produced or decrypted in this checkpoint.
+
+The bounded probe/test change implements that correction and passed its
+focused test. It is not merged; do not dispatch the main-branch workflow with
+a public key until this correction is reviewed and merged.
+
+The historical dashboard evidence still supports only the visible Worker
+identity, workers.dev presence, compatibility date, visible route entries,
+Default placement, log status, Durable Object class/namespace label, and the
+rollback selector shown at screenshot time. The later active full version,
+traffic allocation, complete route list, current deployment settings,
+namespace ID, migration continuity, and candidate retention/deployability
+remain unverified. Owner-confirmed Stripe bindings and variables are not an
+independent Cloudflare read.
+
+**Release status:** read-only evidence is historical or owner-supplied;
+current production state is not verified. The previously passed dry-run and
+offline preservation tests are reused. GitHub's comparison from the approved
+Worker release commit to current main shows four commits ahead and changes only
+to the release-preparation document and preflight workflow; Worker source and
+configuration are unchanged. No inactive upload is authorized, and
+inactive-upload readiness is **BLOCKED** until the safe preflight can run on
+main and establish the current baseline. Before any later upload, retain
+`--keep-vars`, exact-source guard, binding and Durable Object continuity
+checks, rollback proof, inactive-version comparison, and separate
+traffic-activation approval.
+
+### Post-deployment verification plan (not executed)
+
+After separate deployment authority only, use the existing Cloudflare
+dashboard and Worker logs. Verify full active version and 100% allocation,
+routes, workers.dev, compatibility/settings, all binding names/types and
+dashboard-managed variables, Stripe verifier configuration, and the same
+Durable Object namespace and migration. Monitor existing outcome categories
+without exposing submission IDs: `not_configured`, Jotform verification
+failures, Stripe settlement/refund failures, `needs_review`, `no_consent`,
+`consented_missing_identifiers`, `duplicate`, `dedupe_unavailable`, and
+`delivery_uncertain`. Reconcile normal Jotform processing, confirmed Stripe
+payments/refunds, consent-gated GA4 dispatch, and duplicate prevention from
+existing records. A Worker `sent`/HTTP 2xx is not proof of GA4 processing or
+Ads attribution. Do not send test payments, refunds, webhooks, or GA4 events;
+stop on any new error, incorrect service/value/currency, changed route/binding,
+or uncertain namespace continuity and seek separate rollback authority.

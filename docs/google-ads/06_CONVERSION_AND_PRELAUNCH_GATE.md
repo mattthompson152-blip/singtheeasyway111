@@ -74,3 +74,43 @@ The current Worker event is multi-service. Google Ads must not import or optimiz
 - [ ] Campaign is not created until separately authorized; it must remain paused until every gate passes and Matt separately authorizes launch. No automatic activation.
 
 No campaign or account operation is authorized by this checklist.
+
+## 9 December 2026 service-isolation recommendation
+
+**No GA4 or Ads settings were changed.** Keep `booking_complete` as the
+existing multi-service event with its existing fields:
+`booking_type`, `value`, `currency`, and `transaction_id`. Do not import or
+optimize against it as though every occurrence were a Consultation. The
+supported implementation path to assess under separate change authority is a
+distinct server-side event (for example, `consultation_booking_complete`)
+emitted only when the verified, consented, deduplicated payment is explicitly
+`booking_type=consultation`, `value=25`, and `currency=GBP`. Preserve the same
+verified transaction identity and refund/payment safeguards. Do not add a
+second primary action for the same booking.
+
+After implementation and a controlled verification authorized separately:
+
+1. Match the configured Measurement ID to the actual GA4 property and web
+   stream; verify the Google Ads link and auto-tagging in both products.
+2. Observe the distinct event in the correct property's processed event/key
+   event reporting, and independently reconcile its service, £25 GBP value,
+   consent choice, transaction deduplication, and refund exclusion to
+   owner-controlled booking/payment evidence.
+3. Import that GA4 key event into the linked Ads account. Confirm its action
+   status, value/currency, counting, attribution, and campaign-goal membership;
+   GA4-origin conversions can be Secondary by default. Change it to Primary
+   only after proof and separate account-change authority.
+4. Exclude all-service `booking_complete`, `generate_lead`, page views, clicks,
+   and enquiry observations from this campaign's primary goal, including any
+   custom goal that could optimize against secondary actions.
+5. Distinguish event receipt from processing: the Measurement Protocol
+   validation endpoint checks request structure; HTTP 2xx and Worker `sent`
+   do not establish that GA4 processed or reported the event. Verify reporting
+   after normal processing delay. Verify source/medium and Ads attribution in
+   reporting; do not assume UTMs or click IDs survived the form/payment path.
+
+The name above is a proposed event name, not an implemented schema or a claim
+that GA4 accepts existing server-side data modifications. Google's event
+editor cannot modify events sent server-to-server through Measurement
+Protocol. Consent must remain the existing gate; do not add GA4 events,
+payments, refunds, webhooks, or account changes under this preparation.

@@ -103,3 +103,28 @@ Access date for all: **2026-12-04**; publisher: **Google**. Consulted current Go
 | [Verify consent mode implementation](https://support.google.com/analytics/answer/14218557?hl=en) | Verify default and update signals in a test. | Official guidance |
 
 Interpretations, risk ratings and the commercial forecast threshold in this pack are internal inferences, not Google approvals or benchmarks.
+
+## 9 December 2026 update
+
+Current repository baseline is `main` at
+`7b688f62970fee12e36c494f61ebb52ba7ba9b0f`. The current campaign remains
+deleted and no replacement campaign, account access, GA4 dispatch, conversion
+action, billing change, or advertising spend occurred. The existing qualitative
+keyword research is reused; no Keyword Planner export or forecast was found.
+
+Official first-party guidance rechecked 9 December 2026:
+
+| Source | Current point used in the draft | Classification |
+|---|---|---|
+| [Search campaign specifications](https://support.google.com/google-ads/answer/17092074?hl=en) and [responsive search ads](https://support.google.com/google-ads/answer/7684791?hl=en) | Up to 15 headlines at 30 characters and four descriptions at 90 characters; assets may be combined in different orders. | Official specification |
+| [Callout assets](https://support.google.com/google-ads/answer/6079510?hl=en) and [sitelinks](https://support.google.com/google-ads/answer/2375416?hl=en) | Callout and sitelink text limits are 25 characters for most languages; two sitelinks are needed to show. | Official specification |
+| [Campaign total budgets](https://support.google.com/google-ads/answer/10486938?hl=en) and [Search campaign total-budget FAQ](https://support.google.com/google-ads/answer/15137812?hl=en) | A new Search campaign may use a fixed campaign total budget over dates; account UI and billing scope still require verification. An average daily budget is not a hard total cap. | Official guidance |
+| [Maximize Clicks](https://support.google.com/google-ads/answer/6268626?hl=en) | A maximum CPC limit can control bids; bid adjustments may still apply and a low cap may restrict delivery. | Official guidance |
+| [Advanced location options](https://support.google.com/google-ads/answer/1722038?hl=en-GB) | Presence and presence-or-interest are distinct location choices. | Official guidance |
+| [Google Search Network](https://support.google.com/google-ads/answer/1722047?hl=en-GB) | Search Partners may be included by default; opt out and separately inspect Display. | Official guidance |
+| [GA4 event modification and creation](https://support.google.com/analytics/answer/10085872?hl=en) | Measurement Protocol server-to-server events cannot be modified in the GA4 event editor. | Official guidance |
+| [Create Ads conversions from Analytics events](https://support.google.com/analytics/answer/10632359?hl=en) | Import a relevant GA4 key event after the Ads/Analytics link; imported action may be Secondary by default and requires review. | Official guidance |
+| [GA4 Measurement Protocol validation](https://developers.google.com/analytics/devguides/collection/protocol/ga4/validating-events) | HTTP 2xx is receipt, not proof of valid processing; validate requests and inspect processed reporting separately. | Official specification |
+
+These sources justify preparation only. They are not account evidence, forecast
+data, a claim of policy approval, or permission to create or activate ads.

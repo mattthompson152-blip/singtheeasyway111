@@ -51,9 +51,12 @@ The additional `ENCRYPTED_PRESERVATION_REPORT` is an authenticated
 AES-256-GCM envelope whose random key is encrypted with the same RSA public key
 using OAEP SHA-256. It contains the private byte diff and configuration
 evidence. Never print its plaintext in Actions logs or commit it. The probe
-reads only one page of each collection and records failed requests; neither
-missing responses nor a truncated collection establish absence. The
-preservation report is evidence for manual review, not a deployment gate.
+reads only one page of its listed collections and records failed requests;
+neither missing responses nor a truncated collection establish absence. It
+does not request zone routes: a prior route-list request returned HTTP 403, so
+use the existing owner-supplied dashboard screenshots for visible routes and
+do not infer that unseen route entries are absent. The preservation report is
+evidence for manual review, not a deployment gate.
 See `cloudflare-worker-deployment-preparation.md` for the deployment and
 rollback review.
 

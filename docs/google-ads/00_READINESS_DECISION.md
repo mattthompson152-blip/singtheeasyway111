@@ -30,3 +30,37 @@ PASS means the scoped evidence is sufficient, not permission to launch. FAIL mea
 ## Exact next action
 
 Complete the no-spend Keyword Planner export and the remaining account, destination and conversion verification in `07_MANUAL_IMPLEMENTATION_SEQUENCE.md` only when separately authorized. No replacement campaign, account changes, launch or spend are authorized by this pack.
+
+## 9 December 2026 offline checkpoint
+
+Current repository authority is `main` at
+`7b688f62970fee12e36c494f61ebb52ba7ba9b0f`. No Google Ads or GA4 account was accessed
+or changed, no event was dispatched, no conversion action was created, and no
+campaign or spend exists. The £10/day figure remains historical planning only.
+
+The Consultation-only conversion path must not use the unfiltered
+multi-service `booking_complete` or `generate_lead`. Recommended future
+measurement is a distinct server-side Consultation event emitted only after
+the existing payment, consent, and deduplication gates confirm
+`booking_type=consultation`, `value=25`, `currency=GBP`, and the verified
+transaction ID. Mark that event as a GA4 key event only after an authorized
+implementation and end-to-end verification, then import it into the correctly
+linked Ads account and make only that verified action primary for this
+campaign. Keep `generate_lead`, clicks, page views, and the all-service event
+separate and out of the campaign's primary goal. GA4's event editor cannot
+modify server-to-server Measurement Protocol events. A Measurement Protocol
+HTTP 2xx is receipt, not proof of processing; inspect processed GA4 reporting
+and Ads attribution independently.
+
+**Current campaign decision: BLOCKED, £0 spend.** Exact-match and phrase
+keyword candidates, RSA copy, route candidates, and a capped 14-day test plan
+are recorded in the existing preparation files. The current source landing
+page still exposes separate General and Professional Enquiry routes, so
+website sitelinks remain held pending a consumer-route and device review. Use
+only the owner-specified PCI Jotform route as the booking URL candidate; its
+Consultation preselection and attribution continuity have not been verified.
+No Keyword Planner metrics or forecasts are available and none are invented.
+Do not launch until service-specific conversion processing, consent,
+deduplication, refunds, property/linkage, attribution, route quality, and an
+all-in enforceable spending limit are independently verified and Matt gives
+separate launch approval.
