@@ -136,6 +136,41 @@ budget as equivalent.
 
 Official guidance consulted 9 December 2026: [campaign total budgets](https://support.google.com/google-ads/answer/10486938?hl=en),
 [Search total-budget FAQ](https://support.google.com/google-ads/answer/15137812?hl=en),
+[spending limits](https://support.google.com/google-ads/answer/10486637?hl=en),
 [Maximize Clicks](https://support.google.com/google-ads/answer/6268626?hl=en),
 [location options](https://support.google.com/google-ads/answer/1722038?hl=en-GB),
 and [Search Network settings](https://support.google.com/google-ads/answer/1722047?hl=en-GB).
+
+## Consolidated campaign recommendation — offline, not approved
+
+| Item | Proposed, subject to all gates |
+|---|---|
+| Objective / structure | UK Search campaign for one verified paid £25 Consultation; one focused online-vocal-coaching ad group. Reuse existing phrase/exact keyword candidates and negative review; no broad match or new keyword research. |
+| Networks / location | Google Search only; Search Partners and Display excluded; UK targeting with presence in or regularly in targeted locations; English. Verify exact current account controls before any build. |
+| Final URL | Paid consumer booking route: `https://pci.jotform.com/form/262622799830063`. This is the owner-confirmed route, not evidence that the form preselects the £25 Consultation, works on mobile, or preserves consent/attribution. Do not publish until those gates pass; keep General and Professional Enquiry destinations separate. |
+| Conversion | One primary paid Consultation action only. Preferred prepared route: `consultation_booking_complete` imported from the correct, processed GA4 event after the Worker is separately released and verified. Do not use multi-service `booking_complete`, `generate_lead`, clicks, form submissions, or thank-you views as paid conversions. Do not import the same booking again through offline conversion upload. |
+| Ads / bidding | Reuse existing RSA drafts. They fit current limits of up to 15 headlines at 30 characters and 4 descriptions at 90 characters. No CPC or performance forecast is available; bidding remains subject to a fresh dated Keyword Planner export and verified conversion signal. |
+| Monitoring / stop | Daily spend, query, location/network and policy-status checks during any separately authorized test; structured day-7 and final day-14 review. Stop for wrong price/service, route leakage, consent mismatch, duplicate/refunded conversion, unsupported traffic or approaching the approved total. The existing £35 no-verified-Consultation pause threshold is a proposed guard, not approval. |
+
+### Budget scenarios (neither approved expenditure)
+
+| Scenario | Average daily arithmetic | Google Ads exposure rules and required control |
+|---|---:|---|
+| A. Conservative initial test | £70 / 14 days = **£5/day** | A £5 average daily budget may spend up to **£10 on a day**. The typical full-month spending limit is **30.4 × £5 = £152**; actual campaign start/end dates affect the month. Do not assume this makes £70 an enforceable total cap. |
+| B. Approximately two-month experiment | £1,000 / 30.4 = **about £32.89/day** per intended £1,000 month; £2,000 / 60 = **£33.33/day** only as 60-day arithmetic | About £32.89/day can spend up to **£65.78 on a day** and has a typical monthly limit of about **£1,000 per active month**. Actual calendar dates and billing interface determine total exposure. Daily average does not guarantee a £2,000 two-month cap. |
+
+Google's average-daily-budget rule permits up to 2× daily spend and normally
+limits a full month to 30.4× the average daily budget; ad scheduling does not
+reduce that monthly limit. Verify the actual charge cap for the campaign dates.
+Prefer a documented Search campaign total budget only if the live account
+offers it for this new campaign and its billing scope and terms are confirmed.
+If not available, keep the campaign uncreated; alerts and manual pauses are
+not equivalent total-spend controls. Source: [Google Ads spending limits](https://support.google.com/google-ads/answer/10486637?hl=en)
+and [Search campaign total-budget FAQ](https://support.google.com/google-ads/answer/15137812?hl=en).
+
+Both scenarios require Matt's explicit spend and total-exposure approval,
+verified GBP billing and any tax/fee treatment, correct account/property,
+processed Consultation conversion, consent and source continuity, exact paid
+route, mobile review, final keywords/negatives/RSA, location/network/bidding
+settings, policy checks, monitoring owner and stop conditions. No campaign,
+conversion action, account setting or expenditure is authorized here.

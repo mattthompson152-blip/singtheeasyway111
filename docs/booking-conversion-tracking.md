@@ -8,10 +8,11 @@ The repository contains consent-aware source capture and synthetic-tested
 payment reconciliation utilities:
 
 - `assets/js/attribution-source.mjs` is included by eligible pages, but the
-  new source capture and Jotform campaign handoff are disabled pending privacy
-  review and an appropriate consent decision. The prepared path additionally
-  gates click identifiers on marketing consent. Deployment and Jotform
-  submission persistence are not verified.
+  new source capture and Jotform campaign handoff remain disabled by
+  `BOOKING_ATTRIBUTION_ENABLED = false`. When prepared code is enabled after
+  approval, UTM collection requires the separate booking-source choice;
+  advertising click IDs require the separate advertising choice. Deployment
+  and Jotform submission persistence are not verified.
 - `assets/scripts/revenue-reconciliation.mjs` is a repeatable offline importer.
 - `assets/scripts/test-revenue-reconciliation.mjs` uses synthetic identifiers.
 
@@ -28,9 +29,9 @@ The repo root has a `CNAME` (`singtheeasyway.com`) and no `wrangler.toml`, `netl
 ## Data flow
 
 1. Visitor clicks a booking link to `https://pci.jotform.com/form/262622799830063`. `assets/js/main.js` rewrites the link's `href` at `mousedown`/`touchstart`/`keydown`/`contextmenu`/`click` (capture) so new-tab and middle-click carry the parameters too.
-   - Without analytics consent, no captured attribution is sent; previously decorated fields are removed.
-   - The new UTM handoff and session source storage are disabled pending an appropriate consent decision. With analytics consent and gtag loaded, existing `analytics_consent=1`, `ga_client_id`, `ga_session_id`, `ga_session_number` use the official `gtag('get', 'G-72QBZSZZBP', ...)` API when available, otherwise validated `_ga` and `_ga_72QBZSZZBP` cookies. Links are built synchronously; async `gtag` callbacks only refresh the cache.
-   - Advertising (marketing) consent additionally permits `ads_consent=1` and valid `gclid` / `gbraid` / `wbraid` from the URL, session attribution or eligible Google cookies. The current consent interface does not grant marketing consent.
+   - Booking-source permission is independent of analytics. Without it, no UTM capture or handoff occurs and previously decorated source fields are removed. A missing `bookingSourceAnalysis` property in an old consent record is false.
+   - UTM handoff remains disabled by the code feature flag. With analytics consent and gtag loaded, existing `analytics_consent=1`, `ga_client_id`, `ga_session_id`, `ga_session_number` use the official `gtag('get', 'G-72QBZSZZBP', ...)` API when available, otherwise validated `_ga` and `_ga_72QBZSZZBP` cookies. Links are built synchronously; async `gtag` callbacks only refresh the cache.
+   - A separate advertising choice, default off and not inferred from old `marketing` values, permits `ads_consent=1` and valid `gclid` / `gbraid` / `wbraid` from the URL, session attribution or eligible Google cookies. It does not enable UTM/source analysis.
    - Campaign values come from the landing URL; do not include personal or appointment information in them.
 2. Jotform pre-fills hidden fields from the URL parameters. The visible form, payment flow and the parameter-free redirect to `/thank-you.html` are unchanged.
 3. Jotform webhook -> `POST https://<worker-name>.<ACCOUNT_SUBDOMAIN>.workers.dev/jotform?token=<WEBHOOK_SECRET>`.
@@ -129,16 +130,16 @@ Sources I could consult were limited (the sandbox could not open developers.goog
 - Supported and used here: `client_id`, `consent.ad_user_data`, `consent.ad_personalization`, event params `session_id`, `session_number`, `engagement_time_msec`, `value`, `currency`, `transaction_id`. Genuine `client_id` and `session_id` may help GA4 associate the event with the originating session, but source/medium and advertising attribution must be verified in the live property.
 - **gclid / gbraid / wbraid in Measurement Protocol: not sent.** I could not confirm from official documentation that MP accepts them as event parameters, and the task rule is to send only what is officially supported. They are collected on the link and stored in Jotform only for the optional offline route below; the Worker ignores them and stores nothing extra.
 - For the Consultation campaign, use only `consultation_booking_complete` as the future GA4 **key event** and import only that event into Google Ads (Ads > Goals > Conversions > Import > Google Analytics 4) after correct processing is verified. Do not mark/import the multi-service `booking_complete` as a Consultation goal; keep `generate_lead` separate and out of campaign-primary goals. Imports depend on Ads/GA4 linking and consent signals; ad-attribution of MP events is not guaranteed.
-- **Optional alternative, not implemented:** Google Ads offline click conversion import (gclid + conversion time + value + currency), done manually from Jotform's hidden `gclid` field. It is a separate, non-GA4 route and needs the visitor's advertising consent, which is why `gclid` is only appended with marketing consent.
+- **Optional alternative, not implemented:** Google Ads offline click conversion import (gclid + conversion time + value + currency), done manually from Jotform's existing hidden `gclid` field. It is a separate, non-GA4 route and needs the visitor's advertising consent, which is why click IDs are appended only after that affirmative choice.
 - **Timing limits:** MP `timestamp_micros` can backdate up to 72 hours (this Worker omits it, so events are stamped on receipt). MP events whose `session_id` is not in an active session window may not attribute to that session. Sending promptly on webhook receipt keeps the event as close to the session as possible. Hits for the real session may not appear in Realtime if the session has expired.
 
 ## Consent behaviour change (needs owner sign-off)
 
-`assets/js/cookie-consent.js` previously granted `ad_storage`, `ad_user_data` and `ad_personalization` whenever **analytics** was accepted. Now: analytics toggle -> `analytics_storage` only; marketing toggle -> `ad_storage`, `ad_user_data`, `ad_personalization` granted only when marketing is true, and denied otherwise including on withdrawal. Consent Mode default stays `denied`, there is no raw gtag loader, banner UI/copy and cookie names are unchanged, and `analytics-consent-granted` is still dispatched. `/privacy-policy.html` section 15 now describes the consented pseudonymous identifiers in Jotform, the webhook and server-side GA4 measurement; owner to review the wording.
+`assets/js/cookie-consent.js` now keeps three optional choices independent: analytics grants only `analytics_storage`; booking-source permission enables only the optional UTM purpose (currently feature-flagged off); advertising permission, default off, controls ad storage signals and click-ID handoff. Old records do not grant the new source or advertising permissions. Withdrawal denies the relevant signals, clears the corresponding session identifiers and cleans Jotform links. This is offline source only; `privacy-policy.html` contains draft amendments with human-review comments, and neither the consent interface nor policy changes have been deployed or legally approved.
 
 ## Jotform setup
 
-1. In the form builder add **hidden** fields (default empty) with these exact **Unique Names**: `analytics_consent`, `ads_consent`, `ga_client_id`, `ga_session_id`, `ga_session_number`, `gclid`, `gbraid`, `wbraid`. Jotform pre-fills a field from a URL parameter of the same name.
+1. Owner-confirmed existing hidden fields are `utm_source`, `utm_medium`, `utm_campaign`, `utm_content`, `utm_term`, `utm_id`, `gclid`, `gbraid`, `wbraid`, `analytics_consent`, `ads_consent`, `ga_client_id`, `ga_session_id`, and `ga_session_number`. Do not recreate or alter them. Jotform prefill/submission persistence has not been reverified. There is no confirmed booking-source-consent field; do not reuse `analytics_consent` or `ads_consent` for it. Resolving how to retain that separate consent is an activation blocker requiring owner authorization.
 2. Settings > Integrations > Webhooks > add `https://<worker-name>.<ACCOUNT_SUBDOMAIN>.workers.dev/jotform?token=<WEBHOOK_SECRET>`.
 3. Keep Thank You redirect `https://singtheeasyway.com/thank-you.html` with no parameters.
 4. Confirm the payment gateway's status semantics and the product field's unique name (see assumptions).

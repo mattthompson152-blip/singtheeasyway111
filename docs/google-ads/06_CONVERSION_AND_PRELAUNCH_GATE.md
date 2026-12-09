@@ -30,7 +30,7 @@ The correct future primary is a **distinct service-specific verified event or de
 - [ ] The actual GA4 `booking_complete` appears once with correct service, `25` and `GBP`; webhook redelivery/refresh/revisit does not duplicate it. Review the documented crash/retry dedupe window; observe Google Ads import and correct attribution when eligible rather than treating event receipt as attribution.
 - [ ] Verify unpaid/abandoned booking sends no primary event; analytics-denied booking works without analytics event; test acceptance, rejection and withdrawal and inspect all consent signals. Current UI grants analytics only and keeps advertising denied; no consent change is authorised here.
 - [ ] Verify current live worker configuration, payment status semantics, product map, hidden fields and event filtering. Current default £85/£700 differs from published £150/£1,400, and the code accepts absent payment currency while emitting GBP. Resolve only under separate authorisation.
-- [ ] Verify source/medium and GCLID handling from ad landing through Jotform/payment to GA4 and Ads under the actual consent choices. UTMs and click IDs are **not proven** to survive. No advertising-consent grant or bypass is authorised.
+- [ ] Verify source/medium and GCLID handling from ad landing through Jotform/payment to GA4 and Ads under the actual consent choices. UTMs and click IDs are **not proven** to survive. The prepared, unpublished cookie code separates booking-source permission from analytics and separate advertising permission; both new choices default off for old records. The confirmed Jotform fields contain `ads_consent` but no booking-source-consent field. Do not treat either existing field as evidence of that distinct choice; resolve how to persist it before activating source reporting.
 - [ ] Confirm one primary Consultation-only conversion, correct Ads goal inclusion and counting, secondary observations and no double-counted `generate_lead` or duplicate import. Check account-specific import latency and evidence without claiming immediate reporting.
 - [ ] Owner confirms separately how attended sessions, later services and revenue reconcile, without exposing personal data.
 
@@ -72,6 +72,24 @@ The current Worker event is multi-service. Google Ads must not import or optimiz
 - [ ] Daily and total spend controls, account billing, taxes/fees, campaign dates, end/review condition and spend reporting independently checked. The historical £10/day is planning context only; it is not launch authority or a hard cap. Do not assume a daily budget or campaign end date enforces a total ceiling.
 - [ ] Mobile and desktop destination, prices, Consultation description, privacy/policy links, booking route and consumer/professional enquiry separation verified.
 - [ ] Campaign is not created until separately authorized; it must remain paused until every gate passes and Matt separately authorizes launch. No automatic activation.
+
+The preferred future principal is a single GA4-imported
+`consultation_booking_complete` after separately authorized Worker release,
+correct GA4 property/stream confirmation and processed-event proof. Do not
+also upload the same paid booking through an offline Ads conversion action.
+An offline import from verified Stripe payment records and consented Google
+click IDs is an alternative only if the GA4 route is unsuitable; it requires
+separate implementation, supported import/consent verification and approval.
+The only owner-confirmed paid booking route is
+`https://pci.jotform.com/form/262622799830063`; service preselection and mobile
+behavior remain unverified.
+
+Neither proposed budget is approved: £70 over 14 days (£5 average daily), or
+£1,000 per month for about two months (£32.89 average daily using Google's
+30.4-day month; £2,000 nominal total). Average daily budgets may spend up to
+2× on a day and typically have a 30.4× monthly limit; scheduling does not
+reduce it. Confirm the current interface's supported total-budget control and
+actual exposure, otherwise do not create a campaign.
 
 No campaign or account operation is authorized by this checklist.
 

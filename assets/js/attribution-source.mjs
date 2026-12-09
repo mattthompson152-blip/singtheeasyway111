@@ -17,7 +17,11 @@ export function captureSourceParams(search) {
   const captured = {};
   for (const name of SOURCE_PARAMS) {
     const values = params.getAll(name);
-    if (values.length === 1 && values[0] !== '' && values[0].length <= MAX_VALUE_LENGTH) {
+    const value = values[0];
+    const validClickId = !['gclid', 'gbraid', 'wbraid'].includes(name)
+      || (typeof value === 'string' && /^[A-Za-z0-9_-]{10,200}$/.test(value));
+    if (values.length === 1 && values[0] !== '' && values[0].length <= MAX_VALUE_LENGTH
+      && !/[\u0000-\u001f\u007f]/.test(values[0]) && validClickId) {
       captured[name] = values[0];
     }
   }
@@ -25,7 +29,8 @@ export function captureSourceParams(search) {
 }
 
 export function classifySource(captured, referrer = '') {
-  if (captured.gclid || captured.gbraid || captured.wbraid) {
+  if ([captured.gclid, captured.gbraid, captured.wbraid]
+    .some((value) => typeof value === 'string' && /^[A-Za-z0-9_-]{10,200}$/.test(value))) {
     return { platform: 'google_ads', medium: captured.utm_medium || 'cpc', confidence: 'high' };
   }
   const source = String(captured.utm_source || '').trim().toLowerCase();
@@ -102,28 +107,28 @@ export function initAttributionCapture(browser = {}) {
   const storage = browser.sessionStorage;
   if (!doc || !win || !storage) return { state: 'unknown', first: {}, latest: {}, captured: {} };
 
-  let consent = { analytics: false, marketing: false };
+  let consent = { bookingSourceAnalysis: false, advertising: false };
   try {
     const match = String(doc.cookie || '').match(/(?:^|;\s*)SingTheEasyWay_Consent=([^;]*)/);
     if (match) consent = JSON.parse(decodeURIComponent(match[1]));
   } catch {
-    consent = { analytics: false, marketing: false };
+    consent = { bookingSourceAnalysis: false, advertising: false };
   }
-  if (consent.analytics !== true) {
+  if (consent.bookingSourceAnalysis !== true) {
     try {
       storage.removeItem('singtheeasyway_attribution');
     } catch {
-      console.warn('Attribution storage could not be cleared.');
+      console.warn('Booking-source attribution could not be cleared.');
     }
     return { state: 'consent_denied', first: {}, latest: {}, captured: {} };
   }
 
   const supplied = captureSourceParams(win.location?.search || '');
   const query = new URLSearchParams(win.location?.search || '');
-  const marketingAllowed = consent.marketing === true && win.singTheEasyWayMarketingDenied !== true;
+  const advertisingAllowed = consent.advertising === true && win.singTheEasyWayMarketingDenied !== true;
   const hasSourceParams = SOURCE_PARAMS.some((name) =>
-    query.has(name) && (name.startsWith('utm_') || marketingAllowed));
-  if (!marketingAllowed) {
+    query.has(name) && (name.startsWith('utm_') || advertisingAllowed));
+  if (!advertisingAllowed) {
     delete supplied.gclid;
     delete supplied.gbraid;
     delete supplied.wbraid;
@@ -136,7 +141,7 @@ export function initAttributionCapture(browser = {}) {
     console.warn('Saved attribution could not be read.');
     existing = {};
   }
-  if (!marketingAllowed) {
+  if (!advertisingAllowed) {
     let removedClickId = false;
     for (const source of [existing.first, existing.latest]) {
       if (source && typeof source === 'object') {

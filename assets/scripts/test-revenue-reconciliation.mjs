@@ -11,6 +11,8 @@ const booking = (overrides = {}) => ({
   currency: 'GBP',
   booking_date: '2026-12-09',
   campaign: 'STEW_UK_Consultation_Search_14d',
+  booking_source_consent: true,
+  ads_consent: '1',
   utm_source: 'google',
   utm_medium: 'cpc',
   gclid: 'synthetic-gclid',
@@ -33,10 +35,14 @@ test('captures only supported, supplied source parameters', () => {
     utm_campaign: 'search',
   });
   assert.deepEqual(captureSourceParams(''), {});
+  assert.deepEqual(captureSourceParams(`?utm_source=${'x'.repeat(501)}&utm_campaign=valid%0Avalue`), {});
+  assert.deepEqual(captureSourceParams(`?utm_source=${'x'.repeat(501)}&utm_campaign=valid`), { utm_campaign: 'valid' });
+  assert.deepEqual(captureSourceParams('?gclid=short&gbraid=INVALID!'), {});
 });
 
 test('distinguishes paid and organic Google traffic and direct traffic', () => {
-  assert.equal(classifySource({ gclid: 'clicked' }).platform, 'google_ads');
+  assert.equal(classifySource({ gclid: 'CLICKIDENTIFIER123' }).platform, 'google_ads');
+  assert.equal(classifySource({ gclid: 'short' }).platform, 'unknown');
   assert.equal(classifySource({ utm_source: 'google', utm_medium: 'organic' }).platform, 'google_organic');
   assert.equal(classifySource({}, '').platform, 'direct');
   assert.equal(classifySource({ utm_source: 'tiktok' }).platform, 'tiktok');
@@ -67,13 +73,13 @@ test('matches a successful GBP payment deterministically and excludes full refun
   const report = reconcile({ jotform: [booking()], stripe: [payment()] });
   assert.equal(report.transactions.length, 1);
   assert.equal(report.transactions[0].net_retained_before_fees_minor, 2500);
-  const refunded = reconcile({ jotform: [booking()], stripe: [payment({ refunds: [{ amount: 2500 }] })] });
+  const refunded = reconcile({ jotform: [booking()], stripe: [payment({ refunds: [{ amount: 2500, status: 'succeeded' }] })] });
   assert.equal(refunded.platform_summary.google || undefined, undefined);
   assert.equal(refunded.transactions[0].refund_status, 'fully_refunded');
 });
 
 test('partial refunds are retained and aggregated', () => {
-  const report = reconcile({ jotform: [booking()], stripe: [payment({ refunds: [{ amount: 500 }] })] });
+  const report = reconcile({ jotform: [booking()], stripe: [payment({ refunds: [{ amount: 500, status: 'succeeded' }] })] });
   assert.equal(report.transactions[0].refunded_amount_minor, 500);
   assert.equal(report.transactions[0].net_retained_before_fees_minor, 2000);
   assert.equal(report.platform_summary.google_ads.count, 1);
@@ -109,15 +115,25 @@ test('missing source is unknown and refunded tests are excluded', () => {
   const report = reconcile({ jotform: [booking({ utm_source: null, gclid: null })], stripe: [payment()] });
   assert.equal(report.transactions[0].marketing_source, 'unknown');
   assert.equal(report.platform_summary.unknown.count, 1);
-  const refunded = reconcile({ jotform: [booking()], stripe: [payment({ refunds: [{ amount: 2500 }] })] });
+  const refunded = reconcile({ jotform: [booking()], stripe: [payment({ refunds: [{ amount: 2500, status: 'succeeded' }] })] });
   assert.equal(refunded.platform_summary.google_ads, undefined);
 });
 
 test('report aggregates revenue and ad spend without inventing values', () => {
-  const report = reconcile({ jotform: [booking()], stripe: [payment({ balance_transaction_fee: 75 })], adSpend: [{ period: '2026-12', platform: 'google_ads', campaign: 'STEW_UK_Consultation_Search_14d', spend_minor: 1000 }] });
+  const report = reconcile({ jotform: [booking({
+    first_source: { utm_source: 'tiktok', utm_medium: 'social' },
+    latest_source: { utm_source: 'google', utm_medium: 'cpc' },
+  })], stripe: [payment({ balance_transaction_fee: 75, fee_verified: true })], adSpend: [{ period: '2026-12', platform: 'google_ads', campaign: 'STEW_UK_Consultation_Search_14d', spend_minor: 1000, verified: true }] });
   assert.equal(report.ad_spend[0].spend_minor, 1000);
+  assert.equal(report.ad_spend[0].spend_verified, true);
+  assert.equal(report.ad_spend[0].paid_booking_count, 1);
+  assert.equal(report.ad_spend[0].cost_per_paid_booking_minor, 1000);
   assert.equal(report.platform_summary.google_ads.net_after_fees_minor, 2425);
   assert.equal(report.campaign_summary.STEW_UK_Consultation_Search_14d.count, 1);
+  assert.equal(report.transactions[0].first_source.utm_source, 'tiktok');
+  assert.equal(report.transactions[0].latest_source.utm_source, 'google');
+  assert.equal(report.source_medium_summary['google / cpc'].count, 1);
+  assert.equal(report.booking_date_summary['2026-12-09'].count, 1);
 });
 
 test('consent denial produces no persistent attribution', () => {
@@ -129,23 +145,32 @@ test('consent denial produces no persistent attribution', () => {
   assert.equal(initAttributionCapture(fake).state, 'consent_denied');
 });
 
-test('analytics consent persists first/latest while marketing click IDs remain separate', () => {
+test('booking-source permission persists first/latest while marketing click IDs remain separate', () => {
   let stored = null;
   const storage = { getItem() { return stored; }, setItem(_key, value) { stored = value; } };
   const first = initAttributionCapture({
-    document: { cookie: 'SingTheEasyWay_Consent=' + encodeURIComponent(JSON.stringify({ analytics: true, marketing: false })), referrer: '' },
+    document: { cookie: 'SingTheEasyWay_Consent=' + encodeURIComponent(JSON.stringify({ analytics: false, bookingSourceAnalysis: true, marketing: false })), referrer: '' },
     window: { location: { search: '?utm_source=tiktok&utm_medium=social&gclid=synthetic-click' } },
     sessionStorage: storage,
   });
   assert.equal(first.first.utm_source, 'tiktok');
   assert.equal(first.captured.gclid, undefined);
   const second = initAttributionCapture({
-    document: { cookie: 'SingTheEasyWay_Consent=' + encodeURIComponent(JSON.stringify({ analytics: true, marketing: false })), referrer: 'https://www.google.com/' },
+    document: { cookie: 'SingTheEasyWay_Consent=' + encodeURIComponent(JSON.stringify({ analytics: false, bookingSourceAnalysis: true, marketing: false })), referrer: 'https://www.google.com/' },
     window: { location: { search: '' } },
     sessionStorage: storage,
   });
   assert.equal(second.first.utm_source, 'tiktok');
   assert.equal(second.platform, 'tiktok');
+});
+
+test('legacy analytics consent does not grant source attribution', () => {
+  const fake = {
+    document: { cookie: 'SingTheEasyWay_Consent=' + encodeURIComponent(JSON.stringify({ analytics: true, marketing: false })), referrer: '' },
+    window: { location: { search: '?utm_source=google&utm_medium=cpc' } },
+    sessionStorage: { getItem() { return null; }, removeItem() {}, setItem() { throw new Error('legacy consent must not capture'); } },
+  };
+  assert.equal(initAttributionCapture(fake).state, 'consent_denied');
 });
 
 test('booking links outside the paid form and consent state remain unchanged', () => {
@@ -160,4 +185,44 @@ test('disputed and missing Stripe fee values remain reconciled without invented 
   const missingFee = reconcile({ jotform: [booking()], stripe: [payment()] });
   assert.equal(missingFee.transactions[0].fee_minor, null);
   assert.equal(missingFee.transactions[0].net_after_fees_minor, null);
+  assert.equal(missingFee.platform_summary.google_ads.net_after_fees_minor, null);
+  assert.equal(missingFee.platform_summary.google_ads.fees_unknown_count, 1);
+  assert.equal(missingFee.ad_spend[0], undefined);
+  const unverifiedFee = reconcile({ jotform: [booking()], stripe: [payment({ balance_transaction_fee: 75 })] });
+  assert.equal(unverifiedFee.transactions[0].fee_minor, null);
+  assert.equal(unverifiedFee.transactions[0].net_after_fees_minor, null);
+});
+
+test('unverified spend and source consent stay unknown rather than becoming zero or attribution', () => {
+  const report = reconcile({
+    jotform: [booking({ booking_source_consent: false, ads_consent: '0' })],
+    stripe: [payment()],
+    adSpend: [{ period: '2026-12', platform: 'google_ads', campaign: 'STEW_UK_Consultation_Search_14d', spend_minor: 1000 }],
+  });
+  assert.equal(report.transactions[0].marketing_source, 'unknown');
+  assert.equal(report.transactions[0].campaign, null);
+  assert.equal(report.platform_summary.unknown.count, 1);
+  assert.equal(report.ad_spend[0].spend_minor, null);
+  assert.equal(report.ad_spend[0].spend_verified, false);
+  assert.equal(report.ad_spend[0].cost_per_paid_booking_minor, null);
+  assert.ok(report.exceptions.some((exception) => exception.code === 'source_without_booking_source_consent'));
+  assert.ok(report.exceptions.some((exception) => exception.code === 'click_id_without_advertising_consent'));
+});
+
+test('pending and malformed refunds fail closed; failed refunds do not reduce retained revenue', () => {
+  const pending = reconcile({ jotform: [booking()], stripe: [payment({ refunds: [{ amount: 500, status: 'pending' }] })] });
+  assert.equal(pending.transactions.length, 0);
+  assert.ok(pending.exceptions.some((exception) => exception.code === 'refund_status_unresolved'));
+
+  const missingStatus = reconcile({ jotform: [booking()], stripe: [payment({ refunds: [{ amount: 500 }] })] });
+  assert.equal(missingStatus.transactions.length, 0);
+
+  const malformedRefund = reconcile({ jotform: [booking()], stripe: [payment({ refunds: [null] })] });
+  assert.equal(malformedRefund.transactions.length, 0);
+
+  const failed = reconcile({ jotform: [booking()], stripe: [payment({ refunds: [{ amount: 500, status: 'failed' }] })] });
+  assert.equal(failed.transactions[0].refund_status, 'refund_failed');
+  assert.equal(failed.transactions[0].refunded_amount_minor, 0);
+  assert.equal(failed.transactions[0].net_retained_before_fees_minor, 2500);
+  assert.ok(failed.exceptions.some((exception) => exception.code === 'refund_failed'));
 });

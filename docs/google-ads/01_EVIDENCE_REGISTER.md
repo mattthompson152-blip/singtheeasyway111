@@ -19,12 +19,12 @@ PR #45 is **merged**, no longer open or draft, and the nine original documents e
 | `development-programme.html` | Programme structure, eligibility and candidate sitelink. |
 | `professional-services.html` | Separate confidential professional scope and rate. |
 | `testimonials.html` | Client Feedback destination and existing approved-review context; no endorsement is reproduced in ads. |
-| `privacy-policy.html` | Consent, cookies and service providers; line 266 claims only clicks and no payment event, which conflicts with the code's intended server-side event if deployed. Not legal or live compliance proof. |
+| `privacy-policy.html` | Published policy is not changed by this draft branch. The branch now contains proposed amendments in existing sections 11, 12 and 15, with unresolved provider/legal facts marked in HTML comments. Neither is legal or live compliance proof. |
 | `terms.html` | Prices, purchase/guardian and cancellation terms. |
 | `thank-you.html` | Noindex receipt wording; not payment or appointment proof. |
 | `docs/booking-conversion-tracking.md` | Intended flow and explicit not-live-verified status; conflicting prices and consent description noted below. |
-| `assets/js/main.js` | Consent-gated funnel events, booking link decoration, identifier handling; no UTM propagation established. |
-| `assets/js/cookie-consent.js` | Analytics opt-in, marketing always false and ad consent denied in current UI. |
+| `assets/js/main.js` | Consent-gated funnel events, booking link decoration, and identifier handling; the current draft branch prepares a feature-flagged UTM handoff, which is not production evidence. |
+| `assets/js/cookie-consent.js` | The current draft branch separates analytics, booking-source and default-off advertising choices; it is not evidence of live consent behavior. |
 | `worker/src/config.js`, `worker/wrangler.toml` | Default product values, measurement/form identifiers and `bookingOptions`; runtime overrides unknown. |
 | `worker/src/index.js`, `worker/src/payment.js`, `worker/src/ga4.js` | Intended paid verification, currency check, event payload, consent and deduplication; code is not proof of deployed configuration or receipt. |
 | `assets/css/styles.css`, `assets/css/responsive.css` | Referenced destination styles; no assertion of live device rendering. |
@@ -33,7 +33,11 @@ PR #45 is **merged**, no longer open or draft, and the nine original documents e
 
 Tracked filenames and repository text were searched for planner/forecast exports and screenshot-derived data; no genuine dated relevant file was identified. Ordinary website image assets are not assumed to be Planner screenshots. The existing `docs/google-ads/` package is present; no PR template was found.
 
-## Conflicts and unresolved facts
+## Conflicts and unresolved facts — earlier repository snapshot
+
+The observations below preserve the earlier evidence review. The later
+offline-branch checkpoint supersedes consent-code observations where noted;
+production and account verification remain unresolved.
 
 1. The authoritative Consultation is £25; Private Vocal Coaching is £150 and the Programme £1,400. `worker/src/config.js` and `docs/booking-conversion-tracking.md` still describe `single_lesson` £85 and Programme £700. A runtime product-map override may exist but is not evidenced. The Consultation default is £25; no live settings or payment correctness can be inferred.
 2. The conversion document describes a marketing toggle; `assets/js/cookie-consent.js` currently exposes only analytics and always sets marketing false and ad signals denied. `privacy-policy.html` states advertising/marketing cookies are not enabled. Do not enable them or change consent under this task.
@@ -128,3 +132,29 @@ Official first-party guidance rechecked 9 December 2026:
 
 These sources justify preparation only. They are not account evidence, forecast
 data, a claim of policy approval, or permission to create or activate ads.
+
+## Latest offline branch update — 9 December 2026
+
+The earlier conflict notes above preserve their dated repository snapshot.
+Current `origin/main` for this preparation is
+`eaa5562be897e11ccad71b162c891450d0ee6a3e`; the existing PR branch remains
+open and draft. Its offline consent preparation now distinguishes analytics,
+booking-source analysis and advertising identifiers. Legacy records do not
+grant the new choices; advertising defaults off. The UTM handoff remains feature-flagged off. The branch contains proposed
+changes to Privacy Policy sections 11, 12 and 15, flagged for review; they are
+unpublished and the published policy remains unchanged.
+
+The confirmed Jotform fields include click IDs and `ads_consent` but no
+booking-source-consent field. First-source state is not in the confirmed form
+mapping; only latest UTM values are designed for handoff. These gaps prevent
+production source-to-revenue verification. The local revenue utility requires
+explicit source/advertising consent evidence, retains unknown fees/spend as
+unknown and reports CPA only when spend and paid-booking evidence match.
+
+The campaign remains deleted, uncreated and unapproved at £0 spend. Use the
+exact paid form route only as a candidate until preselection, mobile behavior,
+consent and attribution are verified. The two offline budget scenarios are
+£70/14 days and £1,000 per month for about two months; neither is expenditure
+approval. Average-daily overdelivery and monthly limits are described in the
+campaign build sheet. No live account, Worker or provider behavior is proven
+by this source or by synthetic tests.

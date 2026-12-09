@@ -1,6 +1,6 @@
 # Readiness decision
 
-OWNER-SUPPLIED REPOSITORY CONTENT. **NOT READY; the original campaign was deleted, no replacement exists, and advertising spend remains £0.** The current preparation branch is based on `main` at `0fa1b356c679d68b6dc2072f36f018e7e3b59722`; repository code does not prove deployment or account state. The owner's current instruction supersedes older pack statements that an existing paused campaign remains. The previously discussed £10/day is planning context only, not a current setting, approved budget or launch authority.
+OWNER-SUPPLIED REPOSITORY CONTENT. **NOT READY; the original campaign was deleted, no replacement exists, and advertising spend remains £0.** The current preparation branch is based on `origin/main` at `eaa5562be897e11ccad71b162c891450d0ee6a3e`; repository code does not prove deployment or account state. The owner's current instruction supersedes older pack statements that an existing paused campaign remains. The previously discussed £10/day is planning context only, not a current setting, approved budget or launch authority.
 
 ## Offline implementation checkpoint
 
@@ -27,7 +27,7 @@ PASS means the scoped evidence is sufficient, not permission to launch. FAIL mea
 | 4. Landing-page message match | BLOCKED | `book-online.html` describes the £25 assessment and contemporary/popular focus, but the page is a multi-service directory and device rendering is unverified. It names no explicit classical exclusion. |
 | 5. Booking-route correctness | FAIL | Consultation CTA links to the correct form; General and Professional Enquiry links remain directly on the same page. This is a genuine competing-route risk, not evidence that a visitor has actually taken either path. Under the existing strict consumer-routing condition, the page is not approved. |
 | 6. Mobile and desktop destination requirements | REQUIRES OWNER EVIDENCE | No authorised live browser, AdsBot, redirect or real form/device test. Repository markup is not live usability or policy proof. |
-| 7. Privacy and consent evidence | BLOCKED | `privacy-policy.html:266` says analytics measures only route clicks and no payment event; current code includes other events and a proposed server-side paid event. Documentation describes a marketing toggle but UI always denies marketing. Live configuration and notice consistency need review. |
+| 7. Privacy and consent evidence | BLOCKED | The unpublished branch prepares separate analytics, booking-source and default-off advertising choices, and draft changes to `privacy-policy.html`; neither is production evidence or legally approved. Live consent behavior, notice consistency, purpose/legal review and the missing Jotform source-consent field remain unresolved. |
 | 8. Keyword research | BLOCKED | Intent review only; no dated Keyword Planner export or screenshot-derived data found. No volume, competition or CPC is invented. |
 | 9. Keyword Planner forecast | BLOCKED | No 14-day forecast for the stated settings. Run the initial plan and at most one documented refinement; see document 07. |
 | 10. Negative-keyword review | REQUIRES OWNER EVIDENCE | Every candidate is reviewed in CSV; Matt must approve individual exclusions and check query impact. No bulk application. |
@@ -36,7 +36,7 @@ PASS means the scoped evidence is sufficient, not permission to launch. FAIL mea
 | 13. Conversion implementation | BLOCKED | `consultation_booking_complete` is implemented and tested on the current unmerged branch, but is not deployed or production-verified. Existing `booking_complete` and `generate_lead` remain separate; live configuration and processed Consultation events are unverified. |
 | 14. Live conversion verification | REQUIRES OWNER EVIDENCE | No end-to-end paid test, reconciliation, duplicate/redelivery, consent-denied or unpaid test supplied. |
 | 15. GA4 and Google Ads linkage | REQUIRES OWNER EVIDENCE | Correct property, linkage, import and primary/secondary settings are not established. |
-| 16. Attribution preservation | BLOCKED | Code passes selected consent-gated identifiers, not UTMs; advertising consent is denied by current UI. No proof of source/medium or Ads attribution through Jotform/payment. |
+| 16. Attribution preservation | BLOCKED | The branch prepares latest-UTM handoff behind `BOOKING_ATTRIBUTION_ENABLED = false` and separate optional advertising identifiers. No proof of source/medium, source-consent retention, Jotform/payment continuity or Ads attribution. |
 | 17. Budget containment | BLOCKED | No replacement campaign or budget control exists to verify. The historical £10/day planning figure is not a hard daily limit or spending approval. Confirm the maximum total exposure and verify a compatible enforceable control, including billing/tax implications, before any future launch. |
 | 18. Billing review | REQUIRES OWNER EVIDENCE | Matt reports updating payment method; current account currency, billing status, tax and controls are not independently verified. Do not enter/change billing here. |
 | 19. Campaign settings | REQUIRES OWNER EVIDENCE | Live interface, networks, location presence, assets, bidding, dates and total-budget compatibility not verified. |
@@ -88,3 +88,45 @@ delivery, stale ownership, and uncertain GA4 delivery. This is offline
 evidence only; do not mark/import it or claim production processing until the
 code is merged and separately released, GA4 reports the event as processed,
 and attribution and the correct Google Ads goal are independently verified.
+
+## Latest offline implementation checkpoint — 9 December 2026
+
+The existing draft branch now prepares separate optional choices for GA4
+analytics, booking-source analysis and advertising identifiers. Legacy consent
+records do not grant the new source or advertising purposes; advertising is
+off by default. The `BOOKING_ATTRIBUTION_ENABLED` flag remains `false`. Draft
+Privacy Policy amendments are in the branch with unresolved claims marked for
+review; neither the policy nor consent changes are published. There is no Jotform,
+Stripe, GA4, Ads, Worker or campaign production change. The confirmed
+Jotform hidden-field list lacks a booking-source-consent field, so durable
+consent evidence for any future source-to-revenue association remains a
+specific activation blocker. The prepared handoff sends only latest UTM
+values; first-source state is not in the confirmed Jotform field mapping.
+
+The existing report is still offline-only: it now requires explicit consent
+evidence before attributing sources, preserves unknown fee/spend values, and
+reports CPA only for matching verified spend and paid bookings. No live
+revenue attribution is established.
+
+**Campaign remains BLOCKED, spend £0.** Reuse the eight existing keyword
+candidates, phrase/exact review, negative list and RSA draft; do not restart
+discovery. Proposed destination is the exact paid Jotform route
+`https://pci.jotform.com/form/262622799830063`, but service preselection,
+mobile experience and consent/attribution continuity remain unverified. A
+single Consultation-only `consultation_booking_complete` GA4 import remains
+the preferred future primary only after release and processed-event proof;
+do not also import the same booking through an offline conversion action.
+
+Budget scenarios are not approved: £70 over 14 days (£5/day arithmetic) or
+£1,000 per month for about two months (£32.89 average daily using 30.4
+days/month; £2,000 nominal total). Google Ads average daily budgets may spend
+up to 2× on a day and have a monthly limit of 30.4× average daily budget;
+ad scheduling does not reduce that limit. A daily average is not an
+enforceable campaign total. Use a Search campaign total-budget control only
+if available and verified in the live account; otherwise do not create the
+campaign.
+
+Offline checks do not prove consent legal sufficiency, Jotform field
+persistence, Worker deployment, Stripe revenue reconciliation, GA4 processing
+or Google Ads attribution. Matt's separate privacy, measurement, budget,
+destination and launch approvals remain required.

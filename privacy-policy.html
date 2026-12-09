@@ -208,10 +208,10 @@
             <p>Lesson information may be held in Microsoft 365, private lesson folders, backups, service records or other retention systems. Retention and deletion may differ between these systems; removal of a visible folder does not guarantee immediate erasure of every copy. Contact us with a request about your information.</p>
             
             <h2>11. Cookies</h2>
-            <p>Essential cookies support the cookie preference controls. Google Analytics 4 is loaded only after you consent to analytics. Advertising and marketing cookies are not enabled by this website.</p>
+            <p>Essential cookies support the cookie preference controls. Google Analytics 4 is loaded only after you choose analytics. Optional booking-source analysis and advertising identifiers are separate choices and are off unless selected. Booking-source values supplied in a link may be held in this browser tab's session storage after you choose booking-source analysis; session storage is not a cookie, and the website does not create an attribution cookie for this purpose.</p>
             
             <h3>Cookies We Use</h3>
-            <p>The following cookies may be placed on your device when you visit our website:</p>
+            <p>The following cookies may be placed on your device when you visit our website. Session storage used for optional campaign attribution is described below but is not a cookie.</p>
             
             <table class="cookie-table">
                 <thead>
@@ -243,14 +243,18 @@
                     </tr>
                 </tbody>
             </table>
+
+            <p><strong>Optional campaign attribution:</strong> If you separately choose booking-source analysis, campaign values supplied in the link you followed may be stored in this browser tab's session storage. The first and latest known source are kept in the session; only the latest permitted campaign values are prepared for the paid Jotform booking form. The browser controls the session-storage lifecycle, so we do not promise a fixed expiry time here. This process is optional and is not required to use the booking form.</p>
+            <!-- PRIVACY REVIEW REQUIRED: Confirm the live cookie inventory, session-storage lifecycle and any provider cookie durations before publication. -->
             
             <p>You can control cookies through your browser settings. For more information about managing cookies, visit <a href="https://www.aboutcookies.org" target="_blank" rel="noopener noreferrer">aboutcookies.org</a>.</p>
             
             <h2>12. Your Consent</h2>
-            <p><strong>Giving Consent:</strong> When you first visit our website, you may choose whether to enable analytics. Analytics is not loaded before consent. Advertising and marketing consent is not requested or enabled.</p>
-            <p><strong>Withdrawing Consent:</strong> You can withdraw or change your cookie consent at any time by clicking the "Cookie Settings" link below or in the footer of our website. This will open the cookie preferences box where you can update your preferences.</p>
+            <p><strong>Giving consent:</strong> Analytics, optional booking-source analysis and advertising identifiers are separate choices in Cookie Settings. Each is optional. Choosing analytics does not enable booking-source analysis or advertising identifiers, and an older saved analytics or marketing choice does not enable either of those purposes. Advertising identifiers remain off unless you select them separately.</p>
+            <p><strong>Withdrawing or changing consent:</strong> You can change or withdraw each optional choice at any time through Cookie Settings or the link in the footer. Withdrawing booking-source permission stops future optional capture and handoff and clears the website's session attribution. Withdrawing advertising permission stops future click-identifier handoff and clears those identifiers from the website's session attribution. These actions do not delete information already submitted to Jotform or records held by Jotform, Stripe or another provider. You can still use the booking form without optional tracking.</p>
             <p><strong>Cookie Settings:</strong> <a href="#cookie-settings" id="CookiebotWidget">Manage your cookie preferences</a></p>
             <p>Withdrawing consent does not affect the lawfulness of processing based on consent before its withdrawal.</p>
+            <!-- PRIVACY REVIEW REQUIRED: Confirm the appropriate lawful bases and that the consent controls and withdrawal language meet applicable requirements. Do not treat this draft as legal approval. -->
             
             <h2>13. Third-Party Links</h2>
             <p>Our website may contain links to third-party sites. We are not responsible for the privacy practices of these sites.</p>
@@ -262,11 +266,20 @@
 
             <p>This website links to separate Jotform routes for paid coaching bookings, general enquiries, and Professional Artist and Industry Enquiries. Jotform processes information submitted through those forms. The information you choose to provide may include contact details and information about your enquiry or booking. Read <a href="https://www.jotform.com/privacy/" target="_blank" rel="noopener">Jotform's Privacy Policy</a> for information about its handling of form submissions.</p>
 
-            <h3>Analytics and booking links</h3>
-            <p>After analytics consent, Google Analytics 4 measures only clicks to the paid-service booking form, the General Enquiry form and the Professional Artist and Industry Enquiry form. These events identify the route selected and, for paid coaching, the service option. They do not include names, email addresses, phone numbers, form content, payment information or other personal data. We do not use website analytics for advertising, remarketing, Google Signals, demographic reporting or enhanced conversions. No form completion or payment event is measured by this website.</p>
+            <h3>Website analytics and booking links</h3>
+            <p>After you choose analytics, Google Analytics 4 measures the existing clicks to the paid-service booking form, the General Enquiry form and the Professional Artist and Industry Enquiry form. These events identify the route selected and, for paid coaching, the service option. A link click is not a booking, form submission or payment. The website's current GA4 click events do not establish that a completed paid booking or its revenue has been recorded in GA4. Analytics is separate from optional booking-source analysis and advertising identifiers.</p>
+
+            <h3>Optional campaign attribution and revenue reporting</h3>
+            <p>If you separately choose booking-source analysis, campaign values supplied in the link you followed may include UTM source, medium, campaign, content, term and campaign ID. The website may keep first and latest source information in this browser tab's session storage. If you open the paid coaching form, only the latest permitted UTM values are prepared for that Jotform route; they are not added to the General Enquiry or Professional Artist and Industry Enquiry routes. Campaign parameters are supplied by the link and should not contain your name, email address or other personal information.</p>
+            <p>If you submit a paid booking, campaign values passed to Jotform may be associated with that submission. For offline source-to-revenue reporting, the Jotform submission may be matched by its payment reference to Stripe payment records, including the selected service, amount, currency, payment and refund status. This reconciliation uses the submission and payment records; it does not send campaign values to Stripe. It does not guarantee cross-device attribution or identify every booking source.</p>
+            <p>GA4 conversion events and Google Ads conversion measurement are separate from booking-link clicks and this offline reconciliation. This policy does not claim that the live website records completed paid bookings or revenue in GA4, that a Google Ads conversion has been verified, or that a replacement Cloudflare Worker is deployed.</p>
+
+            <h3>Advertising identifiers</h3>
+            <p>Google advertising click identifiers, where present in a link, are subject to a separate optional advertising choice. They are not enabled by analytics consent or booking-source analysis. This disclosure does not mean that Google Ads conversion measurement or advertising is active.</p>
 
             <h3>Data handling and retention</h3>
-            <p>Form submissions and lesson records may be held by the service providers used to deliver those services. Processing locations, retention periods and deletion from provider backups may vary. We do not claim UK-only processing or immediate complete erasure from every system. Contact <a href="mailto:matt@singtheeasyway.com">matt@singtheeasyway.com</a> with a question or request about your information.</p>
+            <p>Form submissions and payment records may be held by Jotform and Stripe, and reporting data may be handled in the systems used for reconciliation and analytics. Session attribution is cleared from this website when the relevant permission is withdrawn, but that does not remove campaign values already submitted to Jotform or records held by another provider. Provider retention periods, deletion from backups, processing locations and international transfers may vary. We do not claim UK-only processing, a fixed provider retention period or immediate complete erasure from every system. Contact <a href="mailto:matt@singtheeasyway.com">matt@singtheeasyway.com</a> with a question or request about your information.</p>
+            <!-- PRIVACY REVIEW REQUIRED: Confirm provider roles, retention/deletion practices, processing locations and international-transfer details for Jotform, Stripe, Google and any reconciliation systems before publication. -->
             
             <h2>16. Contact Us</h2>
             <p>If you have questions about this privacy policy or your personal data, please contact:</p>

@@ -46,10 +46,17 @@
 
         if (!consent) {
             // Show banner if no consent yet
+            applyConsentPreferences(normalizePreferences({}));
             showCookieBanner();
         } else {
             // Apply stored preferences
-            applyConsentPreferences(JSON.parse(consent));
+            try {
+                applyConsentPreferences(normalizePreferences(JSON.parse(consent)));
+            } catch (error) {
+                console.warn('Saved cookie preferences could not be read; optional settings remain off.', error);
+                applyConsentPreferences(normalizePreferences({}));
+                showCookieBanner();
+            }
         }
 
         // The settings box must exist for everyone, not only first time
@@ -72,7 +79,14 @@
             <div class="cookie-banner-container">
                 <div class="cookie-banner-text">
                     <h3>🍪 We value your privacy</h3>
-                    <p>We use essential cookies and, if you agree, analytics cookies to understand how visitors use the site. <a href="/privacy-policy.html">Read our Privacy Policy</a></p>
+                    <p>Analytics cookies are optional and help us understand how visitors use this website. Accepting analytics does not enable booking-source tracking.</p>
+                    <h4>Optional booking source tracking</h4>
+                    <p>With your permission, we use information from the link you followed to understand which marketing channels bring visitors, bookings and paying customers.</p>
+                    <p>We may temporarily store this information in your browser and pass it to our Jotform booking form, where it can be associated with your booking and payment records.</p>
+                    <p>This helps us understand which marketing activities generate genuine business.</p>
+                    <p>You can book without agreeing to this tracking.</p>
+                    <p>You can withdraw your permission through our cookie settings. Please see our <a href="/privacy-policy.html">Privacy Policy</a> for further details.</p>
+                    <p>Advertising identifiers are a separate optional choice in Cookie Settings and remain off unless selected.</p>
                 </div>
                 <div class="cookie-banner-buttons">
                     <button class="cookie-btn cookie-btn-accept" onclick="acceptAllCookies()">Accept analytics</button>
@@ -93,10 +107,14 @@
         const modal = document.createElement('div');
         modal.id = 'cookie-settings-modal';
         modal.className = 'cookie-settings-modal';
+        modal.setAttribute('role', 'dialog');
+        modal.setAttribute('aria-modal', 'true');
+        modal.setAttribute('aria-labelledby', 'cookie-settings-title');
+        modal.setAttribute('tabindex', '-1');
         modal.innerHTML = `
             <div class="cookie-settings-content">
-                <h2>Cookie Preferences</h2>
-                <p>Manage your cookie preferences below. Essential cookies cannot be disabled as they are necessary for the website to function properly.</p>
+                <h2 id="cookie-settings-title">Cookie and optional tracking preferences</h2>
+                <p>Choose analytics, booking-source analysis and advertising identifiers separately. Each is optional; advertising identifiers are off unless you select them.</p>
                 
                 <div class="cookie-category">
                     <div class="cookie-category-header">
@@ -105,7 +123,7 @@
                             <p>Required for the website to function. Cannot be disabled.</p>
                         </div>
                         <label class="cookie-toggle">
-                            <input type="checkbox" checked disabled>
+                            <input type="checkbox" checked disabled aria-label="Essential cookies are always on">
                             <span class="cookie-toggle-slider"></span>
                         </label>
                     </div>
@@ -121,23 +139,68 @@
                             <p>Help us understand how visitors interact with our website.</p>
                         </div>
                         <label class="cookie-toggle">
-                            <input type="checkbox" id="analytics-toggle">
+                            <input type="checkbox" id="analytics-toggle" aria-label="Optional analytics cookies">
                             <span class="cookie-toggle-slider"></span>
                         </label>
                     </div>
                     <p style="color: #666; font-size: 0.8rem; margin-top: 10px;">
-                        Includes: Google Analytics (_ga, _gid, _gat)
+                        Optional website usage measurement using Google Analytics. This choice does not enable booking-source tracking or advertising identifiers.
                     </p>
                 </div>
-                
-                
+
+                <div class="cookie-category">
+                    <div class="cookie-category-header">
+                        <div>
+                            <h3>Optional booking source tracking</h3>
+                            <p>Allows campaign information from the link you followed to be stored for this browser session and passed to the paid Jotform booking form. It may be associated with your submission and verified payment records to report bookings and revenue by source. You can book without it.</p>
+                        </div>
+                        <label class="cookie-toggle">
+                            <input type="checkbox" id="booking-source-toggle" aria-label="Optional booking source tracking">
+                            <span class="cookie-toggle-slider"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="cookie-category">
+                    <div class="cookie-category-header">
+                        <div>
+                            <h3>Advertising identifiers</h3>
+                            <p>Optional Google Ads click identifiers. These are separate from analytics and booking-source analysis.</p>
+                        </div>
+                        <label class="cookie-toggle">
+                            <input type="checkbox" id="advertising-toggle" aria-label="Optional advertising identifiers">
+                            <span class="cookie-toggle-slider"></span>
+                        </label>
+                    </div>
+                </div>
+
                 <div class="cookie-settings-footer">
-                    <button class="cookie-btn cookie-btn-reject" onclick="closeCookieSettings()">Cancel</button>
-                    <button class="cookie-btn cookie-btn-accept" onclick="saveCookiePreferences()">Save Preferences</button>
+                    <button type="button" class="cookie-btn cookie-btn-reject" onclick="rejectAllCookies()">Reject optional</button>
+                    <button type="button" class="cookie-btn cookie-btn-settings" onclick="closeCookieSettings()">Cancel</button>
+                    <button type="button" class="cookie-btn cookie-btn-accept" onclick="saveCookiePreferences()">Save selected preferences</button>
                 </div>
             </div>
         `;
         document.body.appendChild(modal);
+        modal.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape') {
+                event.preventDefault();
+                closeCookieSettings();
+                return;
+            }
+            if (event.key !== 'Tab') return;
+            const focusable = Array.from(modal.querySelectorAll('button:not(:disabled), input:not(:disabled), a[href]'));
+            if (!focusable.length) return;
+            const first = focusable[0];
+            const last = focusable[focusable.length - 1];
+            if (event.shiftKey && document.activeElement === first) {
+                event.preventDefault();
+                last.focus();
+            } else if (!event.shiftKey && document.activeElement === last) {
+                event.preventDefault();
+                first.focus();
+            }
+        });
         
         // Close modal on outside click
         modal.addEventListener('click', function(e) {
@@ -149,15 +212,15 @@
     
     // Global functions
     window.acceptAllCookies = function() {
+        const previous = storedPreferences();
         const preferences = {
             essential: true,
             analytics: true,
-            marketing: false,
+            bookingSourceAnalysis: previous.bookingSourceAnalysis === true,
+            advertising: false,
             timestamp: new Date().toISOString()
         };
-        
-        setCookie(CONSENT_COOKIE, JSON.stringify(preferences), 365);
-        applyConsentPreferences(preferences);
+        savePreferences(preferences, previous);
         hideCookieBanner();
     };
     
@@ -165,12 +228,13 @@
         const preferences = {
             essential: true,
             analytics: false,
-            marketing: false,
+            bookingSourceAnalysis: false,
+            advertising: false,
             timestamp: new Date().toISOString()
         };
-        
-        setCookie(CONSENT_COOKIE, JSON.stringify(preferences), 365);
-        applyConsentPreferences(preferences);
+        savePreferences(preferences, storedPreferences());
+        const modal = document.getElementById('cookie-settings-modal');
+        if (modal && modal.classList.contains('active')) closeCookieSettings();
         hideCookieBanner();
     };
     
@@ -179,11 +243,20 @@
         if (modal) {
             // Load current preferences
             const consent = getCookie(CONSENT_COOKIE);
+            let prefs = normalizePreferences({});
             if (consent) {
-                const prefs = JSON.parse(consent);
-                document.getElementById('analytics-toggle').checked = prefs.analytics || false;
+                try {
+                    prefs = normalizePreferences(JSON.parse(consent));
+                } catch (error) {
+                    console.warn('Saved cookie preferences could not be loaded into settings.', error);
+                }
+                document.getElementById('analytics-toggle').checked = prefs.analytics;
+                document.getElementById('booking-source-toggle').checked = prefs.bookingSourceAnalysis;
+                document.getElementById('advertising-toggle').checked = prefs.advertising;
             }
+            previousSettingsFocus = document.activeElement;
             modal.classList.add('active');
+            document.getElementById('analytics-toggle').focus();
         }
     };
     
@@ -192,21 +265,64 @@
         if (modal) {
             modal.classList.remove('active');
         }
+        if (previousSettingsFocus && typeof previousSettingsFocus.focus === 'function') {
+            previousSettingsFocus.focus();
+        }
     };
     
     window.saveCookiePreferences = function() {
+        const previous = storedPreferences();
         const preferences = {
             essential: true,
             analytics: document.getElementById('analytics-toggle').checked,
-            marketing: false,
+            bookingSourceAnalysis: document.getElementById('booking-source-toggle').checked,
+            advertising: document.getElementById('advertising-toggle').checked,
             timestamp: new Date().toISOString()
         };
-        
-        setCookie(CONSENT_COOKIE, JSON.stringify(preferences), 365);
-        applyConsentPreferences(preferences);
+        savePreferences(preferences, previous);
         closeCookieSettings();
         hideCookieBanner();
     };
+
+    let previousSettingsFocus = null;
+
+    function normalizePreferences(value) {
+        return {
+            essential: true,
+            analytics: value && value.analytics === true,
+            bookingSourceAnalysis: value && value.bookingSourceAnalysis === true,
+            advertising: value && value.advertising === true,
+            timestamp: value && value.timestamp
+        };
+    }
+
+    function storedPreferences() {
+        try {
+            const value = getCookie(CONSENT_COOKIE);
+            return value ? normalizePreferences(JSON.parse(value)) : normalizePreferences({});
+        } catch (error) {
+            return normalizePreferences({});
+        }
+    }
+
+    function savePreferences(preferences, previous) {
+        setCookie(CONSENT_COOKIE, JSON.stringify(preferences), 365);
+        applyConsentPreferences(preferences);
+        if (preferences.bookingSourceAnalysis) {
+            if (!previous.bookingSourceAnalysis) {
+                document.dispatchEvent(new CustomEvent('booking-source-consent-granted'));
+            }
+        } else {
+            document.dispatchEvent(new CustomEvent('booking-source-consent-revoked'));
+        }
+        if (preferences.advertising) {
+            if (!previous.advertising) {
+                document.dispatchEvent(new CustomEvent('advertising-consent-granted'));
+            }
+        } else {
+            document.dispatchEvent(new CustomEvent('advertising-consent-revoked'));
+        }
+    }
     
     function applyConsentPreferences(preferences) {
         // Handle Google Analytics
@@ -216,7 +332,7 @@
             disableGoogleAnalytics();
         }
         
-        disableMarketingCookies();
+        updateAdConsent(preferences.advertising);
     }
     
     function enableGoogleAnalytics() {
@@ -225,7 +341,7 @@
         window.dataLayer = window.dataLayer || [];
         window.gtag = window.gtag || function(){window.dataLayer.push(arguments);};
 
-        // Grant analytics storage only. Advertising signals remain denied.
+        // Analytics storage is independent of the separately saved ad choice.
         gtag('consent', 'update', {
             analytics_storage: 'granted'
         });
@@ -257,7 +373,7 @@
         window['ga-disable-' + GA_ID] = true;
 
         // Tell Consent Mode the visitor has denied analytics storage.
-        // Advertising signals always remain denied.
+        // Preserve the separately selected advertising state.
         if (typeof window.gtag === 'function') {
             window.gtag('consent', 'update', {
                 analytics_storage: 'denied'
@@ -272,19 +388,18 @@
         document.dispatchEvent(new CustomEvent('analytics-consent-revoked'));
     }
     
-    function updateAdConsent() {
+    function updateAdConsent(advertising) {
+        window.singTheEasyWayMarketingDenied = advertising !== true;
         window.dataLayer = window.dataLayer || [];
         window.gtag = window.gtag || function(){window.dataLayer.push(arguments);};
         window.gtag('consent', 'update', {
-            ad_storage: 'denied',
-            ad_user_data: 'denied',
-            ad_personalization: 'denied'
+            ad_storage: advertising ? 'granted' : 'denied',
+            ad_user_data: advertising ? 'granted' : 'denied',
+            ad_personalization: advertising ? 'granted' : 'denied'
         });
-    }
-
-    function disableMarketingCookies() {
-        updateAdConsent();
-        // Delete any marketing-related cookies here
+        if (!advertising) {
+            ['_gcl_aw', '_gcl_gb', '_gcl_au'].forEach(deleteCookie);
+        }
     }
     
     function hideCookieBanner() {
@@ -315,7 +430,12 @@
     
     function getCookie(name) {
         const cookieName = name + "=";
-        const decodedCookie = decodeURIComponent(document.cookie);
+        let decodedCookie = document.cookie;
+        try {
+            decodedCookie = decodeURIComponent(document.cookie);
+        } catch (error) {
+            // Leave malformed values intact so preference parsing fails closed.
+        }
         const cookieArray = decodedCookie.split(';');
         for(let i = 0; i < cookieArray.length; i++) {
             let cookie = cookieArray[i].trim();
