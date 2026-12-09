@@ -55,7 +55,7 @@ jobs:
       - name: Compare live Worker using read-only API requests
         id: compare
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_WORKER_RELEASE_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ inputs.account_id }}
           BASELINE_BUNDLE: ${{ runner.temp }}/baseline-bundle/index.js
           DIAGNOSTIC_BUNDLE: ${{ runner.temp }}/diagnostic-bundle/index.js
@@ -64,7 +64,7 @@ jobs:
       - name: Privately inspect preservation and byte differences
         if: ${{ always() && steps.authorized.outcome == 'success' && (steps.compare.outcome == 'success' || steps.compare.outcome == 'failure') && inputs.report_public_key != '' }}
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_WORKER_RELEASE_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ inputs.account_id }}
           BASELINE_BUNDLE: ${{ runner.temp }}/baseline-bundle/index.js
           REPORT_PUBLIC_KEY: ${{ inputs.report_public_key }}
