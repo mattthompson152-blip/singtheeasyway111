@@ -6,12 +6,12 @@ write operations without separate owner authorisation.
 
 ## Evidence and blockers
 
-- The approved Worker implementation is on `main` at
-  `1b33d9bf83defa26d4612a780b2bdcde70f0849f`, including merged PR #58
+- The approved Worker implementation and runtime configuration are on `main` at
+  `e0366356aec57981e87701ab9c9d2c2e977f36e7`, including merged PR #58
   (PaymentIntent mapping and Stripe verifier), PR #59 (release preparation),
-  and PR #60 (the `STRIPE_RESTRICTED_API_KEY` binding correction). This
-  configuration follow-up is not part of `main` until reviewed and merged.
-  Repository commits are not evidence that Cloudflare has the code.
+  PR #60 (the `STRIPE_RESTRICTED_API_KEY` binding correction), and PR #61
+  (fixed Stripe runtime configuration). Repository commits are not evidence
+  that Cloudflare has the code.
 - Matt supplied current Cloudflare dashboard screenshots showing Worker
   `singtheeasyway-booking-tracker`, active version prefix `c3b709bd`, an
   existing workers.dev address, `SUBMISSION_DEDUPE` targeting
