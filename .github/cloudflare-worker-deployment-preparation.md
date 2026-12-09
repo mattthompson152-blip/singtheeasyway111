@@ -73,6 +73,103 @@ The evidence and candidate commands below are historical and remain subject
 to the stricter gates above. Do not upload, change traffic, replay webhooks or
 modify production based on this document.
 
+## Durable intake and reconciliation design gates
+
+The existing SQLite-backed `SubmissionDedupe` namespace is a candidate store,
+not an existing inbox. Its objects are currently keyed by submission/event and
+provide no enumerable receipt inventory or receipt endpoint. A possible design
+would use a separately named coordinator object in the same namespace and
+`v1` class, with a separate SQLite receipt table. This avoids changing the
+namespace or migration in the proposed design, but actual capacity, retention,
+access controls and Cloudflare acceptance are not verified. Do not assume the
+coordinator can safely handle production volume or that its receipt is the
+complete Jotform booking record.
+
+The candidate receiver must authenticate the existing webhook token and validate
+the form and submission IDs before storing a minimal receipt, deduplicated by
+form and submission ID. Its SQLite write must be durable before success is
+returned; no GA4 call belongs on the acknowledgement path. Store no token,
+secret, raw payment details or unnecessary form data. Bound storage and access,
+and define retention and monitored recovery before activation. Cloudflare's
+[SQLite storage documentation](https://developers.cloudflare.com/durable-objects/api/sqlite-storage-api/)
+describes output gates for durable writes; they cannot protect a request which
+never reaches the receiver. Failed acknowledgement does not establish that
+Jotform will retry. An independent, complete Jotform submission inventory remains
+necessary to identify missed intake.
+
+The coordinator must expose a bounded, authenticated, paginated inventory and
+keep receipt status separately from per-event dispatch status. A receipt is not
+proof of payment or consent. Processing must re-read the authoritative Jotform
+record and use the existing Stripe verifier for account, mode, amount, currency,
+capture and current refund status. Before each eligible conversion, persist a
+fenced `dispatching` transition; a crash before that transition can be reviewed
+for safe resumption, whereas a crash after it is ambiguous. `dispatching`,
+`delivery_uncertain`, and unknown outcomes must be held without automatic GA4
+replay. A GA4 response does not prove reporting or attribution.
+
+For a bounded, overlapping incident interval, reconcile a complete,
+privacy-restricted inventory against Jotform, Stripe and reliable dispatch
+evidence. Record these distinct facts without inferring one from another:
+
+| Fact | Required evidence or action |
+| --- | --- |
+| Submission received | Durable receipt; also enumerate independent Jotform records to find missing receipts. |
+| Payment verified | Current Stripe settlement, identity, amount and currency match the authoritative Jotform submission. |
+| Payment refunded | Record current full, partial, pending or failed refunds for review; do not report refunded test payments as revenue. |
+| Conversion eligible | Verified payment and original valid consent and identifiers, with no disqualifying refund or conflict. |
+| Conversion dispatched | Durable dispatch evidence; do not equate transport acceptance with processed GA4 reporting. |
+| Delivery uncertain | Send may have begun or its outcome is unknown; hold rather than retry. |
+| Reconciliation required | Missing, conflicting, refunded or ambiguous evidence; retain for authorized manual review. |
+
+Use explicit interval bounds, stable pagination and overlapping windows for
+delayed or edited records. Preserve the source timestamps and review outcomes
+without exposing identifiers in logs or artifacts. A missing receipt is not
+proof that a conversion was never dispatched. Any backfill requires separate
+authorization and positive evidence that dispatch never began; otherwise leave
+the conversion unreported. The completeness, retention and accessibility of
+this form's Jotform inventory and the availability of sufficient dispatch
+evidence are not established.
+
+Before any release, a separately reviewed cutover must establish all of the
+following, in order:
+
+1. Verify a supported ingress boundary for the exact existing workers.dev URL,
+   including all direct paths and propagation, and durable receipt before
+   acknowledgement. A route on a separately owned domain is not evidence that
+   it can front this workers.dev hostname. If the existing URL cannot be
+   covered, an endpoint change requires separate owner authorization and
+   independent continuity proof.
+2. Provide an independently enforced way to stop historical GA4 dispatch or
+   prove every historical invocation with a granted claim has ended. The
+   mechanism and its effect on in-flight requests are currently unproven.
+   Maintain the boundary until the proof and reconciliation gates pass; an
+   old caller does not consult the new object's fence before sending.
+3. Keep newly received submissions in durable intake without conversion
+   dispatch while the overlapping historical interval is inventoried and
+   uncertain work is held. A fixed delay, dedupe TTL, sampled logs or a 100%
+   version setting is not proof of a drain.
+4. Separately approve and upload only an exact reviewed candidate, preserve all
+   existing routes, bindings, secrets, `SUBMISSION_DEDUPE`, `v1` and traffic,
+   use `--keep-vars`, and privately compare the inactive version. The current
+   source guard pins the approved Worker tree; a changed Worker must be reviewed
+   and explicitly approved rather than bypassing or silently repinning it.
+5. Only after an independently verified transition and recovery plan, and
+   separate traffic authorization, activate the compared version. Monitor
+   intake, processing and errors; fail forward to a reviewed version that
+   retains intake and the same safety gates. If no such version or independent
+   dispatch boundary exists, stop and seek incident authority rather than
+   deploy the 503 fallback or roll back to historical code.
+
+No receiver, coordinator, dispatch boundary or reconciliation system is
+implemented by this document. The historical object cannot accept the
+proposed receipt protocol, and the historical Worker can bypass the proposed
+new dispatch fence. Implementing or enabling only the new side would not meet
+the stated transition guarantees. A Durable Object alarm is not a permanent
+retry guarantee: Cloudflare documents [at-least-once alarms with limited
+automatic retries](https://developers.cloudflare.com/durable-objects/api/alarms/);
+recovery and monitoring must account for exhausted retries and never turn
+uncertain conversion dispatch into an automatic resend.
+
 ## Evidence and blockers
 
 - The approved Worker implementation and runtime configuration are on `main` at
