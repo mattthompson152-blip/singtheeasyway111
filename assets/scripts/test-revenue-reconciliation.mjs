@@ -11,7 +11,8 @@ const booking = (overrides = {}) => ({
   currency: 'GBP',
   booking_date: '2026-12-09',
   campaign: 'STEW_UK_Consultation_Search_14d',
-  booking_source_consent: true,
+  booking_source_consent: 'granted',
+  booking_source_consent_verified: true,
   ads_consent: '1',
   utm_source: 'google',
   utm_medium: 'cpc',
@@ -149,14 +150,14 @@ test('booking-source permission persists first/latest while marketing click IDs 
   let stored = null;
   const storage = { getItem() { return stored; }, setItem(_key, value) { stored = value; } };
   const first = initAttributionCapture({
-    document: { cookie: 'SingTheEasyWay_Consent=' + encodeURIComponent(JSON.stringify({ analytics: false, bookingSourceAnalysis: true, marketing: false })), referrer: '' },
+    document: { cookie: 'SingTheEasyWay_Consent=' + encodeURIComponent(JSON.stringify({ analytics: false, bookingSourceAnalysis: true, bookingSourceChoiceMade: true, marketing: false })), referrer: '' },
     window: { location: { search: '?utm_source=tiktok&utm_medium=social&gclid=synthetic-click' } },
     sessionStorage: storage,
   });
   assert.equal(first.first.utm_source, 'tiktok');
   assert.equal(first.captured.gclid, undefined);
   const second = initAttributionCapture({
-    document: { cookie: 'SingTheEasyWay_Consent=' + encodeURIComponent(JSON.stringify({ analytics: false, bookingSourceAnalysis: true, marketing: false })), referrer: 'https://www.google.com/' },
+    document: { cookie: 'SingTheEasyWay_Consent=' + encodeURIComponent(JSON.stringify({ analytics: false, bookingSourceAnalysis: true, bookingSourceChoiceMade: true, marketing: false })), referrer: 'https://www.google.com/' },
     window: { location: { search: '' } },
     sessionStorage: storage,
   });
@@ -195,7 +196,7 @@ test('disputed and missing Stripe fee values remain reconciled without invented 
 
 test('unverified spend and source consent stay unknown rather than becoming zero or attribution', () => {
   const report = reconcile({
-    jotform: [booking({ booking_source_consent: false, ads_consent: '0' })],
+    jotform: [booking({ booking_source_consent: 'denied', booking_source_consent_verified: false, ads_consent: '0' })],
     stripe: [payment()],
     adSpend: [{ period: '2026-12', platform: 'google_ads', campaign: 'STEW_UK_Consultation_Search_14d', spend_minor: 1000 }],
   });
@@ -207,6 +208,60 @@ test('unverified spend and source consent stay unknown rather than becoming zero
   assert.equal(report.ad_spend[0].cost_per_paid_booking_minor, null);
   assert.ok(report.exceptions.some((exception) => exception.code === 'source_without_booking_source_consent'));
   assert.ok(report.exceptions.some((exception) => exception.code === 'click_id_without_advertising_consent'));
+});
+
+test('a Jotform consent value alone cannot authorize source-to-revenue attribution', () => {
+  const report = reconcile({
+    jotform: [booking({ booking_source_consent_verified: false, ads_consent: '0', gclid: null })],
+    stripe: [payment()],
+  });
+  assert.equal(report.transactions[0].marketing_source, 'unknown');
+  assert.equal(report.transactions[0].source, 'unknown');
+  assert.equal(report.transactions[0].campaign, null);
+  assert.equal(report.transactions[0].booking_source_consent_verified, false);
+  assert.ok(report.exceptions.some((exception) => exception.code === 'source_consent_unverified'));
+
+  const tampered = reconcile({
+    jotform: [booking({
+      booking_source_consent: true,
+      booking_source_consent_verified: true,
+      ads_consent: '0',
+      gclid: null,
+    })],
+    stripe: [payment()],
+  });
+  assert.equal(tampered.transactions[0].marketing_source, 'unknown');
+  assert.ok(tampered.exceptions.some((exception) => exception.code === 'source_without_booking_source_consent'));
+
+  const missing = reconcile({
+    jotform: [booking({
+      booking_source_consent: null,
+      booking_source_consent_verified: true,
+      ads_consent: '0',
+      gclid: null,
+    })],
+    stripe: [payment()],
+  });
+  assert.equal(missing.transactions[0].marketing_source, 'unknown');
+  assert.ok(missing.exceptions.some((exception) => exception.code === 'source_without_booking_source_consent'));
+
+  const contentOnly = reconcile({
+    jotform: [booking({
+      booking_source_consent: 'denied',
+      booking_source_consent_verified: false,
+      utm_source: null,
+      utm_medium: null,
+      utm_content: 'synthetic-content',
+      campaign: null,
+      gclid: null,
+      gbraid: null,
+      wbraid: null,
+      ads_consent: '0',
+    })],
+    stripe: [payment()],
+  });
+  assert.ok(contentOnly.exceptions.some((exception) => exception.code === 'source_without_booking_source_consent'));
+  assert.equal(contentOnly.transactions[0].marketing_source, 'unknown');
 });
 
 test('pending and malformed refunds fail closed; failed refunds do not reduce retained revenue', () => {

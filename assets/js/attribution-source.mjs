@@ -114,7 +114,7 @@ export function initAttributionCapture(browser = {}) {
   } catch {
     consent = { bookingSourceAnalysis: false, advertising: false };
   }
-  if (consent.bookingSourceAnalysis !== true) {
+  if (consent.bookingSourceAnalysis !== true || consent.bookingSourceChoiceMade !== true) {
     try {
       storage.removeItem('singtheeasyway_attribution');
     } catch {

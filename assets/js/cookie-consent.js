@@ -217,6 +217,7 @@
             essential: true,
             analytics: true,
             bookingSourceAnalysis: previous.bookingSourceAnalysis === true,
+            bookingSourceChoiceMade: previous.bookingSourceChoiceMade === true,
             advertising: false,
             timestamp: new Date().toISOString()
         };
@@ -229,6 +230,7 @@
             essential: true,
             analytics: false,
             bookingSourceAnalysis: false,
+            bookingSourceChoiceMade: true,
             advertising: false,
             timestamp: new Date().toISOString()
         };
@@ -276,6 +278,7 @@
             essential: true,
             analytics: document.getElementById('analytics-toggle').checked,
             bookingSourceAnalysis: document.getElementById('booking-source-toggle').checked,
+            bookingSourceChoiceMade: true,
             advertising: document.getElementById('advertising-toggle').checked,
             timestamp: new Date().toISOString()
         };
@@ -287,10 +290,13 @@
     let previousSettingsFocus = null;
 
     function normalizePreferences(value) {
+        const bookingSourceChoiceMade = Boolean(value && value.bookingSourceChoiceMade === true
+            && typeof value.bookingSourceAnalysis === 'boolean');
         return {
             essential: true,
             analytics: value && value.analytics === true,
-            bookingSourceAnalysis: value && value.bookingSourceAnalysis === true,
+            bookingSourceAnalysis: bookingSourceChoiceMade && value.bookingSourceAnalysis === true,
+            bookingSourceChoiceMade,
             advertising: value && value.advertising === true,
             timestamp: value && value.timestamp
         };

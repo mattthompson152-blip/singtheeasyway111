@@ -150,6 +150,10 @@ mapping; only latest UTM values are designed for handoff. These gaps prevent
 production source-to-revenue verification. The local revenue utility requires
 explicit source/advertising consent evidence, retains unknown fees/spend as
 unknown and reports CPA only when spend and paid-booking evidence match.
+The branch now documents a proposed `booking_source_consent` field contract,
+but the field is not confirmed as added. A URL-prefilled value is not
+independent proof of informed consent; source attribution remains unknown
+without separate verified evidence.
 
 The campaign remains deleted, uncreated and unapproved at £0 spend. Use the
 exact paid form route only as a candidate until preselection, mobile behavior,

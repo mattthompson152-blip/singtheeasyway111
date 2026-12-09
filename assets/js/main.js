@@ -294,7 +294,7 @@ document.addEventListener('DOMContentLoaded', function() {
         var CLIENT_RE = /^\d{5,12}\.\d{5,12}$/;
         var DIGITS_RE = /^\d{1,20}$/;
         var CLICK_ID_RE = /^[A-Za-z0-9_-]{10,200}$/;
-        var OWN_PARAMS = ['analytics_consent', 'ads_consent', 'ga_client_id', 'ga_session_id',
+        var OWN_PARAMS = ['booking_source_consent', 'analytics_consent', 'ads_consent', 'ga_client_id', 'ga_session_id',
             'ga_session_number', 'gclid', 'gbraid', 'wbraid',
             'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'utm_id'];
         var cache = {};
@@ -331,13 +331,23 @@ document.addEventListener('DOMContentLoaded', function() {
         function consentState() {
             try {
                 var prefs = JSON.parse(readCookie('SingTheEasyWay_Consent') || '{}');
+                var bookingSourceChoiceMade = prefs.bookingSourceChoiceMade === true
+                    && typeof prefs.bookingSourceAnalysis === 'boolean';
                 return {
                     analytics: prefs.analytics === true,
-                    bookingSourceAnalysis: prefs.bookingSourceAnalysis === true,
+                    bookingSourceAnalysis: bookingSourceChoiceMade && prefs.bookingSourceAnalysis === true,
+                    bookingSourceConsent: bookingSourceChoiceMade
+                        ? (prefs.bookingSourceAnalysis === true ? 'granted' : 'denied')
+                        : null,
                     advertising: prefs.advertising === true && window.singTheEasyWayMarketingDenied !== true
                 };
             } catch (e) {
-                return { analytics: false, bookingSourceAnalysis: false, advertising: false };
+                return {
+                    analytics: false,
+                    bookingSourceAnalysis: false,
+                    bookingSourceConsent: null,
+                    advertising: false
+                };
             }
         }
 
@@ -393,10 +403,15 @@ document.addEventListener('DOMContentLoaded', function() {
             var consent = consentState();
             var out = {};
             var attribution = consent.bookingSourceAnalysis ? captureAttribution() : null;
-            if (consent.bookingSourceAnalysis && attribution && attribution.state !== 'consent_denied') {
-                ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'utm_id'].forEach(function (name) {
-                    if (attribution.latest[name]) { out[name] = attribution.latest[name]; }
-                });
+            if (BOOKING_ATTRIBUTION_ENABLED) {
+                if (consent.bookingSourceConsent) {
+                    out.booking_source_consent = consent.bookingSourceConsent;
+                }
+                if (consent.bookingSourceAnalysis && attribution && attribution.state !== 'consent_denied') {
+                    ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'utm_id'].forEach(function (name) {
+                        if (attribution.latest[name]) { out[name] = attribution.latest[name]; }
+                    });
+                }
             }
             if (consent.advertising) {
                 out.ads_consent = '1';

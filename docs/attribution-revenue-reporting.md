@@ -202,11 +202,12 @@ choice, but the new UTM handoff remains disabled
   with Jotform submissions and verified Stripe records. The new interface
   requires separate choices; old analytics/marketing records normalize the
   new choices to off.
-- Resolve consent evidence at submission: the existing owner-confirmed
-  Jotform field list has no booking-source-consent field. Do not reuse
-  `analytics_consent` or `ads_consent` for this different purpose. A future
-  activation needs an owner-approved way to retain the source choice with the
-  submission; no live form change is included here.
+- Resolve consent evidence at submission: `booking_source_consent` is not
+  confirmed as added. The exact proposed form field is documented below; do not
+  reuse `analytics_consent` or `ads_consent`. Even if configured, the
+  URL-prefilled value is not independent proof of informed consent. A future
+  activation needs separately reviewable consent evidence; no live form change
+  is included here.
 - Confirm what “temporarily” means in practice, the browser/session expiry,
   what happens to attribution after withdrawal, and the applicable Jotform and
   Stripe retention/deletion arrangements. Do not promise provider deletion or
@@ -223,7 +224,8 @@ choice, but the new UTM handoff remains disabled
   this handoff and is not established by the proposed wording.
 
 Until these decisions, any necessary consent-control and published-policy
-changes, and production verification are complete, keep the new handoff
+changes, independent consent evidence and production verification are
+complete, keep the new handoff
 disabled. The draft is not evidence that Jotform has saved attribution values,
 that Stripe reconciliation has been run on live data, or that GA4 measures
 completed bookings or revenue.
@@ -248,6 +250,32 @@ the current Jotform field mapping. Consequently, a first-source-to-payment
 view is not production-available unless a separately approved data source or
 form mapping is provided. No Jotform field or workflow change is authorized
 here.
+
+### Proposed `booking_source_consent` field contract — not configured
+
+The field is **not confirmed as added**. If Matt or an authorized Jotform
+operator approves the change, add exactly one Hidden Short Text field to paid
+form `262622799830063` with unique name `booking_source_consent`, an empty
+default, and only the values `granted` or `denied`. Do not change any
+existing field name or add this field to either enquiry form.
+
+The website feature remains disabled by default. After separate approval to
+activate it, website code may set this field to `granted` only from its own
+saved, affirmative booking-source choice, or `denied` only from an explicit
+saved rejection. For missing, legacy or malformed preferences, omit it. The
+website must strip any URL-supplied `booking_source_consent` value and must
+never use a Jotform/URL value to change the consent state or start capture.
+When permission is absent or denied, no optional UTM values are passed.
+
+Even when populated, this hidden field is a record of the browser-reported
+choice, not independent proof that informed consent was given; a URL value can
+be tampered with. The offline reconciler therefore recognizes only the exact
+`granted` value and additionally requires an operator-provided
+`booking_source_consent_verified: true` backed by separate, independently
+reviewable consent evidence. This verification property belongs only in an
+authorized reconciliation import, not in Jotform or the URL. If no such
+evidence exists, leave it false/absent and report source as unknown. Do not
+replay, create a payment or modify the live form as part of this procedure.
 
 Required hidden-field candidates:
 
@@ -304,7 +332,13 @@ net-after-fee is `null` if an included fee is unknown, with known fee subtotals
 and unknown counts kept separately. Source/medium, campaign, first/latest/
 booking-session source and booking-date summaries remain distinct. Campaign
 data is excluded from attribution without explicit booking-source-consent
-evidence; Google click IDs require explicit advertising-consent evidence.
+evidence. The Jotform `booking_source_consent` value is only a URL-prefilled
+copy of the website's choice, not proof by itself. Offline attribution also
+requires an independently supported `booking_source_consent_verified: true`
+on the reconciliation import; this is not a Jotform field and must never be
+copied from the URL or hidden field. Until independent evidence is available,
+source and campaign dimensions remain unknown. Google click IDs require
+explicit advertising-consent evidence.
 Advertising spend is used only when the import explicitly marks its amount
 `verified: true`, and is joined to paid-booking counts only for a matching
 platform, campaign and month. Unverified or missing spend and a missing
@@ -416,7 +450,7 @@ settings under this preparation.
 - **Implemented:** Offline consent, attribution, reconciliation, Privacy Policy
   draft and related launch-preparation documentation on
   `copilot/jotform-attribution-handoff-20261209`.
-- **Tested:** 54 focused synthetic consent, attribution, reconciliation and
+- **Tested:** 56 focused synthetic consent, attribution, reconciliation and
   client tests passed. Site validation checked 83 pages and reported two
   existing case-sensitive logo filename exceptions; `git diff --check` passed.
 - **Committed and pushed:** Yes, on the existing branch and associated with

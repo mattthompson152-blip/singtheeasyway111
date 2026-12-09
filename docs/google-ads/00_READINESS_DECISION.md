@@ -27,7 +27,7 @@ PASS means the scoped evidence is sufficient, not permission to launch. FAIL mea
 | 4. Landing-page message match | BLOCKED | `book-online.html` describes the £25 assessment and contemporary/popular focus, but the page is a multi-service directory and device rendering is unverified. It names no explicit classical exclusion. |
 | 5. Booking-route correctness | FAIL | Consultation CTA links to the correct form; General and Professional Enquiry links remain directly on the same page. This is a genuine competing-route risk, not evidence that a visitor has actually taken either path. Under the existing strict consumer-routing condition, the page is not approved. |
 | 6. Mobile and desktop destination requirements | REQUIRES OWNER EVIDENCE | No authorised live browser, AdsBot, redirect or real form/device test. Repository markup is not live usability or policy proof. |
-| 7. Privacy and consent evidence | BLOCKED | The unpublished branch prepares separate analytics, booking-source and default-off advertising choices, and draft changes to `privacy-policy.html`; neither is production evidence or legally approved. Live consent behavior, notice consistency, purpose/legal review and the missing Jotform source-consent field remain unresolved. |
+| 7. Privacy and consent evidence | BLOCKED | The unpublished branch prepares separate analytics, booking-source and default-off advertising choices, and draft changes to `privacy-policy.html`; neither is production evidence or legally approved. `booking_source_consent` is not confirmed as added, and its URL-prefilled value alone would not prove informed consent. Independent evidence and privacy review remain unresolved. |
 | 8. Keyword research | BLOCKED | Intent review only; no dated Keyword Planner export or screenshot-derived data found. No volume, competition or CPC is invented. |
 | 9. Keyword Planner forecast | BLOCKED | No 14-day forecast for the stated settings. Run the initial plan and at most one documented refinement; see document 07. |
 | 10. Negative-keyword review | REQUIRES OWNER EVIDENCE | Every candidate is reviewed in CSV; Matt must approve individual exclusions and check query impact. No bulk application. |
@@ -96,7 +96,9 @@ analytics, booking-source analysis and advertising identifiers. Legacy consent
 records do not grant the new source or advertising purposes; advertising is
 off by default. The `BOOKING_ATTRIBUTION_ENABLED` flag remains `false`. Draft
 Privacy Policy amendments are in the branch with unresolved claims marked for
-review; neither the policy nor consent changes are published. There is no Jotform,
+review; neither the policy nor consent changes are published. The proposed
+`booking_source_consent` field is not confirmed in Jotform; its URL value is
+not independent consent evidence. There is no Jotform,
 Stripe, GA4, Ads, Worker or campaign production change. The confirmed
 Jotform hidden-field list lacks a booking-source-consent field, so durable
 consent evidence for any future source-to-revenue association remains a

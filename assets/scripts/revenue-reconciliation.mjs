@@ -43,6 +43,10 @@ function consented(value) {
   return value === true || value === 1 || value === '1';
 }
 
+function sourceConsentGranted(value) {
+  return value === 'granted';
+}
+
 function sourceName(value) {
   return typeof value === 'string' ? value : value?.utm_source || null;
 }
@@ -75,7 +79,8 @@ function normalizedJotform(row) {
     amount_gbp_minor: safeInteger(row.amount_gbp_minor),
     currency: text(row.currency)?.toUpperCase() || null,
     booking_date: text(row.booking_date ?? row.submitted_at),
-    booking_source_consent: consented(row.booking_source_consent),
+    booking_source_consent: sourceConsentGranted(row.booking_source_consent),
+    booking_source_consent_verified: row.booking_source_consent_verified === true,
     advertising_consent: consented(row.ads_consent),
     first_source: sourceSnapshot(row.first_source),
     latest_source: sourceSnapshot(row.latest_source),
@@ -157,9 +162,16 @@ export function reconcile({ jotform = [], stripe = [], adSpend = [] }) {
       exceptions.push({ code: 'unmatched_submission', submission_id: submission.submission_id, payment_intent_id: null });
       continue;
     }
-    if (!submission.booking_source_consent && [
-      submission.utm_source, submission.utm_medium, submission.campaign, submission.gclid, submission.gbraid, submission.wbraid,
-    ].some(Boolean)) {
+    const hasVerifiedSourceConsent = submission.booking_source_consent
+      && submission.booking_source_consent_verified;
+    const hasSourceData = [
+      submission.utm_source, submission.utm_medium, submission.utm_content, submission.utm_term,
+      submission.utm_id, submission.campaign, submission.gclid, submission.gbraid, submission.wbraid,
+      submission.first_source, submission.latest_source, submission.booking_session_source,
+    ].some(Boolean);
+    if (submission.booking_source_consent && !submission.booking_source_consent_verified) {
+      exceptions.push({ code: 'source_consent_unverified', submission_id: submission.submission_id });
+    } else if (!submission.booking_source_consent && hasSourceData) {
       exceptions.push({ code: 'source_without_booking_source_consent', submission_id: submission.submission_id });
     }
     if (!submission.advertising_consent && [submission.gclid, submission.gbraid, submission.wbraid].some(Boolean)) {
@@ -212,7 +224,7 @@ export function reconcile({ jotform = [], stripe = [], adSpend = [] }) {
     const netBeforeFees = payment.amount_received_minor - payment.refunded_amount_minor;
     const source = submission.advertising_consent && (submission.gclid || submission.gbraid || submission.wbraid)
       ? 'google_ads'
-      : submission.booking_source_consent
+      : hasVerifiedSourceConsent
         ? (submission.utm_source === 'google' && submission.utm_medium && ['cpc', 'ppc', 'paid'].includes(submission.utm_medium)
           ? 'google_ads'
           : submission.utm_source === 'google' && submission.utm_medium === 'organic'
@@ -222,10 +234,10 @@ export function reconcile({ jotform = [], stripe = [], adSpend = [] }) {
         : 'unknown';
     const confidence = submission.advertising_consent && (submission.gclid || submission.gbraid || submission.wbraid)
       ? 'high' : source === 'unknown' ? 'unknown' : 'low';
-    const sourceMedium = submission.booking_source_consent
+    const sourceMedium = hasVerifiedSourceConsent
       ? (submission.utm_source || sourceName(submission.latest_source) || sourceName(submission.booking_session_source) || sourceName(submission.first_source) || 'unknown')
       : 'unknown';
-    const medium = submission.booking_source_consent
+    const medium = hasVerifiedSourceConsent
       ? (submission.utm_medium || sourceMediumValue(submission.latest_source) || sourceMediumValue(submission.booking_session_source) || 'unknown')
       : 'unknown';
     transactions.push({
@@ -241,18 +253,19 @@ export function reconcile({ jotform = [], stripe = [], adSpend = [] }) {
       fee_minor: payment.fee_minor,
       net_after_fees_minor: payment.fee_minor === null ? null : netBeforeFees - payment.fee_minor,
       disputed: payment.disputed,
+      booking_source_consent_verified: hasVerifiedSourceConsent,
       marketing_source: source,
       source: sourceMedium,
       medium,
-      first_source: submission.booking_source_consent ? submission.first_source : null,
-      latest_source: submission.booking_source_consent ? submission.latest_source : null,
-      booking_session_source: submission.booking_source_consent ? submission.booking_session_source : null,
-      utm_source: submission.booking_source_consent ? submission.utm_source : null,
-      utm_medium: submission.booking_source_consent ? submission.utm_medium : null,
-      utm_content: submission.booking_source_consent ? submission.utm_content : null,
-      utm_term: submission.booking_source_consent ? submission.utm_term : null,
-      utm_id: submission.booking_source_consent ? submission.utm_id : null,
-      campaign: submission.booking_source_consent ? submission.campaign : null,
+      first_source: hasVerifiedSourceConsent ? submission.first_source : null,
+      latest_source: hasVerifiedSourceConsent ? submission.latest_source : null,
+      booking_session_source: hasVerifiedSourceConsent ? submission.booking_session_source : null,
+      utm_source: hasVerifiedSourceConsent ? submission.utm_source : null,
+      utm_medium: hasVerifiedSourceConsent ? submission.utm_medium : null,
+      utm_content: hasVerifiedSourceConsent ? submission.utm_content : null,
+      utm_term: hasVerifiedSourceConsent ? submission.utm_term : null,
+      utm_id: hasVerifiedSourceConsent ? submission.utm_id : null,
+      campaign: hasVerifiedSourceConsent ? submission.campaign : null,
       attribution_confidence: confidence,
       double_count_key: submission.payment_intent_id,
     });
