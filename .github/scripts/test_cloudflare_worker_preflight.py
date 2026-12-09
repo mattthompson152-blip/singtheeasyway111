@@ -4,6 +4,8 @@ import importlib.util
 import io
 import json
 from pathlib import Path
+import subprocess
+import tempfile
 import tomllib
 import unittest
 from unittest.mock import patch
@@ -79,6 +81,50 @@ class PreflightTests(unittest.TestCase):
         value = fixture()
         value["limits"] = {"cpu_ms": 50}
         self.assertIn("Live limits settings require private review", self.inspect(value)[1])
+
+    def test_private_report_normalizes_without_exposing_code_or_unknown_usage(self):
+        value = fixture()
+        value["usage_model"] = "CUSTOMER_DATA"
+        value["modules"][0]["content_base64"] = base64.b64encode(b"// private\nexport const x = 1;\n").decode()
+        baseline = b"export const x=1;"
+        diagnostic = b"export const x=2;"
+        report = preflight.private_report(value, baseline, diagnostic)
+        self.assertEqual(report["usage_model"], "other")
+        self.assertEqual(report["comparison"], "normalized_baseline")
+        self.assertNotIn("CUSTOMER_DATA", json.dumps(report))
+        self.assertNotIn("private", json.dumps(report))
+        value["usage_model"] = "standard"
+        value["modules"][0]["content_base64"] = base64.b64encode(b"export const x=3;").decode()
+        report = preflight.private_report(value, baseline, diagnostic)
+        self.assertEqual(report["usage_model"], "standard")
+        self.assertEqual(report["comparison"], "normalized_different")
+        self.assertIn("Live usage_model settings require private review", self.inspect(value)[1])
+
+    def test_private_report_fails_closed_for_invalid_code(self):
+        value = fixture()
+        value["modules"][0]["content_base64"] = base64.b64encode(b"export {").decode()
+        self.assertEqual(preflight.private_report(value, b"x", b"y")["comparison"], "unavailable")
+
+    def test_report_is_encrypted_and_invalid_keys_fail_closed(self):
+        report = {"version": VERSION, "usage_model": "standard", "comparison": "normalized_baseline"}
+        with tempfile.TemporaryDirectory() as directory:
+            private = Path(directory) / "private.pem"
+            public = Path(directory) / "public.pem"
+            subprocess.run(["openssl", "genpkey", "-algorithm", "RSA", "-pkeyopt", "rsa_keygen_bits:2048",
+                            "-out", str(private)], check=True, capture_output=True)
+            subprocess.run(["openssl", "pkey", "-in", str(private), "-pubout", "-out", str(public)],
+                           check=True, capture_output=True)
+            encrypted = preflight.encrypt_report(report, base64.b64encode(public.read_bytes()).decode())
+            self.assertNotIn("standard", encrypted)
+            decrypted = subprocess.run(
+                ["openssl", "pkeyutl", "-decrypt", "-inkey", str(private),
+                 "-pkeyopt", "rsa_padding_mode:oaep", "-pkeyopt", "rsa_oaep_md:sha256",
+                 "-pkeyopt", "rsa_mgf1_md:sha256"],
+                input=base64.b64decode(encrypted), capture_output=True, check=True,
+            )
+            self.assertEqual(json.loads(decrypted.stdout), report)
+        with self.assertRaises(preflight.PreflightError):
+            preflight.encrypt_report(report, "not-a-key")
 
     def test_api_uses_get_without_logging_token(self):
         class FakeResponse:
