@@ -16,8 +16,8 @@ export function captureSourceParams(search) {
   const params = new URLSearchParams(search || '');
   const captured = {};
   for (const name of SOURCE_PARAMS) {
-    const values = params.getAll(name).filter((value) => value !== '' && value.length <= MAX_VALUE_LENGTH);
-    if (values.length === 1) {
+    const values = params.getAll(name);
+    if (values.length === 1 && values[0] !== '' && values[0].length <= MAX_VALUE_LENGTH) {
       captured[name] = values[0];
     }
   }
@@ -58,13 +58,13 @@ export function classifySource(captured, referrer = '') {
   return { platform: source, medium: medium || 'unknown', confidence: 'low' };
 }
 
-export function mergeBookingSource(existing, captured, referrer) {
+export function mergeBookingSource(existing, captured, referrer, hasSourceParams = Object.keys(captured).length > 0) {
   const classification = classifySource(captured, referrer);
-  const latest = { ...existing?.latest, ...captured };
+  const latest = hasSourceParams ? { ...captured } : { ...existing?.latest };
   const first = existing?.first && Object.keys(existing.first).length
     ? existing.first
     : { ...captured };
-  if (captured.gclid || captured.gbraid || captured.wbraid || captured.utm_source || captured.utm_campaign) {
+  if (hasSourceParams) {
     return {
       first,
       latest,
@@ -89,9 +89,6 @@ export function decorateBookingUrl(href, attribution, allowedBase = 'https://pci
   for (const name of SOURCE_PARAMS) {
     if (attribution?.captured?.[name]) url.searchParams.set(name, attribution.captured[name]);
   }
-  if (attribution?.booking_session_source) {
-    url.searchParams.set('booking_session_source', attribution.booking_session_source);
-  }
   return url.toString();
 }
 
@@ -108,9 +105,19 @@ export function initAttributionCapture(browser = {}) {
   } catch {
     consent = { analytics: false, marketing: false };
   }
-  if (consent.analytics !== true) return { state: 'consent_denied', first: {}, latest: {}, captured: {} };
+  if (consent.analytics !== true) {
+    try {
+      storage.removeItem('singtheeasyway_attribution');
+    } catch {
+      console.warn('Attribution storage could not be cleared.');
+    }
+    return { state: 'consent_denied', first: {}, latest: {}, captured: {} };
+  }
 
   const supplied = captureSourceParams(win.location?.search || '');
+  const query = new URLSearchParams(win.location?.search || '');
+  const hasSourceParams = SOURCE_PARAMS.some((name) =>
+    query.has(name) && (name.startsWith('utm_') || consent.marketing === true));
   if (consent.marketing !== true) {
     delete supplied.gclid;
     delete supplied.gbraid;
@@ -119,10 +126,29 @@ export function initAttributionCapture(browser = {}) {
   let existing = {};
   try {
     existing = JSON.parse(storage.getItem('singtheeasyway_attribution') || '{}');
+    if (!existing || typeof existing !== 'object' || Array.isArray(existing)) existing = {};
   } catch {
+    console.warn('Saved attribution could not be read.');
     existing = {};
   }
-  const merged = mergeBookingSource(existing, supplied, doc.referrer || '');
+  if (consent.marketing !== true) {
+    let removedClickId = false;
+    for (const source of [existing.first, existing.latest]) {
+      if (source && typeof source === 'object') {
+        removedClickId ||= Boolean(source.gclid || source.gbraid || source.wbraid);
+        delete source.gclid;
+        delete source.gbraid;
+        delete source.wbraid;
+      }
+    }
+    if (removedClickId) {
+      const classification = Object.keys(existing.latest || {}).length
+        ? classifySource(existing.latest)
+        : { platform: 'unknown', medium: 'unknown', confidence: 'low' };
+      Object.assign(existing, classification);
+    }
+  }
+  const merged = mergeBookingSource(existing, supplied, doc.referrer || '', hasSourceParams);
   const state = {
     state: 'captured',
     first: merged.first,
@@ -141,6 +167,7 @@ export function initAttributionCapture(browser = {}) {
       confidence: state.confidence,
     }));
   } catch {
+    console.warn('Attribution could not be saved for later pages.');
     state.state = 'storage_unavailable';
   }
   return state;

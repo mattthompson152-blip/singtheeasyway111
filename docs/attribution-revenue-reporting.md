@@ -26,16 +26,33 @@ revenue path.
   privacy-safe reconciliation report and no raw customer fields.
 - `assets/scripts/test-revenue-reconciliation.mjs` uses synthetic values only.
 
-These files are not loaded by the current public HTML and do not activate
-tracking, Jotform fields or external reporting.
+The website's shared script loads the attribution module and connects the
+captured fields to the paid booking link. This is source-level behaviour; it
+does not establish that the change has been deployed or verified in production.
+**Release blocker:** obtain an owner/privacy review of whether the current
+analytics consent and disclosures cover retaining campaign parameters and
+passing them to Jotform with a booking. Existing consent was collected without
+this new handoff being described. Do not activate it until any required
+disclosure or renewed consent has been separately authorised and implemented.
 
 ## Existing current website attribution
 
 The current consent manager loads GA4 only after analytics consent and keeps
-advertising consent denied. `assets/js/main.js` already decorates the paid
-Jotform link with analytics consent state and consented GA4 IDs, and can add
-Google click IDs only under the existing marketing-consent branch. It does not
-currently preserve UTM parameters or document a Jotform hidden-field mapping.
+advertising consent denied. `assets/js/main.js` decorates the paid Jotform
+link with supplied UTM values when analytics consent is granted, alongside
+existing consent state and validated GA4 IDs. Google click IDs are sent only
+under the existing separate marketing-consent branch, which the current
+consent interface does not grant. Duplicate source parameters are rejected,
+not combined. A new tagged arrival replaces the latest set rather than mixing
+campaigns; a later untagged page keeps the latest known set. First and latest
+are session-local; only the latest supported values are sent to Jotform.
+No organic, referral or direct values are fabricated into URL fields.
+
+On analytics withdrawal the session attribution is cleared and decorated
+booking links are cleaned. Eligible pages load the module before the shared
+script's DOM-ready handler; if the module fails to load, the booking link
+remains usable but UTM/session attribution may be absent. Avoid personal
+information in campaign parameters.
 
 The existing booking link attribution does not prove Jotform or Stripe received
 its source parameters. It is website JavaScript, not evidence of Jotform saved
@@ -43,10 +60,10 @@ configuration or GA4/Ads processed reporting.
 
 ## Jotform owner-side configuration
 
-No Jotform configuration was changed. To add source continuity, the owner must
-create hidden fields only after review and use URL prefill names that match
-the approved form fields. The exact Jotform unique field IDs must be confirmed
-from the live saved form; repository code must not invent them.
+No Jotform configuration was changed by this repository work. The owner
+confirmed that the six UTM hidden fields and the existing click-ID, consent
+and GA identifier fields support URL prepopulation. The precise submission
+field IDs and saved values have not been independently verified here.
 
 Required hidden-field candidates:
 
@@ -61,19 +78,12 @@ Required hidden-field candidates:
 | Google click ID | `gclid` | Only with separate owner-approved marketing consent |
 | iOS Google click ID | `gbraid` | Only with separate owner-approved marketing consent |
 | iOS web click ID | `wbraid` | Only with separate owner-approved marketing consent |
-| Booking-session source | `booking_session_source` | One repository classifier value |
 
-Owner-side checks:
-
-1. Add hidden fields in Jotform's form builder, save and publish the paid form.
-2. Record each field's unique Jotform field ID and confirm URL prefill syntax.
-3. Preserve `bookingOptions`, amount, PaymentIntent, Stripe control,
-   notifications, conditional logic and existing redirect behaviour.
-4. Test desktop and mobile without adding a test payment or changing prices.
-5. Verify hidden values survive only to the Jotform submission, with no
-   personal data in the source fields.
-6. Verify whether Jotform still exposes the existing PaymentIntent in
-   `paymentArray.transactionid`; the repository mapping is unchanged.
+After separate website deployment approval, verify on desktop and mobile that
+the existing form opens with the supported URL fields and inspect an
+authorised existing submission for saved values where available. Do not
+require a new booking or payment. Preserve `bookingOptions`, amounts,
+PaymentIntent, notifications, conditional logic and redirect behaviour.
 
 ## Reconciliation
 

@@ -24,7 +24,7 @@
         const destination = new URL(anchor.href, window.location.href);
         const bookingUrl = 'https://pci.jotform.com/form/262622799830063';
         let eventName;
-        if (destination.href === bookingUrl) {
+        if (destination.origin + destination.pathname === bookingUrl) {
             eventName = 'paid_service_booking_click';
         } else if (destination.href === 'https://form.jotform.com/263014255269052') {
             eventName = 'general_enquiry_click';
@@ -268,6 +268,7 @@
         deleteCookie('_gid');
         deleteCookie('_gat');
         deleteCookie(ANALYTICS_COOKIE);
+        document.dispatchEvent(new CustomEvent('analytics-consent-revoked'));
     }
     
     function updateAdConsent() {

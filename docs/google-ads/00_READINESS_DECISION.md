@@ -6,7 +6,8 @@ OWNER-SUPPLIED REPOSITORY CONTENT. **NOT READY; the original campaign was delete
 
 The current branch has added no live tracking activation, Jotform field,
 payment, GA4 or Google Ads account change. `assets/js/attribution-source.mjs`
-is a consent-gated offline source-capture component.
+is a consent-gated source-capture component connected in website source; this
+change is not evidence of deployment or production verification.
 `assets/scripts/revenue-reconciliation.mjs` is an offline, synthetic-fixture
 tested reconciliation utility. It does not establish live Jotform field
 continuity, Stripe settlement, GA4 processing or Google Ads attribution.

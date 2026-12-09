@@ -2,6 +2,13 @@
 // MAIN GLOBAL SCRIPT - Sing The Easy Way
 // ======================================
 
+var attributionSourcePromise = document.querySelector('script[type="module"][src="/assets/js/attribution-source.mjs"]')
+    ? import('/assets/js/attribution-source.mjs').catch(function () {
+        console.warn('Booking attribution could not be loaded; booking remains available.');
+        return null;
+    })
+    : Promise.resolve(null);
+
 document.addEventListener('DOMContentLoaded', function() {
     
     // ======================================
@@ -274,7 +281,8 @@ document.addEventListener('DOMContentLoaded', function() {
     // identifiers are added to the outbound Jotform booking link so the
     // server-side conversion (worker/) can be tied to the original
     // GA4 session. No consent: the link is left exactly as written.
-    // Never carries names, email, phone, appointment or singing details.
+    // Campaign parameters are supplied by the landing URL; do not place
+    // personal data in campaign tags.
     // This script never sends the booking conversion itself.
     // ======================================
     function trackBookingLinkAttribution() {
@@ -284,8 +292,25 @@ document.addEventListener('DOMContentLoaded', function() {
         var DIGITS_RE = /^\d{1,20}$/;
         var CLICK_ID_RE = /^[A-Za-z0-9_-]{10,200}$/;
         var OWN_PARAMS = ['analytics_consent', 'ads_consent', 'ga_client_id', 'ga_session_id',
-            'ga_session_number', 'gclid', 'gbraid', 'wbraid'];
+            'ga_session_number', 'gclid', 'gbraid', 'wbraid',
+            'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'utm_id'];
         var cache = {};
+        var sourceModule = null;
+        function captureAttribution() {
+            if (!sourceModule) { return null; }
+            try {
+                return sourceModule.initAttributionCapture({
+                    document: document, window: window, sessionStorage: window.sessionStorage
+                });
+            } catch (error) {
+                console.warn('Booking attribution storage is unavailable; booking remains available.');
+                return null;
+            }
+        }
+        attributionSourcePromise.then(function (module) {
+            sourceModule = module;
+            captureAttribution();
+        });
 
         function readCookie(name) {
             var parts = document.cookie ? document.cookie.split(';') : [];
@@ -341,21 +366,30 @@ document.addEventListener('DOMContentLoaded', function() {
             });
         }
 
-        function clickId(cookieName, param) {
+        function clickId(cookieName, param, attribution) {
+            var search = new URLSearchParams(window.location.search);
+            var supplied = search.getAll(param);
+            if (supplied.length) { return supplied.length === 1 ? valid(CLICK_ID_RE, supplied[0]) : ''; }
+            var latest = attribution && attribution.latest || {};
+            if (latest[param]) { return valid(CLICK_ID_RE, latest[param]); }
+            if (Object.keys(latest).some(function (name) { return name.indexOf('utm_') === 0; })) { return ''; }
+            if (['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'utm_id']
+                .some(function (name) { return search.has(name); })) { return ''; }
             var fromCookie = (readCookie(cookieName).split('.')[2]) || '';
-            var ok = valid(CLICK_ID_RE, fromCookie);
-            if (ok) { return ok; }
-            try {
-                return valid(CLICK_ID_RE, new URLSearchParams(window.location.search).get(param));
-            } catch (e) {
-                return '';
-            }
+            return valid(CLICK_ID_RE, fromCookie);
         }
 
         function buildParams() {
             var consent = consentState();
             var out = {};
-            if (!consent.analytics || typeof window.gtag !== 'function' || !window.gaScriptLoaded) { return out; }
+            var attribution = captureAttribution();
+            if (!consent.analytics) { return out; }
+            if (attribution && attribution.state !== 'consent_denied') {
+                ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'utm_id'].forEach(function (name) {
+                    if (attribution.latest[name]) { out[name] = attribution.latest[name]; }
+                });
+            }
+            if (typeof window.gtag !== 'function' || !window.gaScriptLoaded) { return out; }
             var fallback = cookieIds();
             var clientId = valid(CLIENT_RE, cache.client_id) || fallback.client_id || '';
             var sessionId = valid(DIGITS_RE, cache.session_id) || fallback.session_id || '';
@@ -366,11 +400,9 @@ document.addEventListener('DOMContentLoaded', function() {
             if (sessionNumber) { out.ga_session_number = sessionNumber; }
             if (consent.marketing) {
                 out.ads_consent = '1';
-                var gclid = clickId('_gcl_aw', 'gclid');
-                var gbraid = clickId('_gcl_gb', 'gbraid');
-                var wbraid = valid(CLICK_ID_RE, (function () {
-                    try { return new URLSearchParams(window.location.search).get('wbraid'); } catch (e) { return ''; }
-                })());
+                var gclid = clickId('_gcl_aw', 'gclid', attribution);
+                var gbraid = clickId('_gcl_gb', 'gbraid', attribution);
+                var wbraid = clickId('', 'wbraid', attribution);
                 if (gclid) { out.gclid = gclid; }
                 if (gbraid) { out.gbraid = gbraid; }
                 if (wbraid) { out.wbraid = wbraid; }
@@ -410,7 +442,16 @@ document.addEventListener('DOMContentLoaded', function() {
         ['mousedown', 'touchstart', 'keydown', 'contextmenu', 'click'].forEach(function (name) {
             document.addEventListener(name, handler, true);
         });
-        document.addEventListener('analytics-consent-granted', requestGtagIds);
+        document.addEventListener('analytics-consent-granted', function () {
+            requestGtagIds();
+            captureAttribution();
+        });
+        document.addEventListener('analytics-consent-revoked', function () {
+            captureAttribution();
+            document.querySelectorAll('a[href]').forEach(function (el) {
+                if (isJotformBooking(el)) { decorate(el); }
+            });
+        });
         requestGtagIds();
     }
 

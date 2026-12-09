@@ -4,12 +4,13 @@
 
 ## Offline source-to-revenue implementation
 
-The repository now contains consent-aware, synthetic-only source capture and
+The repository contains consent-aware source capture and synthetic-tested
 payment reconciliation utilities:
 
-- `assets/js/attribution-source.mjs` is not loaded by current public HTML. It
-  captures supported UTM and click parameters only after analytics consent,
-  with click identifiers additionally gated by marketing consent.
+- `assets/js/attribution-source.mjs` is loaded by the eligible website pages
+  in this source change. It captures supported UTM parameters only after
+  analytics consent, with click identifiers additionally gated by marketing
+  consent. Deployment and Jotform submission persistence are not verified.
 - `assets/scripts/revenue-reconciliation.mjs` is a repeatable offline importer.
 - `assets/scripts/test-revenue-reconciliation.mjs` uses synthetic identifiers.
 
@@ -26,10 +27,10 @@ The repo root has a `CNAME` (`singtheeasyway.com`) and no `wrangler.toml`, `netl
 ## Data flow
 
 1. Visitor clicks a booking link to `https://pci.jotform.com/form/262622799830063`. `assets/js/main.js` rewrites the link's `href` at `mousedown`/`touchstart`/`keydown`/`contextmenu`/`click` (capture) so new-tab and middle-click carry the parameters too.
-   - No analytics consent (cookie `SingTheEasyWay_Consent` `analytics:true` and gtag loaded): the link is left exactly as written.
-   - Analytics consent: `analytics_consent=1`, `ga_client_id`, `ga_session_id`, `ga_session_number` (official `gtag('get', 'G-72QBZSZZBP', ...)` API when available, else parsed from the `_ga` and `_ga_72QBZSZZBP` cookies, both `GS1.1.<sid>.<n>` and `GS2.1.s<sid>$o<n>` formats). Strict regexes (client id `^\d{5,12}\.\d{5,12}$`, others digits only); invalid values are dropped. Links are always built synchronously from a cache plus the cookies; the async `gtag` callbacks only refresh the cache, so navigation is never blocked.
-   - Advertising (marketing) consent additionally: `ads_consent=1`, and `gclid` / `gbraid` / `wbraid` only if valid. gclid comes from Google's own `_gcl_aw` cookie (`GCL.<ts>.<gclid>`) or the landing URL; gbraid from `_gcl_gb` or the URL; wbraid from the URL. Our code stores nothing of its own.
-   - Never any name, email, phone, appointment, singing information or IP.
+   - Without analytics consent, no captured attribution is sent; previously decorated fields are removed.
+   - Analytics consent permits the latest supplied UTM values and session-local first/latest source storage. With gtag loaded, `analytics_consent=1`, `ga_client_id`, `ga_session_id`, `ga_session_number` use the official `gtag('get', 'G-72QBZSZZBP', ...)` API when available, otherwise validated `_ga` and `_ga_72QBZSZZBP` cookies. Links are built synchronously; async `gtag` callbacks only refresh the cache.
+   - Advertising (marketing) consent additionally permits `ads_consent=1` and valid `gclid` / `gbraid` / `wbraid` from the URL, session attribution or eligible Google cookies. The current consent interface does not grant marketing consent.
+   - Campaign values come from the landing URL; do not include personal or appointment information in them.
 2. Jotform pre-fills hidden fields from the URL parameters. The visible form, payment flow and the parameter-free redirect to `/thank-you.html` are unchanged.
 3. Jotform webhook -> `POST https://<worker-name>.<ACCOUNT_SUBDOMAIN>.workers.dev/jotform?token=<WEBHOOK_SECRET>`.
 4. Worker: constant-time token check (401), POST only, takes only `submissionID` and `formID` from the payload, rejects a wrong form ID, never logs the payload.

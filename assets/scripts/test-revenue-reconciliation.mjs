@@ -124,7 +124,7 @@ test('consent denial produces no persistent attribution', () => {
   const fake = {
     document: { cookie: 'SingTheEasyWay_Consent=' + encodeURIComponent(JSON.stringify({ analytics: false, marketing: false })), referrer: '' },
     window: { location: { search: '?utm_source=google&utm_medium=cpc&gclid=secret-synthetic' } },
-    sessionStorage: { getItem() { return null; }, setItem() { throw new Error('must not be written'); } },
+    sessionStorage: { getItem() { return null; }, removeItem() {}, setItem() { throw new Error('must not be written'); } },
   };
   assert.equal(initAttributionCapture(fake).state, 'consent_denied');
 });
