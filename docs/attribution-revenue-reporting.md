@@ -61,40 +61,118 @@ are untrusted and may contain personal data; review safeguards and campaign
 tagging practices before enabling, and do not put personal information in
 campaign parameters.
 
-## Proposed disclosure for review only
+## Proposed disclosure — PROPOSED FOR OWNER PRIVACY APPROVAL. NOT PUBLISHED.
 
-The following is not approved legal wording or a substitute for an informed
-consent decision. It must not be published until reviewed against the final
-consent controls and actual Jotform and payment-record practices:
+The following owner-supplied drafts are proposals only. They are not approved
+legal wording, do not change the live consent interface or Privacy Policy, and
+must not be published or used to activate the handoff before the decisions
+below are resolved.
 
-**Consent interface:** “Booking-source analysis is optional. If you agree, we
-use campaign details from the link you followed to understand which sources
-lead to bookings and revenue. We temporarily store those details in this
-browser tab and pass them to our Jotform booking form, where they can be
-associated with your submission. You can book without agreeing. See our Privacy
-Policy for details.”
+### Consent interface draft
 
-**Privacy policy:** “With your permission for booking-source analysis, we may
-use campaign parameters supplied in the link you followed, such as source,
-medium and campaign. We store the first and most recent available values in
-your browser's session storage and pass the most recent available values to
-Jotform when you open the paid booking form. If you submit the form, these
-values may be associated with that submission and used with verified payment
-records to understand bookings and revenue by source. They are optional and
-not needed to make a booking. You can withdraw permission using the applicable
-settings; withdrawal clears the website's session attribution but does not
-automatically erase information already submitted to Jotform. Provider
-retention and deletion depend on their systems; contact us with a request
-about your information. Advertising click identifiers require separate
-permission and are not enabled by the current consent interface.”
+Optional booking source tracking
 
-The proposed interface would need a real choice, accurate settings and a
-reviewed approach to existing consent records before enabling this feature.
-The booking form, GA analytics identifiers and any future advertising
-identifiers have distinct purposes and must not be described as necessary
-booking data. Enquiry routes are not decorated by this implementation, so
-enquiry-by-source measurement needs separate design and privacy review; the
-proposed wording does not claim that it already exists.
+With your permission, we use information from the link you followed to understand which marketing channels bring visitors, bookings and paying customers.
+
+We may temporarily store this information in your browser and pass it to our Jotform booking form, where it can be associated with your booking and payment records.
+
+This helps us understand which marketing activities generate genuine business.
+
+You can book without agreeing to this tracking.
+
+You can withdraw your permission through our cookie settings. Please see our Privacy Policy for further details.
+
+### Privacy Policy addition
+
+Marketing Attribution and Booking Source Information
+
+With your permission, Sing The Easy Way may collect marketing information contained in the link you followed to our website.
+
+This may include campaign source, medium, campaign name and other campaign parameters.
+
+We may temporarily store the first and most recent available marketing source information in your browser's session storage.
+
+When you open our paid booking form, the most recent permitted information may be passed to Jotform.
+
+If you complete a booking, this information may be associated with your submission and reconciled against verified Stripe payment records.
+
+We use this information to understand which marketing activities generate enquiries, paid bookings and genuine revenue.
+
+This tracking is optional and is not required to book a service.
+
+Advertising click identifiers, including Google Ads identifiers, require separate permission and are not currently enabled through our website consent interface.
+
+You may withdraw permission through our cookie settings. Withdrawal clears the website's stored session attribution information but does not automatically delete information previously submitted to Jotform.
+
+You may contact us regarding access to, correction of, or deletion of your personal information, subject to applicable legal requirements.
+
+Further information about our service providers and data handling is provided elsewhere in this Privacy Policy.
+
+## Existing Privacy Policy consistency review — proposed corrections only
+
+`privacy-policy.html` is unchanged. Before activating attribution, review and
+update the published policy and consent interface consistently with the
+owner-approved wording:
+
+- **Section 11, Cookies:** the existing statement that Google Analytics loads
+  only after analytics consent and that advertising/marketing cookies are not
+  enabled remains accurate for the current implementation. Session storage is
+  not a cookie, but its proposed use and the transfer of campaign parameters
+  to Jotform are not described there. Explain the optional session-storage
+  purpose without implying that new cookies are being created.
+- **Section 12, Your Consent:** the existing interface offers an analytics
+  choice and does not request marketing consent. That is not itself a distinct
+  choice for booking-source attribution. Do not treat acceptance of analytics
+  as consent to associate campaign data with a Jotform submission/payment
+  record. Implement and explain a separate, meaningful attribution choice and
+  withdrawal control if the approved basis requires consent. The policy must
+  describe what withdrawal clears and that it cannot by itself erase data
+  already submitted to Jotform.
+- **Section 15, Analytics and booking links:** the statement that website
+  analytics measures form clicks only and that no form completion or payment
+  event is measured by the website remains important and must not be removed
+  or contradicted. If approved, add a separate explanation that permitted
+  campaign fields may travel with the paid Jotform link and, after submission,
+  may be used in an offline reconciliation against verified Stripe records.
+  Do not describe that reconciliation as a live GA4 purchase/completed-booking
+  event or as current website revenue measurement. The draft's reference to
+  “enquiries” must not imply enquiry-by-source tracking: this implementation
+  does not decorate either enquiry route.
+
+The proposed UTM/campaign fields are distinct from booking-required contact,
+service and payment information. The draft also does not authorize or enable
+Google Ads click identifiers (`gclid`, `gbraid`, `wbraid`), GA client/session
+identifiers, advertising conversions, or ad-account configuration. Each has a
+separate purpose and must be considered separately. The current website consent
+manager explicitly denies marketing, and the new handoff remains disabled
+(`BOOKING_ATTRIBUTION_ENABLED = false`).
+
+### Outstanding owner/privacy decisions before activation
+
+- Approve the purpose, lawful basis and actual consent model for collecting
+  campaign parameters, storing them in session storage, and associating them
+  with Jotform submissions and verified Stripe records. Decide whether this
+  needs a separate choice from analytics and how existing consent records are
+  handled.
+- Confirm what “temporarily” means in practice, the browser/session expiry,
+  what happens to attribution after withdrawal, and the applicable Jotform and
+  Stripe retention/deletion arrangements. Do not promise provider deletion or
+  a fixed retention period without evidence.
+- Approve safeguards for untrusted URL parameters, including avoiding or
+  removing personal information accidentally included in campaign tags.
+- Decide whether GA client/session identifiers remain in booking URLs and
+  submissions under the existing disclosure; this proposal does not resolve
+  that separate handoff.
+- Keep advertising click identifiers disabled unless their separate purpose,
+  permission and consent control are expressly approved and implemented.
+- Decide whether enquiry attribution is in scope. It is not implemented by
+  this handoff and is not established by the proposed wording.
+
+Until these decisions, any necessary consent-control and published-policy
+changes, and production verification are complete, keep the new handoff
+disabled. The draft is not evidence that Jotform has saved attribution values,
+that Stripe reconciliation has been run on live data, or that GA4 measures
+completed bookings or revenue.
 
 The existing booking link attribution does not prove Jotform or Stripe received
 its source parameters. It is website JavaScript, not evidence of Jotform saved
