@@ -12,6 +12,66 @@ async function run(sub, opts = {}, ns = fakeNamespace(), req = webhook()) {
   return { res, body: await res.json(), calls: m.calls, ns };
 }
 
+test('configuration diagnostic rejects missing or invalid authorization without revealing state', async () => {
+  const blocked = () => { throw new Error('unexpected external or Durable Object access'); };
+  const env = { ...ENV, get SUBMISSION_DEDUPE() { return blocked(); } };
+  const attempts = [
+    new Request('https://w.example/_diagnostics/config-presence', { method: 'POST' }),
+    new Request('https://w.example/_diagnostics/config-presence', { method: 'POST', headers: { authorization: 'Bearer wrong' } }),
+    new Request('https://w.example/_diagnostics/config-presence', { headers: { authorization: `Bearer ${SECRET}` } }),
+    new Request('https://w.example/_diagnostics/config-presence?token=wrong', { method: 'POST', headers: { authorization: `Bearer ${SECRET}` } }),
+  ];
+  for (const request of attempts) {
+    const res = await handleRequest(request, env, { fetch: blocked });
+    assert.equal(res.status, 404);
+    assert.equal(await res.text(), '');
+    assert.equal(res.headers.get('cache-control'), 'no-store');
+  }
+  const request = new Request('https://w.example/_diagnostics/config-presence', {
+    method: 'POST', headers: { authorization: 'Bearer ' },
+  });
+  const res = await handleRequest(request, { ...ENV, WEBHOOK_SECRET: '' }, { fetch: blocked });
+  assert.equal(res.status, 404);
+  assert.equal(await res.text(), '');
+});
+
+test('configuration diagnostic returns only guard-equivalent booleans and stops before booking work', async () => {
+  const blocked = () => { throw new Error('unexpected external or Durable Object access'); };
+  const cases = [
+    [{}, [true, true, true]],
+    [{ JOTFORM_API_KEY: '' }, [false, true, true]],
+    [{ GA4_API_SECRET: undefined }, [true, false, true]],
+    [{ PRODUCT_FIELD_NAME: '  ' }, [true, true, false]],
+    [{ JOTFORM_API_KEY: '', GA4_API_SECRET: '', PRODUCT_FIELD_NAME: '' }, [false, false, false]],
+  ];
+  const messages = [];
+  const originalLog = console.log;
+  console.log = (...args) => messages.push(args);
+  try {
+    for (const [overrides, [jotform, ga4, product]] of cases) {
+      const request = new Request('https://w.example/_diagnostics/config-presence', {
+        method: 'POST', headers: { authorization: `Bearer ${SECRET}` }, body: 'ignored sensitive body',
+      });
+      request.formData = blocked;
+      request.json = blocked;
+      request.text = blocked;
+      const env = { ...ENV, ...overrides, get SUBMISSION_DEDUPE() { return blocked(); } };
+      const res = await handleRequest(request, env, { fetch: blocked });
+      assert.equal(res.status, 200);
+      assert.equal(request.bodyUsed, false);
+      assert.equal(res.headers.get('cache-control'), 'no-store');
+      assert.deepEqual(await res.json(), {
+        jotform_api_key_present: jotform,
+        ga4_api_secret_present: ga4,
+        product_field_name_present: product,
+      });
+    }
+    assert.deepEqual(messages, []);
+  } finally {
+    console.log = originalLog;
+  }
+});
+
 test('missing / bad token -> 401, nothing sent', async () => {
   for (const t of [null, 'wrong', '']) {
     const { res, calls } = await run(submission(), {}, fakeNamespace(), webhook(undefined, t));
