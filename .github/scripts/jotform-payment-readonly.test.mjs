@@ -119,22 +119,57 @@ test('distinguishes invalid Stripe payment-field structure', async () => {
   }
 });
 
-test('rejects missing, malformed, ambiguous or unsafe paths without returning values', async () => {
-  for (const answer of [{}, { payment_intent: INTENT, paymentArray: JSON.stringify({ transaction_id: INTENT }) },
-    { private_customer_key: INTENT }, { paymentArray: JSON.stringify({ transaction_id: INTENT, private_customer_key: INTENT }) }]) {
+test('distinguishes missing, ambiguous and unallowlisted PaymentIntent candidate paths', async () => {
+  const cases = [
+    [{}, 'payment_intent_candidate_missing'],
+    [{ payment_intent: INTENT, paymentArray: JSON.stringify({ transaction_id: INTENT }) },
+      'payment_intent_candidate_ambiguous'],
+    [{ private_customer_key: INTENT }, 'payment_intent_candidate_unallowlisted'],
+  ];
+  for (const [answer, expected] of cases) {
     const sub = sample();
     sub.answers[3].answer = answer;
     await assert.rejects(inspectSample(sub), (error) => {
-      assert.ok(!String(error).includes(INTENT));
-      assert.ok(!String(error).includes('private_customer_key'));
+      assert.equal(error.category, expected);
+      assert.equal(error.message, expected);
+      for (const privateValue of [INTENT, SID, 'private_customer_key']) {
+        assert.ok(!String(error).includes(privateValue));
+      }
       return true;
     });
-    await category(inspectSample(sub), 'payment_intent_path_unavailable');
   }
   for (const paymentArray of [INTENT, '{bad json', '[]', [{ transaction_id: INTENT }], 123]) {
     const sub = sample();
     sub.answers[3].answer = { paymentArray };
     await category(inspectSample(sub), 'paymentArray_parsing_failure');
+  }
+});
+
+test('CLI reports fixed candidate-path categories without exposing candidate values', () => {
+  const script = fileURLToPath(new URL('./jotform-payment-readonly.mjs', import.meta.url));
+  const env = {
+    ...process.env, JOTFORM_API_REGION: options.region,
+    JOTFORM_READ_API_KEY: options.apiKey, JOTFORM_INSPECTION_SUBMISSION_ID: SID,
+  };
+  const cases = [
+    [{}, 'Inspection blocked: no PaymentIntent candidate path exists.'],
+    [{ payment_intent: INTENT, paymentArray: JSON.stringify({ transaction_id: INTENT }) },
+      'Inspection blocked: multiple PaymentIntent candidate paths exist.'],
+    [{ private_customer_key: INTENT }, 'Inspection blocked: PaymentIntent candidate path is not allowlisted.'],
+  ];
+  for (const [answer, message] of cases) {
+    const submission = sample();
+    submission.answers[3].answer = answer;
+    const response = JSON.stringify({ responseCode: 200, content: submission });
+    const mock = `globalThis.fetch = async () => new Response(${JSON.stringify(response)});`;
+    const preload = `data:text/javascript,${encodeURIComponent(mock)}`;
+    const result = spawnSync(process.execPath, ['--import', preload, script], { env, encoding: 'utf8' });
+    assert.equal(result.status, 1);
+    assert.equal(result.stdout, '');
+    assert.equal(result.stderr.trim(), message);
+    for (const privateValue of [SID, INTENT, options.apiKey, 'SYNTHETIC_CUSTOMER_DATA', 'private_customer_key']) {
+      assert.ok(!(result.stdout + result.stderr).includes(privateValue));
+    }
   }
 });
 
