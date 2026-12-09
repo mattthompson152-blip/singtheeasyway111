@@ -118,10 +118,26 @@ async function terminal(dedupe, key, outcome, bookingType) {
 }
 
 export async function handleRequest(request, env, deps = {}) {
+  const url = new URL(request.url);
+  if (url.pathname === '/_diagnostics/config-presence') {
+    const secret = env.WEBHOOK_SECRET || '';
+    const authorization = request.headers.get('authorization') || '';
+    const headers = { 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' };
+    if (request.method !== 'POST' || url.search || !secret ||
+        !(await constantTimeEqual(authorization, `Bearer ${secret}`))) {
+      return new Response(null, { status: 404, headers });
+    }
+    const config = loadConfig(env);
+    return new Response(JSON.stringify({
+      jotform_api_key_present: Boolean(config.jotformApiKey),
+      ga4_api_secret_present: Boolean(config.apiSecret),
+      product_field_name_present: Boolean(config.productFieldName),
+    }), { status: 200, headers: { ...headers, 'content-type': 'application/json' } });
+  }
+
   const fetchImpl = deps.fetch || fetch;
   const config = loadConfig(env);
   const dedupe = deps.dedupe || dedupeClient(env.SUBMISSION_DEDUPE);
-  const url = new URL(request.url);
 
   if (url.pathname !== '/jotform') return json(404, { status: 'not_found' });
   if (request.method !== 'POST') return json(405, { status: 'method_not_allowed' });
