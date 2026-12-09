@@ -1,0 +1,162 @@
+# Offline attribution and revenue reporting
+
+## Status
+
+**OWNER-SUPPLIED REPOSITORY CONTENT.** This document describes an offline
+implementation only. No website deployment, Jotform change, Stripe change,
+GA4 change, Google Ads change, Worker release or advertising spend is
+authorised by this implementation.
+
+The existing website booking endpoint remains
+`https://pci.jotform.com/form/262622799830063`. General and Professional
+Enquiry routes remain separate and must not be changed or mixed into this
+revenue path.
+
+## Implemented offline components
+
+- `assets/js/attribution-source.mjs` captures only the supplied
+  `utm_source`, `utm_medium`, `utm_campaign`, `utm_content`, `utm_term`,
+  `utm_id`, `gclid`, `gbraid` and `wbraid` values.
+- It preserves the first and latest source state for a browser session using
+  `sessionStorage`; it does not create marketing cookies. It requires analytics
+  consent before source capture and requires separate marketing consent before
+  click identifiers are retained.
+- `assets/scripts/revenue-reconciliation.mjs` accepts authorised JSON imports
+  containing Jotform submission metadata and Stripe payment state. It emits a
+  privacy-safe reconciliation report and no raw customer fields.
+- `assets/scripts/test-revenue-reconciliation.mjs` uses synthetic values only.
+
+These files are not loaded by the current public HTML and do not activate
+tracking, Jotform fields or external reporting.
+
+## Existing current website attribution
+
+The current consent manager loads GA4 only after analytics consent and keeps
+advertising consent denied. `assets/js/main.js` already decorates the paid
+Jotform link with analytics consent state and consented GA4 IDs, and can add
+Google click IDs only under the existing marketing-consent branch. It does not
+currently preserve UTM parameters or document a Jotform hidden-field mapping.
+
+The existing booking link attribution does not prove Jotform or Stripe received
+its source parameters. It is website JavaScript, not evidence of Jotform saved
+configuration or GA4/Ads processed reporting.
+
+## Jotform owner-side configuration
+
+No Jotform configuration was changed. To add source continuity, the owner must
+create hidden fields only after review and use URL prefill names that match
+the approved form fields. The exact Jotform unique field IDs must be confirmed
+from the live saved form; repository code must not invent them.
+
+Required hidden-field candidates:
+
+| Candidate field | Suggested Jotform hidden-field name | Validated values |
+|---|---|---|
+| Source | `utm_source` | Exact supplied non-empty text, maximum 500 characters |
+| Medium | `utm_medium` | Exact supplied non-empty text |
+| Campaign | `utm_campaign` | Exact supplied non-empty text |
+| Content | `utm_content` | Exact supplied non-empty text |
+| Term | `utm_term` | Exact supplied non-empty text |
+| Campaign ID | `utm_id` | Exact supplied non-empty text |
+| Google click ID | `gclid` | Only with separate owner-approved marketing consent |
+| iOS Google click ID | `gbraid` | Only with separate owner-approved marketing consent |
+| iOS web click ID | `wbraid` | Only with separate owner-approved marketing consent |
+| Booking-session source | `booking_session_source` | One repository classifier value |
+
+Owner-side checks:
+
+1. Add hidden fields in Jotform's form builder, save and publish the paid form.
+2. Record each field's unique Jotform field ID and confirm URL prefill syntax.
+3. Preserve `bookingOptions`, amount, PaymentIntent, Stripe control,
+   notifications, conditional logic and existing redirect behaviour.
+4. Test desktop and mobile without adding a test payment or changing prices.
+5. Verify hidden values survive only to the Jotform submission, with no
+   personal data in the source fields.
+6. Verify whether Jotform still exposes the existing PaymentIntent in
+   `paymentArray.transactionid`; the repository mapping is unchanged.
+
+## Reconciliation
+
+The deterministic match key is Jotform `submission_id` to one exact Stripe
+PaymentIntent. Customer name is never used as a match key.
+
+A row is included only when:
+
+- submission and PaymentIntent IDs are unique;
+- the selected service matches the known expected amount;
+- Jotform and Stripe currency are GBP;
+- Stripe status is `succeeded`;
+- captured and received amounts equal the expected minor-unit amount;
+- no dispute or full refund excludes the transaction;
+- no conflicting evidence remains.
+
+The report separately records:
+
+- submission received;
+- payment created/pending/failed/cancelled;
+- captured/succeeded;
+- partial or full refund;
+- dispute;
+- unmatched Jotform or Stripe record;
+- duplicate submission or PaymentIntent;
+- missing source;
+- ambiguous source;
+- amount/currency/service mismatch.
+
+Refunded test payments are never customer revenue. Fees and refunds remain
+unknown unless a verified balance-transaction or Stripe fee import supplies
+them.
+
+## Attribution model
+
+The report distinguishes:
+
+- first known source;
+- latest known non-direct source;
+- booking-session source;
+- unknown or unattributed.
+
+These are a booking reconciliation model, not a claim to replicate GA4 or
+Google Ads attribution. A visitor found on TikTok and later arriving from
+Google is assigned by the separately defined booking-session and source rules;
+it must not be counted as revenue in both platforms.
+
+## Revenue views
+
+The reconciliation JSON provides platform, campaign, service and weekly
+summary objects, one transaction view and one exceptions view. Marketing spend
+is unknown unless a normalised spend import is supplied.
+
+No visitor, enquiry, booking-start or paid-booking count is fabricated. Synthetic
+fixtures must remain explicitly labelled and never presented as business
+performance.
+
+## Google Ads
+
+The existing campaign pack remains NOT READY and the original campaign is
+deleted. The principal proposed conversion remains a verified
+`consultation_booking_complete` or demonstrably filtered and independently
+verified paid Consultation conversion. `booking_complete`, `generate_lead`,
+clicks, page views and thank-you visits remain secondary or excluded.
+
+No campaign, goal, budget, bidding or billing change is included.
+
+| Scenario | Planning value | Status |
+|---|---|---|
+| Conservative test | £70 over 14 days, £5/day arithmetic average | Not approved; no enforceable total-spend ceiling is verified |
+| Proposed experiment | £1,000/month for two months, £2,000 nominal total | Not approved; no live control or budget authority exists |
+
+Daily averages are not hard caps. The exact campaign, account and billing
+controls must be verified before launch.
+
+## Owner-side verification
+
+Before relying on live reporting:
+
+1. Confirm Jotform hidden-field IDs and URL prefill behaviour.
+2. Supply a redacted Jotform export and Stripe read-only payment/refund export.
+3. Confirm the Stripe account, live mode, exact amounts and fees.
+4. Verify GA4 property/stream, consent, processed events and Ads linkage.
+5. Verify the exact paid Consultation conversion action and no duplicate import.
+6. Decide and separately authorise campaign spend and an enforceable total
+   expenditure control.
