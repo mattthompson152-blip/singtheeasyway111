@@ -23,11 +23,16 @@ VERSION = "79ba520c-0000-4000-8000-000000000000"
 def fixture():
     bindings = [{"name": name, "type": "secret_text"} for name in preflight.SECRET_NAMES]
     bindings += [{"name": name, "type": "plain_text", "text": value} for name, value in config["vars"].items()]
+    runtime_values = {
+        "STRIPE_VERIFIER_ENABLED": "true",
+        "STRIPE_EXPECTED_LIVEMODE": "true",
+        "STRIPE_EXPECTED_ACCOUNT_ID": "acct_synthetic",
+        "STRIPE_ACCOUNT_SCOPE_CONFIRMED": "true",
+    }
     bindings += [
-        {"name": "STRIPE_VERIFIER_ENABLED", "type": "plain_text", "text": "true"},
-        {"name": "STRIPE_EXPECTED_LIVEMODE", "type": "plain_text", "text": "true"},
-        {"name": "STRIPE_EXPECTED_ACCOUNT_ID", "type": "plain_text", "text": "acct_synthetic"},
-        {"name": "STRIPE_ACCOUNT_SCOPE_CONFIRMED", "type": "plain_text", "text": "true"},
+        {"name": name, "type": "plain_text", "text": value}
+        for name, value in runtime_values.items()
+        if name not in config["vars"]
     ]
     bindings += [{"name": "SUBMISSION_DEDUPE", "type": "durable_object_namespace", "class_name": "SubmissionDedupe"}]
     return {

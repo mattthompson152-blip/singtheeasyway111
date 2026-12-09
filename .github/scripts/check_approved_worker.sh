@@ -17,8 +17,9 @@ if git diff --quiet "$baseline" "$ref" -- worker \
   exit 0
 fi
 
-# This is the exact combined mapping, verifier and preservation diagnostic
-# source set reviewed in PR #58. Every changed Worker path is pinned by blob and mode.
+# This is the exact combined mapping, verifier, preservation diagnostic, and
+# runtime configuration source set reviewed in PR #58 and its follow-up.
+# Every changed Worker path is pinned by blob and mode.
 approved_verifier_file() {
   test "$(git ls-tree "$ref" -- "$1")" = "$(printf '100644 blob %s\t%s' "$2" "$1")"
 }
@@ -29,6 +30,7 @@ if git diff --quiet "$baseline" "$ref" -- worker \
     ':(exclude)worker/src/index.js' \
     ':(exclude)worker/src/payment.js' \
     ':(exclude)worker/src/stripe.js' \
+    ':(exclude)worker/wrangler.toml' \
     ':(exclude)worker/test/helpers.js' \
     ':(exclude)worker/test/stripe.test.js' \
     ':(exclude)worker/test/worker.test.js' &&
@@ -38,6 +40,7 @@ if git diff --quiet "$baseline" "$ref" -- worker \
   approved_verifier_file worker/src/index.js fdc8414e1383d1971b58aa676c56727b7c88ef23 &&
   approved_verifier_file worker/src/payment.js f59d7409fe51cff4d33670e9be752c89e2218e93 &&
   approved_verifier_file worker/src/stripe.js 00f763e9c720513e683faeb03e45a67b349454ad &&
+  approved_verifier_file worker/wrangler.toml 9c8436ca850e681cbe8661b41da4251c36920368 &&
   approved_verifier_file worker/test/helpers.js 4324ab6ad59f5d079138f33c60c847a8fef59734 &&
   approved_verifier_file worker/test/stripe.test.js bf5fa6de2e80ad5f596e7979f2985062781fbcab &&
   approved_verifier_file worker/test/worker.test.js 7e86ffcb6fbbd070bb3ec48a6ed3d69724f0544a; then
