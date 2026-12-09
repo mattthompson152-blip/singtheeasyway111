@@ -10,7 +10,20 @@ if git diff --quiet "$baseline" "$ref" -- worker; then
 fi
 
 # These are the exact reviewed mapping and test blobs from PR #51.
+if git diff --quiet "$baseline" "$ref" -- worker \
+    ':(exclude)worker/src/config.js' ':(exclude)worker/test/worker.test.js' &&
+  test "$(git rev-parse "$ref:worker/src/config.js")" = c917a7aa867f129e6668fe72b3d9794ed3751b61 &&
+  test "$(git rev-parse "$ref:worker/test/worker.test.js")" = c749a96c1150e5aa8b3e586489599f2cf71147ce; then
+  exit 0
+fi
+
+# These are the exact reviewed configuration-presence diagnostic blobs.
 git diff --quiet "$baseline" "$ref" -- worker \
-  ':(exclude)worker/src/config.js' ':(exclude)worker/test/worker.test.js'
-test "$(git rev-parse "$ref:worker/src/config.js")" = c917a7aa867f129e6668fe72b3d9794ed3751b61
-test "$(git rev-parse "$ref:worker/test/worker.test.js")" = c749a96c1150e5aa8b3e586489599f2cf71147ce
+  ':(exclude)worker/src/index.js' ':(exclude)worker/test/worker.test.js' \
+  ':(exclude)worker/CONFIG_PRESENCE_DIAGNOSTIC.md'
+approved_diagnostic_file() {
+  test "$(git ls-tree "$ref" -- "$1")" = "$(printf '100644 blob %s\t%s' "$2" "$1")"
+}
+approved_diagnostic_file worker/src/index.js 77cb3e8bb142f915a2dde094283e95dbbf1213e4
+approved_diagnostic_file worker/test/worker.test.js b3efd752fe042b20cac109b8ac151e3b54369d18
+approved_diagnostic_file worker/CONFIG_PRESENCE_DIAGNOSTIC.md efb24a0df53d96709c2a5b2ffb58c2d97352a965
