@@ -24,12 +24,23 @@ function paymentIntentPath(answer, fieldKey) {
   function visit(value, path, safe, depth, key) {
     if (++visited > 2000 || depth > 12) throw new Error('shape');
     if (typeof value === 'string') {
+      if (key === 'paymentArray') {
+        let parsed;
+        try {
+          parsed = JSON.parse(value);
+        } catch {
+          throw new Error('shape');
+        }
+        if (!object(parsed)) throw new Error('shape');
+        visit(parsed, `JSON.parse(${path})`, safe, depth + 1);
+        return;
+      }
       if (INTENT.test(value)) {
         found.push({ path, safe });
         return;
       }
       const trimmed = value.trim();
-      if (key === 'paymentArray' || trimmed.startsWith('{') || trimmed.startsWith('[')) {
+      if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
         let parsed;
         try {
           parsed = JSON.parse(value);
@@ -42,6 +53,7 @@ function paymentIntentPath(answer, fieldKey) {
       return;
     }
     if (Array.isArray(value)) {
+      if (key === 'paymentArray') throw new Error('shape');
       value.forEach((entry, index) => visit(entry, `${path}[${index}]`, safe, depth + 1));
     } else if (object(value)) {
       for (const [name, entry] of Object.entries(value)) {

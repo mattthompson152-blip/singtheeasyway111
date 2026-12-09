@@ -82,7 +82,10 @@ test('rejects wrong submission or form and missing or ambiguous payment fields',
 test('rejects missing, malformed, ambiguous or unsafe paths without returning values', async () => {
   for (const answer of [
     {},
+    { paymentArray: INTENT },
     { paymentArray: '{bad json' },
+    { paymentArray: '[]' },
+    { paymentArray: [{ transaction_id: INTENT }] },
     { paymentArray: 123 },
     { paymentArray: JSON.stringify({ transaction_id: 'pi_x_secret_not_an_intent' }) },
     { payment_intent: INTENT, paymentArray: JSON.stringify({ transaction_id: INTENT }) },
