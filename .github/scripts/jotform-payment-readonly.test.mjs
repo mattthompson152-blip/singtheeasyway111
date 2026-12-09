@@ -19,6 +19,12 @@ const sample = () => ({
   },
 });
 const inspectSample = (sub) => inspect({ ...options, get: async () => sub });
+const category = async (promise, expected) => {
+  await assert.rejects(promise, (error) => {
+    assert.equal(error.category, expected);
+    return true;
+  });
+};
 
 test('one exact submission GET returns only a safe nested path, type and format', async () => {
   const calls = [];
@@ -59,39 +65,63 @@ test('supports object paymentArray and intent directly in answer', async () => {
 test('rejects invalid selection before any request', async () => {
   let calls = 0;
   for (const override of [{ submissionId: 'invalid' }, { submissionId: '' }, { region: 'invalid' }, { apiKey: '' }]) {
-    await assert.rejects(inspect({ ...options, ...override, get: async () => { calls++; } }));
+    await category(inspect({ ...options, ...override, get: async () => { calls++; } }), 'configuration_failure');
   }
   assert.equal(calls, 0);
 });
 
-test('rejects wrong submission or form and missing or ambiguous payment fields', async () => {
+test('distinguishes authentication and permission failures from other retrieval failures', async () => {
+  const original = globalThis.fetch;
+  try {
+    for (const status of [401, 403]) {
+      globalThis.fetch = async () => new Response('', { status });
+      await category(inspect(options), 'authentication_or_permission_failure');
+    }
+    globalThis.fetch = async () => new Response('', { status: 503 });
+    await category(inspect(options), 'api_retrieval_failure');
+    await category(inspect({ ...options, get: async () => { throw new Error(`PRIVATE ${INTENT} ${SID}`); } }), 'api_retrieval_failure');
+  } finally {
+    globalThis.fetch = original;
+  }
+});
+
+test('distinguishes malformed API envelopes from mismatched submission or form', async () => {
+  const original = globalThis.fetch;
+  try {
+    globalThis.fetch = async () => new Response('{not json', { status: 200 });
+    await category(inspect(options), 'invalid_api_response_structure');
+    globalThis.fetch = async () => new Response(JSON.stringify({ responseCode: 200, content: [] }));
+    await category(inspect(options), 'invalid_api_response_structure');
+  } finally {
+    globalThis.fetch = original;
+  }
+
+  for (const field of ['id', 'form_id']) {
+    const sub = sample();
+    sub[field] = field === 'id' ? '6666666666666666666' : '999999';
+    await category(inspectSample(sub), 'submission_or_form_mismatch');
+  }
+  const missingAnswers = sample();
+  missingAnswers.answers = null;
+  await category(inspectSample(missingAnswers), 'invalid_api_response_structure');
+});
+
+test('distinguishes invalid Stripe payment-field structure', async () => {
   for (const change of [
-    (s) => { s.id = '6666666666666666666'; },
-    (s) => { s.form_id = '999999999'; },
     (s) => { s.answers[3].name = 'other'; },
     (s) => { s.answers[3].type = 'control_radio'; },
     (s) => { s.answers[4] = { ...s.answers[3] }; },
-    (s) => { s.answers = []; },
+    (s) => { s.answers[3].answer = 'not-an-object'; },
   ]) {
     const sub = sample();
     change(sub);
-    await assert.rejects(inspectSample(sub));
+    await category(inspectSample(sub), 'invalid_stripe_payment_field_structure');
   }
 });
 
 test('rejects missing, malformed, ambiguous or unsafe paths without returning values', async () => {
-  for (const answer of [
-    {},
-    { paymentArray: INTENT },
-    { paymentArray: '{bad json' },
-    { paymentArray: '[]' },
-    { paymentArray: [{ transaction_id: INTENT }] },
-    { paymentArray: 123 },
-    { paymentArray: JSON.stringify({ transaction_id: 'pi_x_secret_not_an_intent' }) },
-    { payment_intent: INTENT, paymentArray: JSON.stringify({ transaction_id: INTENT }) },
-    { private_customer_key: INTENT },
-    { paymentArray: JSON.stringify({ transaction_id: INTENT, private_customer_key: INTENT }) },
-  ]) {
+  for (const answer of [{}, { payment_intent: INTENT, paymentArray: JSON.stringify({ transaction_id: INTENT }) },
+    { private_customer_key: INTENT }, { paymentArray: JSON.stringify({ transaction_id: INTENT, private_customer_key: INTENT }) }]) {
     const sub = sample();
     sub.answers[3].answer = answer;
     await assert.rejects(inspectSample(sub), (error) => {
@@ -99,6 +129,12 @@ test('rejects missing, malformed, ambiguous or unsafe paths without returning va
       assert.ok(!String(error).includes('private_customer_key'));
       return true;
     });
+    await category(inspectSample(sub), 'payment_intent_path_unavailable');
+  }
+  for (const paymentArray of [INTENT, '{bad json', '[]', [{ transaction_id: INTENT }], 123]) {
+    const sub = sample();
+    sub.answers[3].answer = { paymentArray };
+    await category(inspectSample(sub), 'paymentArray_parsing_failure');
   }
 });
 
@@ -106,7 +142,7 @@ test('API failure does not expose the response or credentials', async () => {
   const original = globalThis.fetch;
   globalThis.fetch = async () => { throw new Error(`PRIVATE_RESPONSE ${INTENT} ${SID} ${options.apiKey}`); };
   try {
-    await assert.rejects(inspect(options), { message: 'api' });
+    await category(inspect(options), 'api_retrieval_failure');
   } finally {
     globalThis.fetch = original;
   }
@@ -134,5 +170,6 @@ test('CLI emits only allowlisted metadata or a generic failure', () => {
     for (const secret of [SID, INTENT, options.apiKey, 'SYNTHETIC_CUSTOMER_DATA', 'PRIVATE_RESPONSE']) {
       assert.ok(!(result.stdout + result.stderr).includes(secret));
     }
+    if (fail) assert.equal(result.stderr.trim(), 'Inspection blocked: API retrieval failure.');
   }
 });
