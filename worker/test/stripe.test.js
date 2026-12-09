@@ -30,6 +30,7 @@ function paymentIntent(input = request, overrides = {}) {
     amount,
     amount_captured: amount,
     amount_refunded: 0,
+    metadata: { submissionID: input.submissionId },
     captured: true,
     paid: true,
     refunded: false,
@@ -120,8 +121,9 @@ test('rejects missing credentials, disabled configuration, invalid key mode and 
 test('requires a valid PaymentIntent and exact Jotform submission metadata match', async () => {
   const cases = [
     [paymentIntent(request, { id: 'pi_DifferentPayment123' }), STRIPE_FAILURE.UNEXPECTED_RESPONSE],
-    [paymentIntent(request, { metadata: {} }), STRIPE_FAILURE.SUBMISSION_MISMATCH],
-    [paymentIntent(request, { metadata: { submissionID: '5555555555555555554' } }), STRIPE_FAILURE.SUBMISSION_MISMATCH],
+    [paymentIntent(request, { metadata: {}, latest_charge: { ...paymentIntent().latest_charge, metadata: {} } }), STRIPE_FAILURE.SUBMISSION_MISMATCH],
+    [paymentIntent(request, { metadata: { submissionID: '5555555555555555554' } }), STRIPE_FAILURE.PAYMENT_IDENTITY_CONFLICT],
+    [paymentIntent(request, { latest_charge: { ...paymentIntent().latest_charge, metadata: { submissionID: '5555555555555555554' } } }), STRIPE_FAILURE.PAYMENT_IDENTITY_CONFLICT],
     [paymentIntent(request, { metadata: { submissionID: request.submissionId, submission_id: 'other' } }), STRIPE_FAILURE.PAYMENT_IDENTITY_CONFLICT],
     [paymentIntent(request, { metadata: { submissionID: request.submissionId, accountID: 'acct_other' } }), STRIPE_FAILURE.ACCOUNT_SCOPE_MISMATCH],
     [paymentIntent(request, { on_behalf_of: 'acct_connected' }), STRIPE_FAILURE.ACCOUNT_SCOPE_MISMATCH],
@@ -130,6 +132,22 @@ test('requires a valid PaymentIntent and exact Jotform submission metadata match
     const { result } = await verify({ intent });
     assert.equal(result, expected);
   }
+});
+
+test('accepts exact submission metadata from either linked Stripe object but rejects missing evidence', async () => {
+  const chargeOnly = paymentIntent(request, { metadata: {} });
+  assert.equal((await verify({ intent: chargeOnly })).result, true);
+
+  const intentOnly = paymentIntent(request, {
+    latest_charge: { ...paymentIntent().latest_charge, metadata: {} },
+  });
+  assert.equal((await verify({ intent: intentOnly })).result, true);
+
+  const missing = paymentIntent(request, {
+    metadata: {},
+    latest_charge: { ...paymentIntent().latest_charge, metadata: {} },
+  });
+  assert.equal((await verify({ intent: missing })).result, STRIPE_FAILURE.SUBMISSION_MISMATCH);
 });
 
 test('rejects invalid service, amount, currency and PaymentIntent input', async () => {
@@ -289,7 +307,7 @@ test('returns only fixed categories and never serializes identifiers or Stripe r
   });
   const { result, calls } = await verify({ intent: sensitiveResponse });
   const output = JSON.stringify(result);
-  assert.equal(result, STRIPE_FAILURE.SUBMISSION_MISMATCH);
+  assert.equal(result, STRIPE_FAILURE.PAYMENT_IDENTITY_CONFLICT);
   assert.ok(!output.includes(request.paymentIntentId));
   assert.ok(!output.includes(request.submissionId));
   assert.ok(!output.includes('private customer error'));

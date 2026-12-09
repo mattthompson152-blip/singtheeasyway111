@@ -154,20 +154,6 @@ function hasUnexpectedConnectContext(value) {
     .some((key) => value[key] !== undefined && value[key] !== null);
 }
 
-function metadataSubmissionMatches(metadata, submissionId) {
-  if (!metadata || typeof metadata !== 'object' || Array.isArray(metadata) ||
-      metadata.submissionID !== submissionId) {
-    return STRIPE_FAILURE.SUBMISSION_MISMATCH;
-  }
-  for (const [key, value] of Object.entries(metadata)) {
-    if (key.toLowerCase().replace(/[^a-z]/g, '') === 'submissionid' &&
-        value !== submissionId) {
-      return STRIPE_FAILURE.PAYMENT_IDENTITY_CONFLICT;
-    }
-  }
-  return null;
-}
-
 function validatePaymentIntent(intent, request, config) {
   if (!intent || typeof intent !== 'object' || Array.isArray(intent) ||
       intent.object !== 'payment_intent' || intent.id !== request.paymentIntentId) {
@@ -175,15 +161,6 @@ function validatePaymentIntent(intent, request, config) {
   }
   if (intent.livemode !== config.expectedLiveMode) return STRIPE_FAILURE.ENVIRONMENT_MISMATCH;
   if (hasUnexpectedConnectContext(intent)) return STRIPE_FAILURE.ACCOUNT_SCOPE_MISMATCH;
-
-  const metadataFailure = metadataSubmissionMatches(intent.metadata, request.submissionId);
-  if (metadataFailure) return metadataFailure;
-  for (const [key, value] of Object.entries(intent.metadata)) {
-    if (key.toLowerCase().replace(/[^a-z]/g, '') === 'accountid' &&
-        value !== config.expectedAccountId) {
-      return STRIPE_FAILURE.ACCOUNT_SCOPE_MISMATCH;
-    }
-  }
 
   if (intent.status !== 'succeeded') {
     if (intent.status === 'requires_action') return STRIPE_FAILURE.PAYMENT_REQUIRES_ACTION;
@@ -213,6 +190,23 @@ function validatePaymentIntent(intent, request, config) {
   if (idOf(charge.payment_intent) !== request.paymentIntentId) {
     return STRIPE_FAILURE.PAYMENT_IDENTITY_CONFLICT;
   }
+  let hasExactSubmissionId = false;
+  for (const metadata of [intent.metadata, charge.metadata]) {
+    if (metadata === undefined || metadata === null) continue;
+    if (typeof metadata !== 'object' || Array.isArray(metadata)) {
+      return STRIPE_FAILURE.UNEXPECTED_RESPONSE;
+    }
+    for (const [key, value] of Object.entries(metadata)) {
+      const normalizedKey = key.toLowerCase().replace(/[^a-z]/g, '');
+      if (normalizedKey === 'submissionid') {
+        if (value !== request.submissionId) return STRIPE_FAILURE.PAYMENT_IDENTITY_CONFLICT;
+        if (key === 'submissionID') hasExactSubmissionId = true;
+      } else if (normalizedKey === 'accountid' && value !== config.expectedAccountId) {
+        return STRIPE_FAILURE.ACCOUNT_SCOPE_MISMATCH;
+      }
+    }
+  }
+  if (!hasExactSubmissionId) return STRIPE_FAILURE.SUBMISSION_MISMATCH;
   if (charge.currency !== 'gbp') return STRIPE_FAILURE.CURRENCY_MISMATCH;
   if (charge.amount !== request.amountMinor) return STRIPE_FAILURE.AMOUNT_MISMATCH;
   if (!Number.isSafeInteger(charge.amount_captured) || charge.amount_captured < 0 ||

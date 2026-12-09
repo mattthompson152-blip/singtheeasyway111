@@ -275,11 +275,12 @@ test('real adapter integration validates Stripe evidence before guarded GA4 disp
     amount_received: 2500,
     amount_capturable: 0,
     currency: 'gbp',
-    metadata: { submissionID: SID },
+    metadata: {},
     latest_charge: {
       object: 'charge',
       id: 'ch_Synthetic12345',
       payment_intent: PAYMENT_INTENT_ID,
+      metadata: { submissionID: SID },
       status: 'succeeded',
       currency: 'gbp',
       amount: 2500,

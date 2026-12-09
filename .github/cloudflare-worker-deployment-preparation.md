@@ -50,10 +50,13 @@ prefer a two-stage, version-based release over an immediate `wrangler deploy`:
    --no-upload-source-maps`. Compare its bundle to the approved diagnostic.
    This is a local build, not a preservation proof. On 8 December 2026 its
    bundle matched the corresponding diagnostic `deploy --dry-run` byte for
-   byte; repeat after any source or toolchain change. The preflight accepts
-   the original diagnostic or the exact mapping and test blobs reviewed in
-   PR #51; any other Worker change remains blocked. Passing this source check
-   is not approval to deploy either version.
+   byte; repeat after any source or toolchain change. The guard accepts the
+   original diagnostic and the exact mapping source reviewed in PR #51. PR
+   #58 proposes an additional exact blob-and-mode allowlist for the combined
+   mapping, Stripe-verifier, and diagnostic Worker source set; every other
+   changed Worker path or altered blob remains blocked. The allowlist only
+   recognizes that exact reviewed source set. Passing this source check is
+   not approval to deploy any version.
 3. Only with explicit authority for an upload, use
    `wrangler versions upload --keep-vars --strict --no-upload-source-maps`
    to create an inactive version. Upload itself is a Cloudflare write, even
