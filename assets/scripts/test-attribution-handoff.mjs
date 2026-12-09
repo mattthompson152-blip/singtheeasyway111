@@ -14,7 +14,8 @@ const booking = 'https://pci.jotform.com/form/262622799830063';
 const params = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'utm_id'];
 const ids = ['gclid', 'gbraid', 'wbraid'];
 
-async function page({ search = '', consent = { analytics: true, marketing: false }, stored, href = booking } = {}) {
+async function page({ search = '', consent = { analytics: true, marketing: false }, stored, href = booking,
+  enabled = true, gets = [] } = {}) {
   const dom = new JSDOM(`<head><script type="module" src="/assets/js/attribution-source.mjs"></script></head><body>
     <button id="mobileMenuToggle" aria-expanded="false">Menu</button>
     <nav id="mainNav"><a id="booking" href="${href}">Book</a></nav>
@@ -25,17 +26,29 @@ async function page({ search = '', consent = { analytics: true, marketing: false
   });
   const w = dom.window;
   const events = [];
-  w.gtag = (...args) => { if (args[0] === 'event') events.push(args); };
+  w.gtag = (...args) => {
+    if (args[0] === 'event') events.push(args);
+    if (args[0] === 'get') gets.push(args);
+  };
   w.gaScriptLoaded = true;
   w.testAttributionModule = attribution;
   if (consent) w.document.cookie = 'SingTheEasyWay_Consent=' + encodeURIComponent(JSON.stringify(consent)) + ';path=/';
   if (stored) w.sessionStorage.setItem('singtheeasyway_attribution', stored);
-  w.eval(main);
+  w.eval(enabled ? main.replace('var BOOKING_ATTRIBUTION_ENABLED = false;', 'var BOOKING_ATTRIBUTION_ENABLED = true;') : main);
   w.eval(consentScript);
   await new Promise((resolve) => w.document.addEventListener('DOMContentLoaded', resolve, { once: true }));
   await Promise.resolve();
   return { w, link: w.document.getElementById('booking'), events };
 }
+
+test('new campaign handoff is disabled until the consent basis is approved', async () => {
+  const p = await page({ enabled: false, search: '?utm_source=google&utm_campaign=search&gclid=synthetic123456' });
+  assert.equal(p.w.sessionStorage.getItem('singtheeasyway_attribution'), null);
+  const result = interact(p);
+  for (const name of [...params, ...ids]) assert.equal(result.searchParams.has(name), false);
+  assert.equal(result.origin + result.pathname, booking);
+  p.w.close();
+});
 
 test('eligible pages load the module before main; thank-you pages are untouched', () => {
   const root = new URL('../../', import.meta.url);
@@ -89,6 +102,13 @@ test('direct and missing source do not fabricate fields', async () => {
   p.w.close();
 });
 
+test('ambiguous Google and incomplete campaign tags are not classified as organic or direct', () => {
+  assert.equal(attribution.classifySource({ utm_source: 'google' }).platform, 'unknown');
+  assert.equal(attribution.classifySource({ utm_source: 'google', utm_medium: 'display' }).platform, 'unknown');
+  assert.equal(attribution.classifySource({ utm_campaign: 'campaign' }).platform, 'unknown');
+  assert.equal(attribution.mergeBookingSource(null, {}, '', true).platform, 'unknown');
+});
+
 test('first source persists, latest replaces a campaign, and direct navigation retains latest', async () => {
   const first = await page({ search: '?utm_source=tiktok&utm_medium=social&utm_campaign=first' });
   const a = first.w.sessionStorage.getItem('singtheeasyway_attribution');
@@ -130,6 +150,23 @@ test('consent denial and withdrawal clear stored and decorated attribution', asy
   p.w.close();
 });
 
+test('withdrawal clears cached GA identifiers and rejects callbacks from before withdrawal', async () => {
+  const gets = [];
+  const p = await page({ gets, enabled: false });
+  const initial = gets.slice();
+  for (const request of initial) {
+    if (request[2] === 'client_id') request[3]('1234567890.1700000000');
+  }
+  assert.equal(interact(p).searchParams.get('ga_client_id'), '1234567890.1700000000');
+  p.w.rejectAllCookies();
+  p.w.acceptAllCookies();
+  for (const request of initial) {
+    if (request[2] === 'client_id') request[3]('2222222222.1800000000');
+  }
+  assert.equal(interact(p).searchParams.has('ga_client_id'), false);
+  p.w.close();
+});
+
 test('click identifiers require both consents; duplicate IDs are not resolved from cookies', async () => {
   const query = '?utm_source=google&utm_medium=cpc&gclid=CLICKIDENTIFIER123&gbraid=GBRAIDVALUE12345&wbraid=WBRAIDVALUE12345';
   const p = await page({ search: query });
@@ -137,19 +174,33 @@ test('click identifiers require both consents; duplicate IDs are not resolved fr
   p.w.close();
   // The current UI never grants marketing; this exercises the existing gated branch only.
   const q = await page({ search: query });
+  q.w.singTheEasyWayMarketingDenied = false;
   q.w.document.cookie = 'SingTheEasyWay_Consent=' + encodeURIComponent(JSON.stringify({ analytics: true, marketing: true })) + ';path=/';
   const result = interact(q, 'contextmenu');
   for (const id of ids) assert.equal(result.searchParams.get(id), new URLSearchParams(query).get(id));
   const saved = q.w.sessionStorage.getItem('singtheeasyway_attribution');
   const later = await page({ stored: saved, consent: { analytics: true, marketing: true } });
+  later.w.singTheEasyWayMarketingDenied = false;
+  later.w.sessionStorage.setItem('singtheeasyway_attribution', saved);
   for (const id of ids) assert.equal(interact(later).searchParams.get(id), new URLSearchParams(query).get(id));
   later.w.close();
   q.w.close();
   const r = await page({ search: '?gclid=FIRSTVALUE12345&gclid=SECONDVALUE12345' });
+  r.w.singTheEasyWayMarketingDenied = false;
   r.w.document.cookie = 'SingTheEasyWay_Consent=' + encodeURIComponent(JSON.stringify({ analytics: true, marketing: true })) + ';path=/';
   r.w.document.cookie = '_gcl_aw=GCL.123.COOKIEVALUE12345;path=/';
   assert.equal(interact(r).searchParams.has('gclid'), false);
   r.w.close();
+});
+
+test('the current consent manager denies ad identifiers even with a stale marketing cookie', async () => {
+  const p = await page({ consent: { analytics: true, marketing: true },
+    search: '?utm_source=google&gclid=CLICKIDENTIFIER123&gbraid=GBRAIDVALUE12345&wbraid=WBRAIDVALUE12345' });
+  const result = interact(p);
+  for (const id of [...ids, 'ads_consent']) assert.equal(result.searchParams.has(id), false);
+  const state = JSON.parse(p.w.sessionStorage.getItem('singtheeasyway_attribution'));
+  for (const id of ids) assert.equal(state.latest[id], undefined);
+  p.w.close();
 });
 
 test('withdrawing marketing consent removes stored click identifiers', () => {

@@ -26,21 +26,26 @@ revenue path.
   privacy-safe reconciliation report and no raw customer fields.
 - `assets/scripts/test-revenue-reconciliation.mjs` uses synthetic values only.
 
-The website's shared script loads the attribution module and connects the
-captured fields to the paid booking link. This is source-level behaviour; it
-does not establish that the change has been deployed or verified in production.
-**Release blocker:** obtain an owner/privacy review of whether the current
-analytics consent and disclosures cover retaining campaign parameters and
-passing them to Jotform with a booking. Existing consent was collected without
-this new handoff being described. Do not activate it until any required
-disclosure or renewed consent has been separately authorised and implemented.
+The website's shared script contains the paid booking handoff, but
+`BOOKING_ATTRIBUTION_ENABLED` is `false`: the new campaign capture and handoff
+are inactive. Tests exercise the prepared path with a synthetic opt-in to the
+code, not an actual visitor consent. Existing GA identifier handling is separate.
+This is source-level behaviour, not evidence of deployment or production use.
+**Activation blocker:** obtain an owner/privacy review of the consent basis for
+retaining campaign parameters, passing them to Jotform and associating them
+with submissions and payment records. Existing analytics consent was collected
+without this new handoff being described. Do not enable the handoff until
+appropriate disclosure and any required consent mechanism or renewed consent
+have been separately approved, implemented and verified. Also review the
+existing GA identifier handoff under the current disclosure.
 
 ## Existing current website attribution
 
 The current consent manager loads GA4 only after analytics consent and keeps
-advertising consent denied. `assets/js/main.js` decorates the paid Jotform
-link with supplied UTM values when analytics consent is granted, alongside
-existing consent state and validated GA4 IDs. Google click IDs are sent only
+advertising consent denied. The prepared `assets/js/main.js` path would decorate
+the paid Jotform link with supplied UTM values when analytics consent is granted;
+it is disabled pending a decision on the additional purpose. Existing consent
+state and validated GA4 IDs remain separate. Google click IDs are sent only
 under the existing separate marketing-consent branch, which the current
 consent interface does not grant. Duplicate source parameters are rejected,
 not combined. A new tagged arrival replaces the latest set rather than mixing
@@ -51,8 +56,45 @@ No organic, referral or direct values are fabricated into URL fields.
 On analytics withdrawal the session attribution is cleared and decorated
 booking links are cleaned. Eligible pages load the module before the shared
 script's DOM-ready handler; if the module fails to load, the booking link
-remains usable but UTM/session attribution may be absent. Avoid personal
-information in campaign parameters.
+remains usable but UTM/session attribution may be absent. URL campaign values
+are untrusted and may contain personal data; review safeguards and campaign
+tagging practices before enabling, and do not put personal information in
+campaign parameters.
+
+## Proposed disclosure for review only
+
+The following is not approved legal wording or a substitute for an informed
+consent decision. It must not be published until reviewed against the final
+consent controls and actual Jotform and payment-record practices:
+
+**Consent interface:** “Booking-source analysis is optional. If you agree, we
+use campaign details from the link you followed to understand which sources
+lead to bookings and revenue. We temporarily store those details in this
+browser tab and pass them to our Jotform booking form, where they can be
+associated with your submission. You can book without agreeing. See our Privacy
+Policy for details.”
+
+**Privacy policy:** “With your permission for booking-source analysis, we may
+use campaign parameters supplied in the link you followed, such as source,
+medium and campaign. We store the first and most recent available values in
+your browser's session storage and pass the most recent available values to
+Jotform when you open the paid booking form. If you submit the form, these
+values may be associated with that submission and used with verified payment
+records to understand bookings and revenue by source. They are optional and
+not needed to make a booking. You can withdraw permission using the applicable
+settings; withdrawal clears the website's session attribution but does not
+automatically erase information already submitted to Jotform. Provider
+retention and deletion depend on their systems; contact us with a request
+about your information. Advertising click identifiers require separate
+permission and are not enabled by the current consent interface.”
+
+The proposed interface would need a real choice, accurate settings and a
+reviewed approach to existing consent records before enabling this feature.
+The booking form, GA analytics identifiers and any future advertising
+identifiers have distinct purposes and must not be described as necessary
+booking data. Enquiry routes are not decorated by this implementation, so
+enquiry-by-source measurement needs separate design and privacy review; the
+proposed wording does not claim that it already exists.
 
 The existing booking link attribution does not prove Jotform or Stripe received
 its source parameters. It is website JavaScript, not evidence of Jotform saved

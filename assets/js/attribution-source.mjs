@@ -31,6 +31,7 @@ export function classifySource(captured, referrer = '') {
   const source = String(captured.utm_source || '').trim().toLowerCase();
   const medium = String(captured.utm_medium || '').trim().toLowerCase();
   if (!source && !medium) {
+    if (Object.keys(captured).length) return { platform: 'unknown', medium: 'unknown', confidence: 'low' };
     if (!referrer) return { platform: 'direct', medium: 'none', confidence: 'medium' };
     try {
       const host = new URL(referrer).hostname.replace(/^www\./, '').toLowerCase();
@@ -47,7 +48,7 @@ export function classifySource(captured, referrer = '') {
   if (source === 'google' && ['cpc', 'ppc', 'paid'].includes(medium)) {
     return { platform: 'google_ads', medium, confidence: 'high' };
   }
-  if (source === 'google') return { platform: 'google_organic', medium: medium || 'organic', confidence: 'medium' };
+  if (source === 'google' && medium === 'organic') return { platform: 'google_organic', medium, confidence: 'medium' };
   if (source === 'tiktok') return { platform: 'tiktok', medium: medium || 'referral', confidence: 'medium' };
   if (source === 'instagram') return { platform: 'instagram', medium: medium || 'referral', confidence: 'medium' };
   if (source === 'facebook') return { platform: 'facebook', medium: medium || 'referral', confidence: 'medium' };
@@ -55,11 +56,14 @@ export function classifySource(captured, referrer = '') {
   if (['email', 'newsletter'].includes(source) || medium === 'email') {
     return { platform: 'email', medium: medium || 'email', confidence: 'medium' };
   }
+  if (source === 'google') return { platform: 'unknown', medium: medium || 'unknown', confidence: 'low' };
   return { platform: source, medium: medium || 'unknown', confidence: 'low' };
 }
 
 export function mergeBookingSource(existing, captured, referrer, hasSourceParams = Object.keys(captured).length > 0) {
-  const classification = classifySource(captured, referrer);
+  const classification = hasSourceParams && !Object.keys(captured).length
+    ? { platform: 'unknown', medium: 'unknown', confidence: 'low' }
+    : classifySource(captured, referrer);
   const latest = hasSourceParams ? { ...captured } : { ...existing?.latest };
   const first = existing?.first && Object.keys(existing.first).length
     ? existing.first
@@ -116,9 +120,10 @@ export function initAttributionCapture(browser = {}) {
 
   const supplied = captureSourceParams(win.location?.search || '');
   const query = new URLSearchParams(win.location?.search || '');
+  const marketingAllowed = consent.marketing === true && win.singTheEasyWayMarketingDenied !== true;
   const hasSourceParams = SOURCE_PARAMS.some((name) =>
-    query.has(name) && (name.startsWith('utm_') || consent.marketing === true));
-  if (consent.marketing !== true) {
+    query.has(name) && (name.startsWith('utm_') || marketingAllowed));
+  if (!marketingAllowed) {
     delete supplied.gclid;
     delete supplied.gbraid;
     delete supplied.wbraid;
@@ -131,7 +136,7 @@ export function initAttributionCapture(browser = {}) {
     console.warn('Saved attribution could not be read.');
     existing = {};
   }
-  if (consent.marketing !== true) {
+  if (!marketingAllowed) {
     let removedClickId = false;
     for (const source of [existing.first, existing.latest]) {
       if (source && typeof source === 'object') {

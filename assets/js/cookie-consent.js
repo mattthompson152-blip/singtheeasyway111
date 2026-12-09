@@ -5,7 +5,8 @@
 
 (function() {
     'use strict';
-    
+    window.singTheEasyWayMarketingDenied = true;
+
     // Cookie names
     const CONSENT_COOKIE = 'SingTheEasyWay_Consent';
     const ANALYTICS_COOKIE = 'SingTheEasyWay_Analytics';

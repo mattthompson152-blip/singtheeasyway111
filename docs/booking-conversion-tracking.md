@@ -1,16 +1,17 @@
 # Booking conversion tracking and Consultation-only conversion
 
-**Status: Consultation-only event implemented and tested on an unmerged branch; NOT merged, deployed, or verified in production.** The existing `booking_complete` behavior remains the all-service paid event. Production Worker state and GA4 processing/attribution remain unverified. This document is technical reference, not authorization to modify production.
+**Status: Consultation-only event implemented, tested and merged in source; NOT deployed or verified in production.** The existing `booking_complete` behavior remains the all-service paid event. Production Worker state and GA4 processing/attribution remain unverified. This document is technical reference, not authorization to modify production.
 
 ## Offline source-to-revenue implementation
 
 The repository contains consent-aware source capture and synthetic-tested
 payment reconciliation utilities:
 
-- `assets/js/attribution-source.mjs` is loaded by the eligible website pages
-  in this source change. It captures supported UTM parameters only after
-  analytics consent, with click identifiers additionally gated by marketing
-  consent. Deployment and Jotform submission persistence are not verified.
+- `assets/js/attribution-source.mjs` is included by eligible pages, but the
+  new source capture and Jotform campaign handoff are disabled pending privacy
+  review and an appropriate consent decision. The prepared path additionally
+  gates click identifiers on marketing consent. Deployment and Jotform
+  submission persistence are not verified.
 - `assets/scripts/revenue-reconciliation.mjs` is a repeatable offline importer.
 - `assets/scripts/test-revenue-reconciliation.mjs` uses synthetic identifiers.
 
@@ -28,7 +29,7 @@ The repo root has a `CNAME` (`singtheeasyway.com`) and no `wrangler.toml`, `netl
 
 1. Visitor clicks a booking link to `https://pci.jotform.com/form/262622799830063`. `assets/js/main.js` rewrites the link's `href` at `mousedown`/`touchstart`/`keydown`/`contextmenu`/`click` (capture) so new-tab and middle-click carry the parameters too.
    - Without analytics consent, no captured attribution is sent; previously decorated fields are removed.
-   - Analytics consent permits the latest supplied UTM values and session-local first/latest source storage. With gtag loaded, `analytics_consent=1`, `ga_client_id`, `ga_session_id`, `ga_session_number` use the official `gtag('get', 'G-72QBZSZZBP', ...)` API when available, otherwise validated `_ga` and `_ga_72QBZSZZBP` cookies. Links are built synchronously; async `gtag` callbacks only refresh the cache.
+   - The new UTM handoff and session source storage are disabled pending an appropriate consent decision. With analytics consent and gtag loaded, existing `analytics_consent=1`, `ga_client_id`, `ga_session_id`, `ga_session_number` use the official `gtag('get', 'G-72QBZSZZBP', ...)` API when available, otherwise validated `_ga` and `_ga_72QBZSZZBP` cookies. Links are built synchronously; async `gtag` callbacks only refresh the cache.
    - Advertising (marketing) consent additionally permits `ads_consent=1` and valid `gclid` / `gbraid` / `wbraid` from the URL, session attribution or eligible Google cookies. The current consent interface does not grant marketing consent.
    - Campaign values come from the landing URL; do not include personal or appointment information in them.
 2. Jotform pre-fills hidden fields from the URL parameters. The visible form, payment flow and the parameter-free redirect to `/thank-you.html` are unchanged.
