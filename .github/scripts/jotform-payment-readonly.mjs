@@ -11,27 +11,59 @@ const PATH_KEYS = new Set([
   'transaction', 'transaction_id', 'transactionId', 'transactionID',
   'id', 'data', 'details', 'response', 'result', 'gateway', 'charge',
 ]);
+const FAILURE = Object.freeze({
+  CONFIGURATION: 'configuration_failure',
+  AUTHORIZATION: 'authentication_or_permission_failure',
+  API_RETRIEVAL: 'api_retrieval_failure',
+  RESPONSE_STRUCTURE: 'invalid_api_response_structure',
+  SUBMISSION_MISMATCH: 'submission_or_form_mismatch',
+  STRIPE_FIELD: 'invalid_stripe_payment_field_structure',
+  PAYMENT_ARRAY: 'paymentArray_parsing_failure',
+  INTENT_PATH: 'payment_intent_path_unavailable',
+});
+const FAILURE_MESSAGES = Object.freeze({
+  [FAILURE.CONFIGURATION]: 'Inspection blocked: configuration failure.',
+  [FAILURE.AUTHORIZATION]: 'Inspection blocked: authentication or permission failure.',
+  [FAILURE.API_RETRIEVAL]: 'Inspection blocked: API retrieval failure.',
+  [FAILURE.RESPONSE_STRUCTURE]: 'Inspection blocked: invalid API response structure.',
+  [FAILURE.SUBMISSION_MISMATCH]: 'Inspection blocked: submission or form mismatch.',
+  [FAILURE.STRIPE_FIELD]: 'Inspection blocked: invalid Stripe payment-field structure.',
+  [FAILURE.PAYMENT_ARRAY]: 'Inspection blocked: paymentArray parsing failure.',
+  [FAILURE.INTENT_PATH]: 'Inspection blocked: PaymentIntent path missing, ambiguous, or unallowlisted.',
+});
+
+class InspectionFailure extends Error {
+  constructor(category) {
+    super(category);
+    this.name = 'InspectionFailure';
+    this.category = category;
+  }
+}
+
+function fail(category) {
+  throw new InspectionFailure(category);
+}
 
 function object(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
 function paymentIntentPath(answer, fieldKey) {
-  if (!object(answer)) throw new Error('shape');
+  if (!object(answer)) fail(FAILURE.STRIPE_FIELD);
   const found = [];
   let visited = 0;
 
   function visit(value, path, safe, depth, key) {
-    if (++visited > 2000 || depth > 12) throw new Error('shape');
+    if (++visited > 2000 || depth > 12) fail(FAILURE.STRIPE_FIELD);
     if (typeof value === 'string') {
       if (key === 'paymentArray') {
         let parsed;
         try {
           parsed = JSON.parse(value);
         } catch {
-          throw new Error('shape');
+          fail(FAILURE.PAYMENT_ARRAY);
         }
-        if (!object(parsed)) throw new Error('shape');
+        if (!object(parsed)) fail(FAILURE.PAYMENT_ARRAY);
         visit(parsed, `JSON.parse(${path})`, safe, depth + 1);
         return;
       }
@@ -45,27 +77,27 @@ function paymentIntentPath(answer, fieldKey) {
         try {
           parsed = JSON.parse(value);
         } catch {
-          throw new Error('shape');
+          fail(FAILURE.STRIPE_FIELD);
         }
-        if (!object(parsed) && !Array.isArray(parsed)) throw new Error('shape');
+        if (!object(parsed) && !Array.isArray(parsed)) fail(FAILURE.STRIPE_FIELD);
         visit(parsed, `JSON.parse(${path})`, safe, depth + 1);
       }
       return;
     }
     if (Array.isArray(value)) {
-      if (key === 'paymentArray') throw new Error('shape');
+      if (key === 'paymentArray') fail(FAILURE.PAYMENT_ARRAY);
       value.forEach((entry, index) => visit(entry, `${path}[${index}]`, safe, depth + 1));
     } else if (object(value)) {
       for (const [name, entry] of Object.entries(value)) {
         visit(entry, `${path}.${name}`, safe && PATH_KEYS.has(name), depth + 1, name);
       }
     } else if (key === 'paymentArray') {
-      throw new Error('shape');
+      fail(FAILURE.PAYMENT_ARRAY);
     }
   }
 
   visit(answer, `content.answers["${fieldKey}"].answer`, true, 0);
-  if (found.length !== 1 || !found[0].safe) throw new Error('unavailable');
+  if (found.length !== 1 || !found[0].safe) fail(FAILURE.INTENT_PATH);
   return { path: found[0].path, type: 'string', format: 'pi_<alphanumeric>' };
 }
 
@@ -74,28 +106,49 @@ async function getSubmission(host, submissionId, apiKey) {
     method: 'GET', headers: { APIKEY: apiKey, Accept: 'application/json' },
     redirect: 'error', signal: AbortSignal.timeout(20000),
   });
-  if (!response.ok) throw new Error('api');
-  const data = await response.json();
-  if (!object(data) || data.responseCode !== 200 || !object(data.content)) throw new Error('api');
+  if (!response.ok) {
+    if (response.status === 401 || response.status === 403) fail(FAILURE.AUTHORIZATION);
+    fail(FAILURE.API_RETRIEVAL);
+  }
+  let data;
+  try {
+    data = await response.json();
+  } catch {
+    fail(FAILURE.RESPONSE_STRUCTURE);
+  }
+  if (!object(data) || !Number.isInteger(data.responseCode)) fail(FAILURE.RESPONSE_STRUCTURE);
+  if (data.responseCode === 401 || data.responseCode === 403) fail(FAILURE.AUTHORIZATION);
+  if (data.responseCode !== 200) fail(FAILURE.API_RETRIEVAL);
+  if (!object(data.content)) fail(FAILURE.RESPONSE_STRUCTURE);
   return data.content;
 }
 
 export async function inspect({ region, apiKey, submissionId, get = getSubmission }) {
   if (!Object.hasOwn(HOSTS, region) || !apiKey || typeof submissionId !== 'string' || !ID.test(submissionId)) {
-    throw new Error('config');
+    fail(FAILURE.CONFIGURATION);
   }
   let submission;
   try {
     submission = await get(HOSTS[region], submissionId, apiKey);
-  } catch {
-    throw new Error('api');
+  } catch (error) {
+    if (error instanceof InspectionFailure) throw error;
+    fail(FAILURE.API_RETRIEVAL);
   }
-  if (!object(submission) || String(submission.id) !== submissionId ||
-      String(submission.form_id) !== FORM_ID || !object(submission.answers)) throw new Error('mismatch');
+  if (!object(submission)) {
+    fail(FAILURE.RESPONSE_STRUCTURE);
+  }
+  if (String(submission.id) !== submissionId || String(submission.form_id) !== FORM_ID) {
+    fail(FAILURE.SUBMISSION_MISMATCH);
+  }
+  if (!object(submission.answers)) {
+    fail(FAILURE.RESPONSE_STRUCTURE);
+  }
   const stripe = Object.entries(submission.answers).filter(([, answer]) =>
     object(answer) && answer.type === 'control_stripe');
   if (stripe.length !== 1 || !/^\d{1,4}$/.test(stripe[0][0]) ||
-      stripe[0][1].name !== 'bookingOptions') throw new Error('shape');
+      stripe[0][1].name !== 'bookingOptions' || !object(stripe[0][1].answer)) {
+    fail(FAILURE.STRIPE_FIELD);
+  }
   return paymentIntentPath(stripe[0][1].answer, stripe[0][0]);
 }
 
@@ -109,8 +162,9 @@ async function main() {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  main().catch(() => {
-    console.error('Inspection blocked: selection, access, or payment structure could not be verified.');
+  main().catch((error) => {
+    const category = error instanceof InspectionFailure ? error.category : FAILURE.API_RETRIEVAL;
+    console.error(FAILURE_MESSAGES[category] || FAILURE_MESSAGES[FAILURE.API_RETRIEVAL]);
     process.exitCode = 1;
   });
 }
