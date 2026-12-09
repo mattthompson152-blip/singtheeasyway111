@@ -6,9 +6,10 @@
 // Nothing from the payload or the submission is ever logged.
 
 import { loadConfig, HIDDEN_FIELDS, CURRENCY } from './config.js';
-import { isPaymentVerified, getPaymentDetails } from './payment.js';
+import { getPaymentIntentId, isPaymentVerified, getPaymentDetails } from './payment.js';
 import { buildPayload, sendEvent } from './ga4.js';
 import { dedupeClient, SubmissionDedupe } from './dedupe.js';
+import { createStripeVerifier, isStripeFailureCategory, STRIPE_FAILURE } from './stripe.js';
 
 export { SubmissionDedupe };
 
@@ -16,14 +17,25 @@ const CLIENT_ID_RE = /^\d{5,12}\.\d{5,12}$/;
 const DIGITS_RE = /^\d{1,20}$/;
 const SUBMISSION_ID_RE = /^\d{6,25}$/;
 const FORM_ID_RE = /^\d{6,25}$/;
+const DEDUPE_UNAVAILABLE = 'dedupe_unavailable';
+const REFUND_RECONCILIATION_CATEGORIES = new Set([
+  STRIPE_FAILURE.REFUND_PENDING,
+  STRIPE_FAILURE.REFUND_FAILED,
+  STRIPE_FAILURE.REFUNDED,
+  STRIPE_FAILURE.PARTIAL_REFUND,
+  STRIPE_FAILURE.REFUND_CONFLICT,
+]);
 
 function json(status, body) {
   return new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 }
 
 function log(outcome, submissionId) {
-  // Outcome words and the submission ID only.
-  console.log(JSON.stringify({ outcome, submission_id: submissionId || undefined }));
+  const entry = { outcome };
+  if (submissionId && !outcome.startsWith('stripe_') && outcome !== 'refund_reconciliation_required') {
+    entry.submission_id = submissionId;
+  }
+  console.log(JSON.stringify(entry));
 }
 
 async function constantTimeEqual(a, b) {
@@ -98,23 +110,93 @@ async function fetchSubmission(config, submissionId, fetchImpl) {
   }
 }
 
-async function sendOnce(dedupe, key, config, payload, bookingType, fetchImpl) {
-  const claim = await dedupe.claim(key);
-  if (!claim.claimed) return claim.state === 'pending' ? 'in_progress' : claim.state === 'delivery_uncertain' ? 'delivery_uncertain' : 'duplicate';
+async function verifyStripe(verifier, request) {
+  try {
+    const result = await verifier(request);
+    if (result === true) return null;
+    return isStripeFailureCategory(result) ? result : STRIPE_FAILURE.VERIFICATION_UNAVAILABLE;
+  } catch {
+    return STRIPE_FAILURE.VERIFICATION_UNAVAILABLE;
+  }
+}
+
+async function sendOnce(dedupe, key, config, payload, bookingType, fetchImpl, verifyBeforeDispatch, reconciliationKey) {
+  let claim;
+  try {
+    claim = await dedupe.claim(key);
+  } catch {
+    return DEDUPE_UNAVAILABLE;
+  }
+  if (!claim.claimed) {
+    if (['pending', 'dispatching'].includes(claim.state)) return 'in_progress';
+    if (claim.state === 'delivery_uncertain') return 'delivery_uncertain';
+    if (claim.state === 'needs_review') return 'needs_review';
+    return 'duplicate';
+  }
+  const verificationFailure = await verifyBeforeDispatch();
+  if (verificationFailure) {
+    try {
+      await dedupe.finalize(key, 'needs_review', bookingType);
+    } catch {
+      return DEDUPE_UNAVAILABLE;
+    }
+    await noteRefundForReconciliation(dedupe, reconciliationKey, verificationFailure);
+    return verificationFailure;
+  }
+  let dispatch;
+  try {
+    dispatch = await dedupe.prepareDispatch(key);
+  } catch {
+    return DEDUPE_UNAVAILABLE;
+  }
+  if (!dispatch.prepared) {
+    if (['pending', 'dispatching'].includes(dispatch.state)) return 'in_progress';
+    if (dispatch.state === 'delivery_uncertain') return 'delivery_uncertain';
+    if (dispatch.state === 'needs_review') return 'needs_review';
+    return DEDUPE_UNAVAILABLE;
+  }
   const ok = await sendEvent(config, payload, fetchImpl);
   if (!ok) {
-    await dedupe.finalize(key, 'delivery_uncertain', bookingType);
+    try {
+      await dedupe.finalize(key, 'delivery_uncertain', bookingType);
+    } catch {
+      return 'delivery_uncertain';
+    }
     return 'delivery_uncertain';
   }
-  const final = await dedupe.finalize(key, 'sent', bookingType);
+  let final;
+  try {
+    final = await dedupe.finalize(key, 'sent', bookingType);
+  } catch {
+    return 'delivery_uncertain';
+  }
   return final.ok ? 'sent' : 'delivery_uncertain';
 }
 
 async function terminal(dedupe, key, outcome, bookingType) {
-  const claim = await dedupe.claim(key);
-  if (!claim.claimed) return claim.state === 'pending' ? 'in_progress' : claim.state === 'delivery_uncertain' ? 'delivery_uncertain' : 'duplicate';
-  await dedupe.finalize(key, outcome, bookingType || null);
-  return outcome;
+  try {
+    const claim = await dedupe.claim(key);
+    if (!claim.claimed) {
+      if (['pending', 'dispatching'].includes(claim.state)) return 'in_progress';
+      if (claim.state === 'delivery_uncertain') return 'delivery_uncertain';
+      if (claim.state === 'needs_review') return 'needs_review';
+      return 'duplicate';
+    }
+    const final = await dedupe.finalize(key, outcome, bookingType || null);
+    return final.ok ? outcome : DEDUPE_UNAVAILABLE;
+  } catch {
+    return DEDUPE_UNAVAILABLE;
+  }
+}
+
+async function noteRefundForReconciliation(dedupe, submissionId, category) {
+  if (!REFUND_RECONCILIATION_CATEGORIES.has(category)) return;
+  try {
+    const recorded = await dedupe.recordRefundForReconciliation(submissionId);
+    if (recorded.recorded) log('refund_reconciliation_required');
+  } catch {
+    log(STRIPE_FAILURE.REFUND_RECONCILIATION_UNAVAILABLE);
+  }
 }
 
 export async function handleRequest(request, env, deps = {}) {
@@ -174,8 +256,14 @@ export async function handleRequest(request, env, deps = {}) {
 
   // Verified record must be this submission, on this form, and active.
   if (String(submission.form_id) !== config.formId || String(submission.id) !== submissionId ||
-      String(submission.status).toUpperCase() !== 'ACTIVE' || !isPaymentVerified(submission)) {
+      String(submission.status).toUpperCase() !== 'ACTIVE') {
     // Does NOT consume the dedupe slot, so a redelivery after payment still works.
+    log('unpaid_or_unverified', submissionId);
+    return json(200, { status: 'unpaid_or_unverified' });
+  }
+
+  const paymentIntentId = getPaymentIntentId(submission);
+  if (!paymentIntentId) {
     log('unpaid_or_unverified', submissionId);
     return json(200, { status: 'unpaid_or_unverified' });
   }
@@ -185,6 +273,30 @@ export async function handleRequest(request, env, deps = {}) {
     const r = await terminal(dedupe, submissionId, 'needs_review', null);
     log(r, submissionId);
     return json(200, { status: r });
+  }
+
+  const verifyStripeSettlementAndRefund = deps.verifyStripeSettlementAndRefund;
+  const verifier = typeof verifyStripeSettlementAndRefund === 'function'
+    ? verifyStripeSettlementAndRefund
+    : createStripeVerifier(env, deps.stripeFetch || fetchImpl);
+  const stripeRequest = {
+    paymentIntentId,
+    submissionId,
+    bookingType: product.booking_type,
+    amount: product.value,
+    amountMinor: Math.round(product.value * 100),
+    currency: CURRENCY,
+  };
+  const verifyLatest = () => verifyStripe(verifier, stripeRequest);
+  const initialFailure = await verifyLatest();
+  if (initialFailure) {
+    await noteRefundForReconciliation(dedupe, submissionId, initialFailure);
+    log(initialFailure, submissionId);
+    return json(200, { status: initialFailure });
+  }
+  if (!isPaymentVerified(submission)) {
+    log(STRIPE_FAILURE.JOTFORM_EVIDENCE_CONFLICT, submissionId);
+    return json(200, { status: STRIPE_FAILURE.JOTFORM_EVIDENCE_CONFLICT });
   }
 
   const f = HIDDEN_FIELDS;
@@ -205,15 +317,41 @@ export async function handleRequest(request, env, deps = {}) {
 
   const adsConsent = textOf(answerByName(submission, f.adsConsent)).trim() === '1';
   const base = { clientId, sessionId, sessionNumber, adsConsent, transactionId: submissionId, product, currency: CURRENCY, formId: config.formId };
-  const results = [
-    await sendOnce(dedupe, submissionId, config, buildPayload({ ...base, eventName: 'booking_complete' }), product.booking_type, fetchImpl),
-    await sendOnce(dedupe, submissionId + ':lead', config, buildPayload({ ...base, eventName: 'generate_lead' }), product.booking_type, fetchImpl),
-  ];
+  const bookingResult = await sendOnce(
+    dedupe,
+    submissionId,
+    config,
+    buildPayload({ ...base, eventName: 'booking_complete' }),
+    product.booking_type,
+    fetchImpl,
+    verifyLatest,
+    submissionId,
+  );
+  const leadResult = ['sent', 'duplicate'].includes(bookingResult)
+    ? await sendOnce(
+      dedupe,
+      submissionId + ':lead',
+      config,
+      buildPayload({ ...base, eventName: 'generate_lead' }),
+      product.booking_type,
+      fetchImpl,
+      verifyLatest,
+      submissionId,
+    )
+    : null;
+  const results = [bookingResult, leadResult].filter((result) => result !== null);
 
   let status = 'duplicate';
   if (results.includes('delivery_uncertain')) status = 'delivery_uncertain';
   else if (results.includes('sent')) status = 'sent';
   else if (results.includes('in_progress')) status = 'in_progress';
+  else if (results.includes('needs_review')) status = 'needs_review';
+  else if (results.includes(DEDUPE_UNAVAILABLE)) status = DEDUPE_UNAVAILABLE;
+  else if (results.some(isStripeFailureCategory)) status = results.find(isStripeFailureCategory);
+  for (const result of results) {
+    if (isStripeFailureCategory(result)) log(result, submissionId);
+    else if (result === DEDUPE_UNAVAILABLE) log(DEDUPE_UNAVAILABLE, submissionId);
+  }
   log(status, submissionId);
   return json(status === 'delivery_uncertain' ? 502 : 200, { status });
 }
