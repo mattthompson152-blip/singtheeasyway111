@@ -453,3 +453,90 @@ The supported rollback command
 `./node_modules/.bin/wrangler rollback bd76b7ee-15b3-4805-8725-e588b1a8196d`
 must not be used unless the incompatibilities above are first resolved and
 rollback is separately authorized.
+
+## 9 December 2026 fail-closed recovery candidate
+
+The corrected guard from PR #65 is merged. At the start of this preparation,
+`main` was `f0df17db77bde6ded5054ef913f4ff6a86f35979`; its Worker tree is
+the same as the previously tested approved Worker. The historical active
+version is not a safe automatic fallback after newer dedupe states are
+created, as described above. Its older source is expected until the approved
+replacement is deployed; it is not itself an inactive-upload blocker.
+
+**Recommended recovery approach:** prepare a separately reviewed inactive
+fail-closed version using `.github/release-fallback/index.mjs` and the
+unchanged production `worker/wrangler.toml`. It exports the exact approved
+`SubmissionDedupe` implementation and does not read or write its state.
+`POST /jotform` returns HTTP 503 with `conversion_delivery_paused`, without
+reading the request body, calling Jotform/Stripe/GA4, consuming a dedupe
+claim, or reporting successful delivery. Other routes return 404 or 405.
+The fallback never sends `booking_complete`, `consultation_booking_complete`,
+or `generate_lead`. It does not record or queue submissions.
+
+The fallback and the approved Worker share the existing `SubmissionDedupe`
+class and `v1` migration; no namespace or lifecycle change is intended. This
+does not prove Cloudflare will accept or preserve the binding in an uploaded
+version. An earlier Worker invocation or Durable Object operation may still
+be in flight during a version transition: the 503 guarantee applies only
+after requests reach the fallback, not retroactively to prior dispatches.
+Use Cloudflare deployment/DO monitoring and an approved drain/reconciliation
+procedure; do not assume immediate global quiescence.
+
+This is a conversion-**pause**, not a durable queue. Jotform's
+[webhook documentation](https://www.jotform.com/help/245-how-to-send-submission-data-via-a-webhook/)
+does not establish this form's failed-delivery retry or retention guarantees.
+A 503 may leave conversions unreported. The booking/payment form is separate
+from the webhook, but uninterrupted booking and payment behavior during
+webhook failure has not been independently proven. Before any activation,
+establish a durable, consent-aware record of affected submissions and a
+reviewed reconciliation plan, confirm booking continuity and provider
+failure behavior, and obtain separate owner approval. Do not promise
+automatic retries or replay submissions as part of this preparation.
+
+The alternative is a separately approved supported ingress stop-and-drain
+mechanism that prevents all new deliveries, waits for in-flight work to end,
+keeps deliveries stopped while unsafe historical code serves, and reconciles
+pending/uncertain outcomes before restoring safe code. Its availability,
+backlog retention and effect on bookings are not established. A bare traffic
+block or Jotform webhook disablement is not a durable queue, and neither
+approach is authorized here. The fail-closed version is preferred because it
+keeps the existing endpoint and class while explicitly refusing delivery,
+but it is **not production-ready** without the evidence and approvals above.
+
+After review and merge, verify the exact reviewed `main` commit and clean
+working tree, and run the actual source guard against that commit. The guard
+checks the approved `worker/` tree, not the separate fallback file: inspect
+and pin the reviewed fallback source and bundle separately. Run `git rev-parse
+HEAD`, `git status --porcelain` and `bash .github/scripts/check_approved_worker.sh
+HEAD` from the repository root; stop unless HEAD is the separately approved
+commit, the worktree is clean and the guard passes. Offline dry run, then only
+under separate upload authority:
+
+```sh
+cd worker
+./node_modules/.bin/wrangler versions upload ../.github/release-fallback/index.mjs --config wrangler.toml --dry-run --keep-vars --strict --no-upload-source-maps
+./node_modules/.bin/wrangler versions upload ../.github/release-fallback/index.mjs --config wrangler.toml --keep-vars --strict --no-upload-source-maps
+./node_modules/.bin/wrangler versions view <fallback-version-id>
+```
+
+Separately upload the approved primary version with the existing command in
+the preceding section. Privately compare each uploaded version's exact code,
+compatibility date/flags, Worker identity, bindings and safe variable values,
+the extra dashboard-managed plaintext binding, `SUBMISSION_DEDUPE` namespace
+and migration, routes and workers.dev settings. `--keep-vars` preserves
+dashboard-only variables but does not prevent configured values overwriting
+matching names; secrets are inherited according to the pinned Wrangler help,
+not independently proven. Confirm active traffic remains unchanged. Do not
+invoke version URLs, dispatch synthetic webhooks, or print secret values.
+
+Only after all preservation, continuity, reconciliation and safe-fallback
+gates pass and traffic activation is separately approved, deploy the approved
+primary version using `wrangler versions deploy <primary-version-id>@100`.
+If recovery is separately authorized, `wrangler versions deploy
+<fallback-version-id>@100` can activate the pre-uploaded fallback; it is not
+an automatic rollback or proof that in-flight deliveries are drained.
+Monitor errors/traffic, retain the stopped interval and reconcile against
+existing records. Restore a verified safe version only under separate
+authority. Never automatically resend `delivery_uncertain` or `dispatching`
+claims, and do not replay webhooks, change secrets or alter namespace data
+under this preparation.
