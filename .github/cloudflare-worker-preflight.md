@@ -30,7 +30,7 @@ particular, `normalized_different` does not distinguish source changes from
 other bundling differences. `unavailable` is a blocker.
 
 The preflight expects the established Jotform, GA4 and Durable Object
-bindings plus the Stripe verifier's `STRIPE_API_KEY` secret and four
+bindings plus the Stripe verifier's `STRIPE_RESTRICTED_API_KEY` secret and four
 plain-text runtime variables. It checks binding presence/type and requires
 the production booleans and account-ID format, but it never prints runtime
 values or reads secret values. This does not prove the restricted key belongs

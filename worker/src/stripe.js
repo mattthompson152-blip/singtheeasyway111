@@ -59,8 +59,8 @@ export function isStripeFailureCategory(value) {
 
 function configFailure(env) {
   if (env.STRIPE_VERIFIER_ENABLED !== 'true' ||
-      typeof env.STRIPE_API_KEY !== 'string' ||
-      !env.STRIPE_API_KEY ||
+      typeof env.STRIPE_RESTRICTED_API_KEY !== 'string' ||
+      !env.STRIPE_RESTRICTED_API_KEY ||
       typeof env.STRIPE_EXPECTED_LIVEMODE !== 'string' ||
       !['true', 'false'].includes(env.STRIPE_EXPECTED_LIVEMODE) ||
       typeof env.STRIPE_EXPECTED_ACCOUNT_ID !== 'string' ||
@@ -70,7 +70,7 @@ function configFailure(env) {
   if (env.STRIPE_ACCOUNT_SCOPE_CONFIRMED !== 'true') {
     return STRIPE_FAILURE.ACCOUNT_SCOPE_UNVERIFIED;
   }
-  const key = RESTRICTED_KEY.exec(env.STRIPE_API_KEY);
+  const key = RESTRICTED_KEY.exec(env.STRIPE_RESTRICTED_API_KEY);
   if (!key || (key[1] === 'live') !== (env.STRIPE_EXPECTED_LIVEMODE === 'true')) {
     return STRIPE_FAILURE.CONFIGURATION_INVALID;
   }
@@ -325,7 +325,7 @@ export function createStripeVerifier(
     };
     const paymentIntent = await stripeGet(
       `/payment_intents/${encodeURIComponent(request.paymentIntentId)}?expand%5B%5D=latest_charge`,
-      env.STRIPE_API_KEY,
+      env.STRIPE_RESTRICTED_API_KEY,
       fetchImpl,
       'payment',
       timeoutMs,
@@ -337,7 +337,7 @@ export function createStripeVerifier(
 
     const refunds = await listRefunds(
       request.paymentIntentId,
-      env.STRIPE_API_KEY,
+      env.STRIPE_RESTRICTED_API_KEY,
       fetchImpl,
       timeoutMs,
       maxRefundPages,

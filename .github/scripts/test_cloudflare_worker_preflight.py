@@ -84,7 +84,7 @@ class PreflightTests(unittest.TestCase):
             self.assertNotIn(secret_value, output)
 
         cases = [
-            ("STRIPE_API_KEY", {"name": "STRIPE_API_KEY", "type": "plain_text", "text": "PRIVATE_STRIPE_KEY"}),
+            ("STRIPE_RESTRICTED_API_KEY", {"name": "STRIPE_RESTRICTED_API_KEY", "type": "plain_text", "text": "PRIVATE_STRIPE_KEY"}),
             ("STRIPE_VERIFIER_ENABLED", {"name": "STRIPE_VERIFIER_ENABLED", "type": "plain_text", "text": "false"}),
             ("STRIPE_EXPECTED_LIVEMODE", {"name": "STRIPE_EXPECTED_LIVEMODE", "type": "plain_text", "text": "false"}),
             ("STRIPE_EXPECTED_ACCOUNT_ID", {"name": "STRIPE_EXPECTED_ACCOUNT_ID", "type": "plain_text", "text": "not-an-account"}),
@@ -100,6 +100,21 @@ class PreflightTests(unittest.TestCase):
                 output = " ".join(messages + blockers)
                 self.assertNotIn("PRIVATE_STRIPE_KEY", output)
                 self.assertNotIn("not-an-account", output)
+
+        legacy_name = fixture()
+        legacy_name["bindings"] = [
+            binding for binding in legacy_name["bindings"]
+            if binding["name"] != "STRIPE_RESTRICTED_API_KEY"
+        ]
+        legacy_name["bindings"].append({
+            "name": "STRIPE_API_KEY",
+            "type": "secret_text",
+            "secret": "PRIVATE_STRIPE_KEY",
+        })
+        messages, blockers = self.inspect(legacy_name)
+        self.assertTrue(any("STRIPE_RESTRICTED_API_KEY" in blocker for blocker in blockers))
+        self.assertTrue(any("Additional live binding names" in blocker for blocker in blockers))
+        self.assertNotIn("PRIVATE_STRIPE_KEY", " ".join(messages + blockers))
 
     def test_ambiguous_code_and_wrong_object_block(self):
         value = fixture()

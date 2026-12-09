@@ -6,27 +6,41 @@ write operations without separate owner authorisation.
 
 ## Evidence and blockers
 
-- The merged release candidate is current `main` at
-  `953ac12a8e6ce46ad790cd4682bc9fab926d1d5b`, containing merged PR #51
-  (service-map correction) and PR #58 (PaymentIntent mapping and Stripe
-  verifier). This repository commit is not evidence that Cloudflare has the
-  code. No deployment of this release candidate has occurred.
-- On 8 December 2026, the last available read-only probe observed active version
+- Current `main` at the start of this correction is
+  `fb5d16ee7e6d01ad43ae4ca5704e437e238678cd`, containing merged PRs #51
+  (service-map correction), #58 (PaymentIntent mapping and Stripe verifier),
+  and #59 (release-preparation docs/preflight). The secret-name correction
+  in this PR is not part of `main` until reviewed and merged. Repository
+  commits are not evidence that Cloudflare has the code. No deployment of
+  these release changes has occurred.
+- Matt supplied current Cloudflare dashboard screenshots showing Worker
+  `singtheeasyway-booking-tracker`, active version prefix `79ba520c`, an
+  existing workers.dev address, `SUBMISSION_DEDUPE` targeting
+  `singtheeasyway-booking-tracker_SubmissionDedupe`, compatibility date
+  `2025-01-01`, Default placement, Worker logs enabled, and previous versions
+  displayed as Ready. No custom domain or zone route was shown. This evidence
+  does not establish a complete route inventory, full active version ID,
+  namespace ID/migration continuity, or that a displayed Ready version can
+  actually be restored. Do not treat unseen routes as absent.
+- On 8 December 2026, the previous read-only probe observed active version
   `79ba520c-7c3a-4180-9f04-f9447f2c2830` before and after the reads. The
   live module is byte-identical to the local pre-diagnostic baseline except
   for one added relative `sourceMappingURL` comment. The diagnostic remains
   undeployed; source-map availability and mapping were not checked.
 - `usage_model` is `standard`. Cloudflare documents the Wrangler config
   property as deprecated; do not modify pricing settings to resolve this.
-- Eight pre-Stripe live binding names/types and repository variable values
-  matched. The Stripe verifier adds one secret binding (`STRIPE_API_KEY`) and
+- Existing production bindings include the Jotform, GA4 and webhook bindings
+  plus the `SUBMISSION_DEDUPE` Durable Object. Matt confirms the
+  `STRIPE_RESTRICTED_API_KEY` secret binding is configured; this is owner-
+  confirmed presence, not proof the key authenticates successfully. The
+  verifier requires that secret and
   four plain-text bindings (`STRIPE_VERIFIER_ENABLED`,
   `STRIPE_EXPECTED_LIVEMODE`, `STRIPE_EXPECTED_ACCOUNT_ID`, and
   `STRIPE_ACCOUNT_SCOPE_CONFIRMED`). The existing read-only preflight now
   recognizes and validates these bindings without printing their values.
-  Their current live presence and values remain unverified. Existing secret
+  The four plain-text Stripe variables remain unverified. Existing secret
   values remain unreadable and their correctness or preservation has not
-  been proven. The observed Durable Object namespace was SQLite-backed;
+  been proven. The prior observed Durable Object namespace was SQLite-backed;
   preserve its identity, data and migration state.
 - The Worker subdomain and preview URLs were enabled, schedules empty, and
   the account custom-domain list empty in the first, complete response.
@@ -88,7 +102,7 @@ prefer a two-stage, version-based release over an immediate `wrangler deploy`:
 
 `--keep-vars` is required to preserve dashboard variables during the staged
 release, but conflicts and secret-name collisions need review. Verify that
-the four Stripe runtime variables and `STRIPE_API_KEY` are present on the
+the four Stripe runtime variables and `STRIPE_RESTRICTED_API_KEY` are present on the
 candidate version; preflight withholds actual values and cannot prove that
 the restricted key matches the attested account/mode or that its resource
 permissions are least-privilege. The pinned Wrangler states that omitted
