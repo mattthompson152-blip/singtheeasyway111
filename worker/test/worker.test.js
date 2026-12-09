@@ -294,7 +294,7 @@ test('real adapter integration validates Stripe evidence before guarded GA4 disp
   const stripeEnv = {
     ...ENV,
     STRIPE_VERIFIER_ENABLED: 'true',
-    STRIPE_API_KEY: 'rk_test_synthetic12345',
+    STRIPE_RESTRICTED_API_KEY: 'rk_test_synthetic12345',
     STRIPE_EXPECTED_LIVEMODE: 'false',
     STRIPE_EXPECTED_ACCOUNT_ID: 'acct_synthetic12345',
     STRIPE_ACCOUNT_SCOPE_CONFIRMED: 'true',
@@ -359,7 +359,7 @@ test('real adapter blocks refunded test transactions even when Jotform also repo
   const stripeEnv = {
     ...ENV,
     STRIPE_VERIFIER_ENABLED: 'true',
-    STRIPE_API_KEY: 'rk_test_synthetic12345',
+    STRIPE_RESTRICTED_API_KEY: 'rk_test_synthetic12345',
     STRIPE_EXPECTED_LIVEMODE: 'false',
     STRIPE_EXPECTED_ACCOUNT_ID: 'acct_synthetic12345',
     STRIPE_ACCOUNT_SCOPE_CONFIRMED: 'true',

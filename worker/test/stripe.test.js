@@ -13,7 +13,7 @@ const request = Object.freeze({
 
 const env = Object.freeze({
   STRIPE_VERIFIER_ENABLED: 'true',
-  STRIPE_API_KEY: 'rk_test_synthetickey123',
+  STRIPE_RESTRICTED_API_KEY: 'rk_test_synthetickey123',
   STRIPE_EXPECTED_LIVEMODE: 'false',
   STRIPE_EXPECTED_ACCOUNT_ID: 'acct_synthetic12345',
   STRIPE_ACCOUNT_SCOPE_CONFIRMED: 'true',
@@ -105,8 +105,9 @@ test('independently verifies the three approved services using integer GBP minor
 test('rejects missing credentials, disabled configuration, invalid key mode and unverified account scope', async () => {
   const cases = [
     [{ ...env, STRIPE_VERIFIER_ENABLED: undefined }, STRIPE_FAILURE.NOT_CONFIGURED],
-    [{ ...env, STRIPE_API_KEY: '' }, STRIPE_FAILURE.NOT_CONFIGURED],
-    [{ ...env, STRIPE_API_KEY: 'sk_test_unrestricted' }, STRIPE_FAILURE.CONFIGURATION_INVALID],
+    [{ ...env, STRIPE_RESTRICTED_API_KEY: '' }, STRIPE_FAILURE.NOT_CONFIGURED],
+    [{ ...env, STRIPE_RESTRICTED_API_KEY: 'sk_test_unrestricted' }, STRIPE_FAILURE.CONFIGURATION_INVALID],
+    [{ ...env, STRIPE_RESTRICTED_API_KEY: undefined, STRIPE_API_KEY: 'rk_test_legacyname123' }, STRIPE_FAILURE.NOT_CONFIGURED],
     [{ ...env, STRIPE_EXPECTED_LIVEMODE: 'true' }, STRIPE_FAILURE.CONFIGURATION_INVALID],
     [{ ...env, STRIPE_ACCOUNT_SCOPE_CONFIRMED: 'false' }, STRIPE_FAILURE.ACCOUNT_SCOPE_UNVERIFIED],
     [{ ...env, STRIPE_EXPECTED_ACCOUNT_ID: '' }, STRIPE_FAILURE.NOT_CONFIGURED],
