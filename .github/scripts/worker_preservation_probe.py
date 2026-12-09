@@ -57,18 +57,8 @@ def make_report(token, account, baseline):
         "schedules": script + "/schedules",
         "namespaces": root + "/durable_objects/namespaces?per_page=100",
         "domains": root + "/domains?per_page=100",
-        "zones": f"/zones?account.id={account}&per_page=100",
     }.items():
         evidence[label] = read(path, token)
-    zones = evidence["zones"]
-    if zones["status"] == "ok" and isinstance(zones["result"], list):
-        zone_routes = []
-        for zone in zones["result"]:
-            zone_id = zone.get("id") if isinstance(zone, dict) else None
-            if not isinstance(zone_id, str) or not preflight.ID_RE.fullmatch(zone_id):
-                raise preflight.PreflightError("Zone metadata is invalid")
-            zone_routes.append(read(f"/zones/{zone_id}/workers/routes?per_page=100", token))
-        evidence["zone_routes"] = zone_routes
     after = preflight.active_version(preflight.fetch_result(script + "/deployments", token))
     return {
         "version_before": before,

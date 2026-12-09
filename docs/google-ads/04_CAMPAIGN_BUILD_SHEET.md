@@ -78,3 +78,54 @@ Callouts retained for review: `Live On Microsoft Teams` (23), `Owner-Delivered C
 3. Only under separately authorized account-change work, prepare and review a replacement campaign; it does not currently exist.
 4. Only after explicit permission, align its goal, ad group, reviewed exact/phrase keywords, negatives and approved RSA and destination. Review paused status and all policy warnings.
 5. Stop before enabling or publishing anything; launch requires a later separate explicit instruction after all gates pass.
+
+## 9 December 2026 proposed build (offline only)
+
+**Status: draft; not created, configured, or approved to spend.** Current
+default branch is `main` at `7b688f62970fee12e36c494f61ebb52ba7ba9b0f`. The original
+campaign remains deleted. The historical £10/day is not a budget proposal or
+authorization.
+
+| Setting | Proposed value |
+|---|---|
+| Campaign name/objective | `STEW_UK_Consultation_Search_14d`; Search campaign for completed paid Consultation bookings only. |
+| Network | Google Search only; opt out of Search Partners and disable Display. Confirm both network controls in the actual account. |
+| Location/language | United Kingdom; English; location option set to people in or regularly in the UK (presence), not presence-or-interest. |
+| Audience | Observation only if used; no sensitive-category targeting, age inference, or audience expansion. |
+| Keywords | Existing eight exact and two phrase primary candidates in `02_KEYWORD_PLANNER_INPUT.csv`; no broad match. The five existing secondary exact candidates are eligible for at most one documented refinement, only if Planner evidence justifies it. |
+| Bidding | Maximize Clicks with an initial maximum CPC limit of £2 as a conservative test setting, subject to the live account offering it. This controls bids, not total spend; it is not based on invented CPC forecasts. Do not use conversion-based Smart Bidding without verified Consultation-only history. |
+| Budget/period | New Search campaign total budget: £70 over 14 days (a £5/day arithmetic average, not a daily cap), only if the account supports the documented total-budget feature. This is a proposed media-spend ceiling, not approval. Confirm any tax/fees and obtain owner approval for the all-in charge. If a hard total control is unavailable, do not substitute a daily average budget or manual pause; keep the campaign uncreated. |
+| Final URL | `https://pci.jotform.com/form/262622799830063` is the owner-specified booking candidate. Confirm it presents the £25 Consultation route and preserves consent/attribution. Do not assume form preselection or live destination quality. |
+| Sitelinks/assets | Candidate copy is in `05_RSA_AND_ASSETS.csv`. Hold all non-form destination links until navigation is checked: `book-online.html` and `pricing.html` expose the separate professional route; `book-online.html` also exposes General Enquiry. |
+| Automation controls | Keep Search Partners, Display, broad match, AI Max/search-term expansion, text customization/automatically created assets, final-URL expansion, and automated audience expansion off where controls exist. Inspect account-level assets separately. |
+
+### Draft responsive-search-ad assets
+
+`05_RSA_AND_ASSETS.csv` contains the proposed 15 headlines (each at most 30
+characters), four descriptions (each at most 90), callouts (each at most 25),
+and sitelink text (each at most 25). Current Google specifications permit up
+to 15 RSA headlines and four descriptions. Draft combinations are not policy
+approval. “Diagnosis-led” was translated to assessment-led, and “elite” was
+not used as a comparative claim: copy avoids medical diagnosis, guaranteed
+results, testimonials, and unsupported superiority. Verify every combination
+and landing page before any future account entry.
+
+### Review and stop rules
+
+Review spend, search terms, network/location delivery, rejected assets, and
+destination health daily for the first 72 hours; make a structured review at
+day 7 and final decision at day 14. Stop immediately for incorrect price or
+service, non-UK/partner/display traffic, route leakage, consent mismatch,
+tracking duplication, or an account charge approaching the approved cap.
+Pause at £35 media spend if no independently verified Consultation has
+processed; do not increase bids to compensate for missing or delayed tracking.
+Do not scale without a verified paid Consultation, correct GBP value,
+consent and attribution, suitable acquisition economics, and separate owner
+approval. A 14-day schedule and a daily budget alone are not hard total-spend
+controls.
+
+Official guidance consulted 9 December 2026: [campaign total budgets](https://support.google.com/google-ads/answer/10486938?hl=en),
+[Search total-budget FAQ](https://support.google.com/google-ads/answer/15137812?hl=en),
+[Maximize Clicks](https://support.google.com/google-ads/answer/6268626?hl=en),
+[location options](https://support.google.com/google-ads/answer/1722038?hl=en-GB),
+and [Search Network settings](https://support.google.com/google-ads/answer/1722047?hl=en-GB).
