@@ -14,7 +14,6 @@ import urllib.error
 import urllib.request
 
 WORKER = "singtheeasyway-booking-tracker"
-EXPECTED_VERSION_PREFIX = "79ba520c"
 SECRET_NAMES = ("WEBHOOK_SECRET", "JOTFORM_API_KEY", "GA4_API_SECRET", "STRIPE_RESTRICTED_API_KEY")
 STRIPE_RUNTIME_VARS = (
     "STRIPE_VERIFIER_ENABLED",
@@ -74,10 +73,6 @@ def inspect_version(version, expected_id, config, baseline, diagnostic):
     blockers = []
     if not isinstance(version, dict) or version.get("id") != expected_id:
         raise PreflightError("Version metadata does not match the deployed version")
-    if not expected_id.startswith(EXPECTED_VERSION_PREFIX):
-        blockers.append("Active version differs from the previously reported 79ba520c")
-    else:
-        messages.append("Active version matches the previously reported prefix")
 
     if str(version.get("compatibility_date", "")).split("T")[0] != str(config["compatibility_date"]):
         blockers.append("Compatibility date differs or is unavailable")
@@ -85,9 +80,14 @@ def inspect_version(version, expected_id, config, baseline, diagnostic):
         blockers.append("Live compatibility flags require review")
     if version.get("migration_tag") != "v1":
         blockers.append("Durable Object migration tag differs or is unavailable")
-    for field in ("assets", "containers", "limits", "placement", "usage_model", "observability", "logpush", "tail_consumers"):
+    for field in ("assets", "containers", "limits", "placement", "observability", "logpush", "tail_consumers"):
         if version.get(field):
             blockers.append("Live " + field + " settings require private review")
+    usage_model = version.get("usage_model")
+    if usage_model == "standard":
+        messages.append("usage_model=standard has no effect after Workers Standard Pricing rollout")
+    elif usage_model not in (None, ""):
+        blockers.append("Live usage_model value requires private review")
 
     bindings = version.get("bindings")
     if not isinstance(bindings, list) or any(not isinstance(b, dict) or not isinstance(b.get("name"), str) for b in bindings):
