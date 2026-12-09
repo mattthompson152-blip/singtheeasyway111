@@ -2,7 +2,10 @@ import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import { test } from 'node:test';
 import fallback, { SubmissionDedupe } from './index.mjs';
-import { DedupeStore, PENDING_TTL_MS, SubmissionDedupe as ApprovedDedupe } from '../../worker/src/dedupe.js';
+import { DedupeStore, PENDING_TTL_MS, SubmissionDedupe as ApprovedDedupe, dedupeClient } from '../../worker/src/dedupe.js';
+import { handleRequest } from '../../worker/src/index.js';
+import { STRIPE_FAILURE } from '../../worker/src/stripe.js';
+import { ENV, SID, fakeNamespace, mocks, submission, webhook as primaryWebhook } from '../../worker/test/helpers.js';
 
 function database() {
   const db = new DatabaseSync(':memory:');
@@ -91,4 +94,69 @@ test('concurrent duplicate requests remain paused without touching bindings', as
 test('other paths and non-POST requests fail without processing', async () => {
   assert.equal((await fallback.fetch(new Request('https://worker.example/other'), noBindings)).status, 404);
   assert.equal((await fallback.fetch(new Request('https://worker.example/jotform'), noBindings)).status, 405);
+});
+
+test('a refused delivery is not retained; independently retained synthetic records can be recovered without duplicates', async () => {
+  const record = submission();
+  const ns = fakeNamespace();
+  const m = mocks(record);
+  const deps = { fetch: m.fetch, dedupe: dedupeClient(ns), verifyStripeSettlementAndRefund: async () => true };
+  await assertPaused(primaryWebhook());
+  assert.equal(ns.count(), 0);
+  assert.equal(m.calls.ga.length + m.calls.jotform, 0);
+
+  // The fake Jotform record is assumed to exist independently of the fallback.
+  assert.equal(record.id, SID);
+  assert.equal((await (await handleRequest(primaryWebhook(), ENV, deps)).json()).status, 'sent');
+  assert.equal((await (await handleRequest(primaryWebhook(), ENV, deps)).json()).status, 'duplicate');
+  assert.deepEqual(m.calls.ga.map((payload) => payload.events[0].name), [
+    'booking_complete', 'consultation_booking_complete', 'generate_lead',
+  ]);
+});
+
+test('an uncertain send remains fenced through a fallback pause and restored Worker', async () => {
+  const ns = fakeNamespace();
+  const m = mocks(submission(), { ga: 500 });
+  const deps = { fetch: m.fetch, dedupe: dedupeClient(ns), verifyStripeSettlementAndRefund: async () => true };
+  assert.equal((await (await handleRequest(primaryWebhook(), ENV, deps)).json()).status, 'delivery_uncertain');
+  assert.equal(m.calls.ga.length, 1);
+  await assertPaused(primaryWebhook());
+  assert.equal((await (await handleRequest(primaryWebhook(), ENV, deps)).json()).status, 'delivery_uncertain');
+  assert.equal(m.calls.ga.length, 1);
+});
+
+test('an in-flight claim is held, then becomes uncertain rather than redispatched', async () => {
+  const originalNow = Date.now;
+  let now = originalNow();
+  Date.now = () => now;
+  try {
+    const ns = fakeNamespace();
+    const dedupe = dedupeClient(ns);
+    const m = mocks(submission());
+    const deps = { fetch: m.fetch, dedupe, verifyStripeSettlementAndRefund: async () => true };
+    assert.deepEqual(await dedupe.claim(SID), { claimed: true });
+    assert.deepEqual(await dedupe.prepareDispatch(SID), { prepared: true });
+    await assertPaused(primaryWebhook());
+    assert.equal((await (await handleRequest(primaryWebhook(), ENV, deps)).json()).status, 'in_progress');
+    now += PENDING_TTL_MS + 1;
+    assert.equal((await (await handleRequest(primaryWebhook(), ENV, deps)).json()).status, 'delivery_uncertain');
+    assert.equal(m.calls.ga.length, 0);
+  } finally {
+    Date.now = originalNow;
+  }
+});
+
+test('restored processing continues to reject refunded and consent-denied bookings', async () => {
+  const denied = submission({ answers: { 5: { name: 'analytics_consent', answer: '0' } } });
+  for (const [record, verifier, status] of [
+    [submission(), async () => STRIPE_FAILURE.REFUNDED, STRIPE_FAILURE.REFUNDED],
+    [denied, async () => true, 'no_consent'],
+  ]) {
+    const ns = fakeNamespace();
+    const m = mocks(record);
+    await assertPaused(primaryWebhook());
+    const deps = { fetch: m.fetch, dedupe: dedupeClient(ns), verifyStripeSettlementAndRefund: verifier };
+    assert.equal((await (await handleRequest(primaryWebhook(), ENV, deps)).json()).status, status);
+    assert.equal(m.calls.ga.length, 0);
+  }
 });

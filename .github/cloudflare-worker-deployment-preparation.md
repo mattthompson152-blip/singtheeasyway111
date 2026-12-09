@@ -463,7 +463,7 @@ version is not a safe automatic fallback after newer dedupe states are
 created, as described above. Its older source is expected until the approved
 replacement is deployed; it is not itself an inactive-upload blocker.
 
-**Recommended recovery approach:** prepare a separately reviewed inactive
+**Candidate recovery pause:** prepare a separately reviewed inactive
 fail-closed version using `.github/release-fallback/index.mjs` and the
 unchanged production `worker/wrangler.toml`. It exports the exact approved
 `SubmissionDedupe` implementation and does not read or write its state.
@@ -499,9 +499,9 @@ keeps deliveries stopped while unsafe historical code serves, and reconciles
 pending/uncertain outcomes before restoring safe code. Its availability,
 backlog retention and effect on bookings are not established. A bare traffic
 block or Jotform webhook disablement is not a durable queue, and neither
-approach is authorized here. The fail-closed version is preferred because it
-keeps the existing endpoint and class while explicitly refusing delivery,
-but it is **not production-ready** without the evidence and approvals above.
+approach is authorized here. The fail-closed version is only a possible
+dispatch-suppression component; it is **not a complete recovery strategy**
+without the independently verified booking inventory and approvals below.
 
 After review and merge, verify the exact reviewed `main` commit and clean
 working tree, and run the actual source guard against that commit. The guard
@@ -540,3 +540,92 @@ existing records. Restore a verified safe version only under separate
 authority. Never automatically resend `delivery_uncertain` or `dispatching`
 claims, and do not replay webhooks, change secrets or alter namespace data
 under this preparation.
+
+## 9 December 2026 recovery inventory and drain gates
+
+The existing architecture has no durable webhook inbox. The primary Worker
+re-fetches a submission from Jotform after receiving a webhook; the Durable
+Object keeps per-submission conversion state, not an inventory of every
+booking or rejected delivery. The 503 fallback does not read or retain any
+submission. Neither it nor a new queue alone can recover a webhook that
+never reaches the receiver and is not retried.
+
+Jotform's [webhook guide](https://www.jotform.com/help/245-how-to-send-submission-data-via-a-webhook/)
+documents a default five-second timeout; the guide does not state a
+failed-delivery retry or retention guarantee. This is not proof that Jotform
+never retries. Do not rely on any retry count, delay or eventual delivery.
+[Jotform Tables](https://www.jotform.com/help/269-how-to-view-form-submissions/)
+can display form submissions, but this form's completeness, access, retention,
+consent/identifier fields and behavior during webhook failure are unverified.
+
+**Recovery plan: BLOCKED pending an independently verified booking inventory.**
+The least disruptive candidate is to maintain bookings in Jotform while
+conversion dispatch is paused, then reconcile an independently retained,
+complete submission/payment inventory against existing evidence. This does
+not require relying on webhook retries or promising conversion backfill. It
+is viable only after the owner confirms the actual form's booking continuity,
+retention, authorized read-only access and complete interval enumeration,
+including delayed/edited submissions and pagination. If those properties
+cannot be established, a conservative alternative is to stop new booking
+intake at **every** reachable entry point under separate authority; this
+interrupts booking and must not be presented as uninterrupted service.
+Stopping an on-site link alone cannot establish that the direct form is
+unreachable. No form, route, setting or traffic change is authorized here.
+
+The current Worker has no complete in-flight request inventory and no
+read-only Durable Object state endpoint. `claim()` is not a read-only probe:
+it can change stale `pending`/`dispatching` rows to `delivery_uncertain`.
+Cloudflare [invocation logs](https://developers.cloudflare.com/workers/observability/logs/workers-logs/)
+can be sampled or incomplete; aggregate `sent` does not identify every
+event's outcome. Cloudflare documents [no fixed HTTP wall-time limit while
+the client remains connected](https://developers.cloudflare.com/workers/platform/limits/),
+so the two-minute dedupe TTL, Jotform's timeout, or a quiet dashboard alone
+does not prove all earlier invocations or subrequests completed. If the
+necessary complete inventory or per-event state cannot be established, hold
+the affected interval for manual review; do not infer that a request or
+conversion was never dispatched.
+
+Preparation and recovery steps, only after each applicable owner approval:
+
+1. **Before release approval:** validate the independent booking inventory
+   and retention, its completeness across the incident interval, access to
+   original consent and identifiers, payment/refund evidence and the
+   fallback's binding preservation. Define a privacy-restricted incident
+   ledger and a reviewed reconciliation procedure; do not treat analytics
+   logs or HTTP 503 counts as a booking inventory. If any gate fails, do not
+   activate the fallback or the primary version.
+2. **Before an emergency traffic change:** obtain separate authorization for
+   the exact previously uploaded, compared fallback version and record the
+   transition time, active version/traffic and monitoring limitations. Route
+   new webhook calls to the fallback only as authorized. It returns 503 and
+   does not acknowledge, enqueue, or verify payments. In-flight work from
+   the previous version can still complete; its true completion is not
+   provable from a fixed delay or sampled logs.
+3. **During the pause:** reconcile the independently retained booking and
+   payment inventory over an overlapping interval, including records that
+   may have been delayed, changed, refunded or missed. Separately identify
+   `sent`, `no_consent`, `needs_review`, `pending`, `dispatching`,
+   `delivery_uncertain`, and unknown outcomes only where supported by
+   reliable evidence. Treat unknown or ambiguous states as held; never use
+   a `claim` call to inspect them or automatically retry them. Keep
+   `SUBMISSION_DEDUPE` and its data unchanged. A Worker `sent` or GA4 HTTP
+   2xx is not proof of processed GA4 reporting.
+4. **Before restoring safe code:** obtain separate authorization for the
+   exact verified version, preserve bindings/routes/namespace and retain the
+   full incident interval. Do not restore the historical Worker as an
+   automatic fallback. Normal post-restoration delivery must continue to
+   pass the existing consent, independent Stripe settlement/refund checks
+   and Durable Object fencing. Never automatically resend `dispatching` or
+   `delivery_uncertain` outcomes.
+5. **After restoration:** any handling of missing conversions must be
+   separately designed, reviewed and authorized, and only for records
+   positively proven never dispatched; otherwise keep them unreported for
+   manual review. Preserve consent and payment/refund verification. Google's
+   [Measurement Protocol guidance](https://developers.google.com/analytics/devguides/collection/protocol/ga4/sending-events)
+   limits backdating and warns that late events may not join or attribute as
+   expected; do not promise a backfill or infer attribution.
+
+Synthetic tests use an independently retained fake Jotform record to exercise
+restored processing and duplicate fencing. They prove neither real Jotform
+booking retention nor production retry behavior. No production recovery
+operation, webhook replay, submission, or account change was performed.
