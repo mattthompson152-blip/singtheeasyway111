@@ -4,6 +4,75 @@ This is a review plan, not authority to upload, deploy, roll back, change
 configuration, replay a webhook, or process a payment. Do not execute its
 write operations without separate owner authorisation.
 
+## Mixed-version release assessment
+
+**Inactive upload and activation remain BLOCKED.** The current merged
+`worker/` tree at `f0df17db77bde6ded5054ef913f4ff6a86f35979` matches the
+approved tree at `7a04e3c3918be68fc35454e5699b82d8472a9587`. A controlled
+version deployment can leave the booking webhook endpoint enabled; it does
+not prove zero errors, complete webhook deliveries, or that all old requests
+have finished. Do not introduce the draft 503 fallback as a booking-continuity
+solution. The existing Durable Object namespace and migration `v1` must be
+preserved; unchanged storage alone is not a transition or rollback guarantee.
+
+The actual old and approved contracts are not safely interchangeable. The
+old Durable Object lacks `/prepare-dispatch`; the new object lacks `/release`.
+The historical Worker sends GA4 after `/claim` without another ownership
+check, independent Stripe verification, or a mechanism to revoke an already
+granted claim. The old object can grant a second claim for stale `pending` and
+refresh its timestamp. If a new Worker receives that claim from the old object
+and then calls `prepare-dispatch` after the object changes version, the new
+object accepts the refreshed claim while the original old invocation can
+still send. Both callers can therefore have permission to dispatch. A
+synthetic test exercises the actual stores and shared SQLite state; it does
+not assert that two production events were sent.
+
+The old caller also releases claims after uncertain GA4 outcomes, and the old
+object may reclaim pending work after rollback. New `delivery_uncertain`
+states are not automatically reclaimed by the old store, but that does not
+make rollback safe: other pending and in-flight work remains vulnerable.
+Extending the new object's HTTP routes or retaining the same namespace cannot
+fence an old invocation that has already obtained permission to send. A
+gradual split increases mixed-version exposure; a 100% switch does not prove
+old invocations have drained. Cloudflare documents [cross-version Durable
+Object compatibility requirements](https://developers.cloudflare.com/workers/versions-and-deployments/gradual-deployments/with-durable-objects/)
+even without gradual deployment. No fixed timeout or sampled-log quiet period
+proves that every old invocation has stopped.
+
+The smallest viable direction to investigate is a separately reviewed durable
+ingress and reconciliation boundary, not a purported drop-in compatibility
+patch: keep the booking form available; durably record every accepted webhook
+before acknowledgement; hold dispatch through the cutover; and retain the
+original submission/payment evidence and consent needed for review. Establish
+that the supported routing mechanism covers the actual existing endpoint and
+all ingress paths, including transition propagation, and that accepted
+deliveries survive failures. A queue cannot recover a webhook never received.
+Existing in-flight and ambiguous events must be quarantined, not automatically
+replayed; prove non-dispatch before any individually authorized conversion.
+The inventory, retention, routing and reconciliation requirements are not
+verified, and this direction may require new infrastructure or separately
+authorized endpoint changes. No change to the existing namespace or
+migration is assumed necessary, but it is not proven unnecessary for the
+complete design. Booking continuity is not established by this proposal.
+
+Fail-forward recovery after a future separately approved cutover requires a
+reviewed, deployable version retaining Stripe settlement/refund verification,
+consent and uncertainty fencing, the same namespace and bindings, and an
+independently verified booking/payment inventory. If a fault occurs, record
+the affected interval and traffic; leave the booking form available where
+verified; retain accepted intake and hold affected conversions. Under separate
+authorization, switch only to the compared safe version and confirm endpoint,
+traffic, bindings and namespace. Reconcile held records privately; never
+automatically retry `dispatching`, `delivery_uncertain`, or unknown outcomes,
+and do not treat HTTP 2xx as proof GA4 processed an event. If safe intake or a
+safe version is unavailable, obtain separate incident authority; neither
+historical rollback nor HTTP 503 is an established safe recovery. No such
+recovery version or full intake boundary is currently proven.
+
+The evidence and candidate commands below are historical and remain subject
+to the stricter gates above. Do not upload, change traffic, replay webhooks or
+modify production based on this document.
+
 ## Evidence and blockers
 
 - The approved Worker implementation and runtime configuration are on `main` at
