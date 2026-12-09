@@ -9,20 +9,21 @@ if git diff --quiet "$baseline" "$ref" -- worker; then
   exit 0
 fi
 
+approved_verifier_file() {
+  test "$(git ls-tree "$ref" -- "$1")" = "$(printf '100644 blob %s\t%s' "$2" "$1")"
+}
+
 # These are the exact reviewed mapping and test blobs from PR #51.
 if git diff --quiet "$baseline" "$ref" -- worker \
     ':(exclude)worker/src/config.js' ':(exclude)worker/test/worker.test.js' &&
-  test "$(git rev-parse "$ref:worker/src/config.js")" = c917a7aa867f129e6668fe72b3d9794ed3751b61 &&
-  test "$(git rev-parse "$ref:worker/test/worker.test.js")" = c749a96c1150e5aa8b3e586489599f2cf71147ce; then
+  approved_verifier_file worker/src/config.js c917a7aa867f129e6668fe72b3d9794ed3751b61 &&
+  approved_verifier_file worker/test/worker.test.js c749a96c1150e5aa8b3e586489599f2cf71147ce; then
   exit 0
 fi
 
 # This is the exact combined mapping, verifier, preservation diagnostic, and
 # runtime configuration source set reviewed in PR #58 and its follow-up.
 # Every changed Worker path is pinned by blob and mode.
-approved_verifier_file() {
-  test "$(git ls-tree "$ref" -- "$1")" = "$(printf '100644 blob %s\t%s' "$2" "$1")"
-}
 # This is the Consultation-only GA4 event addition to the approved verifier.
 # The event uses the existing Stripe verification and Durable Object fencing.
 if git diff --quiet "$baseline" "$ref" -- worker \
@@ -38,8 +39,8 @@ if git diff --quiet "$baseline" "$ref" -- worker \
     ':(exclude)worker/test/worker.test.js' &&
   approved_verifier_file worker/CONFIG_PRESENCE_DIAGNOSTIC.md efb24a0df53d96709c2a5b2ffb58c2d97352a965 &&
   approved_verifier_file worker/src/config.js b01b9e96b18ea5531349fa7a2ff2eaee710b3a04 &&
-  approved_verifier_file worker/src/dedupe.js d52c018f13ff3856deba16d938d0a90c6906f8c2 &&
-  approved_verifier_file worker/src/index.js 482ad3629dbcc7784aeb178553f1b0fb6357db70 &&
+  approved_verifier_file worker/src/dedupe.js 482ad3629dbcc7784aeb178553f1b0fb6357db70 &&
+  approved_verifier_file worker/src/index.js d52c018f13ff3856deba16d938d0a90c6906f8c2 &&
   approved_verifier_file worker/src/payment.js f59d7409fe51cff4d33670e9be752c89e2218e93 &&
   approved_verifier_file worker/src/stripe.js 00f763e9c720513e683faeb03e45a67b349454ad &&
   approved_verifier_file worker/wrangler.toml 9c8436ca850e681cbe8661b41da4251c36920368 &&

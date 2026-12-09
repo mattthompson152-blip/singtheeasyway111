@@ -387,3 +387,69 @@ Stripe-binding blocker, but **inactive upload remains BLOCKED** by the live
 Worker matching a historical pre-verifier baseline, the unresolved extra
 binding identity, and incomplete route/rollback evidence. No upload, deploy,
 rollback or traffic change was made.
+
+## 9 December 2026 guard correction and rollback compatibility
+
+PR #64 merged at `7a04e3c3918be68fc35454e5699b82d8472a9587`; its
+Consultation-only event and Stripe verifier are the approved Worker source.
+The exact-source guard had accidentally swapped the blob pins for
+`worker/src/index.js` and `worker/src/dedupe.js`. The correction branch pins
+their actual merged blobs and checks file modes in the earlier mapping-only
+combination. A real-Git regression checks the approved tree and rejects
+swapped blobs, an altered blob, a changed mode and an added Worker file. This
+guard correction is not on `main` until separately reviewed and merged.
+
+The preferred rollback candidate is the previously observed active version
+`bd76b7ee-15b3-4805-8725-e588b1a8196d`, at 100%, with
+`SUBMISSION_DEDUPE` namespace `1bc58ac5fcb24a1dbe7cf9bc756a504b` and
+migration `v1`. It must be rechecked immediately before release for active
+traffic, retention and deployability; a version ID alone is not rollback
+proof. The approved Worker retains the same Durable Object class/migration,
+but preserves existing SQLite data when code rolls back.
+
+The historical baseline's dedupe store reclaims stale `pending` rows and
+its GA4 error path releases claims for retry. An earlier delivery might
+therefore be sent again after a rollback. It also treats new `dispatching`,
+`delivery_uncertain` and `refund_reconciliation_required` states as generic
+duplicates; its separate `generate_lead` dispatch can still run, and the old
+code does not independently verify Stripe settlement and refunds. The newer
+Worker fences uncertain deliveries and checks Stripe before each dispatch.
+The unchanged database schema or namespace does not make these behaviors
+rollback-compatible. A synthetic offline test compares the actual historical
+and approved stores; it does not operate on production data.
+
+**Activation remains blocked until there is a separately reviewed, deployable
+fallback that preserves the newer verification, deduplication and uncertain-
+delivery safeguards**, or a separately approved way to stop and drain all
+booking deliveries safely, reconcile uncertain records, and keep deliveries
+stopped for as long as the old code serves until safe code is restored. A
+simple rollback to `bd76...` is not a safe automatic fallback. Do not pause or
+replay webhooks, delete data, deploy fallback code or change traffic under
+this preparation.
+
+After the guard correction is merged and exact `main` passes the guard, an
+inactive upload remains a separate authorization. Until the current active
+version and its retention/deployability, binding preservation and safe
+rollback plan are established, inactive-upload readiness remains blocked.
+The owner reports workers.dev enabled and no custom domains or zone routes
+listed; confirm no drift before an authorized upload.
+
+```sh
+cd worker
+./node_modules/.bin/wrangler versions upload --keep-vars --strict --no-upload-source-maps
+./node_modules/.bin/wrangler versions view <inactive-version-id>
+```
+
+Before any activation, privately compare the candidate's source, compatibility
+date/flags, binding names/types and safe variable values, dashboard-managed
+variables, extra plaintext binding, `SUBMISSION_DEDUPE` namespace and
+migration, routes, workers.dev settings and unchanged production traffic.
+`--keep-vars` preserves dashboard-only variables but configured variables can
+still overwrite names; verify secrets and all bindings without printing
+values. Do not invoke the version URL. After all comparisons and a safe
+rollback/fallback plan pass, a separately authorized traffic shift would use
+`./node_modules/.bin/wrangler versions deploy <inactive-version-id>@100`.
+The supported rollback command
+`./node_modules/.bin/wrangler rollback bd76b7ee-15b3-4805-8725-e588b1a8196d`
+must not be used unless the incompatibilities above are first resolved and
+rollback is separately authorized.
