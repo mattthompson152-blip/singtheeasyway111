@@ -85,32 +85,27 @@ test('gtag get callbacks are used and validated; bad values ignored', () => {
   assert.equal(u.searchParams.has('ga_session_number'), false);
 });
 
-test('separate advertising consent gates gclid/gbraid/wbraid', () => {
+test('ads consent gates gclid/gbraid/wbraid', () => {
   const cookies = [...GA, '_gcl_aw=GCL.1700000000.EAIaIQobChMI12345678'];
   const search = '?wbraid=WBRAIDVALUE12345&gbraid=0AAAAAGBRAIDVALUE';
-  const on = page({ cookies, search, consent: { analytics: true, advertising: true } });
+  const on = page({ cookies, search, consent: { analytics: true, marketing: true } });
   on.link.dispatchEvent(new on.w.Event('mousedown', { bubbles: true }));
   const u = new URL(on.link.getAttribute('href'));
   assert.equal(u.searchParams.get('ads_consent'), '1');
   assert.equal(u.searchParams.get('gclid'), 'EAIaIQobChMI12345678');
   assert.equal(u.searchParams.get('gbraid'), '0AAAAAGBRAIDVALUE');
   assert.equal(u.searchParams.get('wbraid'), 'WBRAIDVALUE12345');
-  const off = page({ cookies, search, consent: { analytics: true, advertising: false } });
+  const off = page({ cookies, search, consent: { analytics: true, marketing: false } });
   off.link.dispatchEvent(new off.w.Event('mousedown', { bubbles: true }));
   const v = new URL(off.link.getAttribute('href'));
   for (const k of ['ads_consent', 'gclid', 'gbraid', 'wbraid']) assert.equal(v.searchParams.has(k), false, k);
-  const noAnalytics = page({ cookies, consent: { analytics: false, advertising: true } });
+  const noAnalytics = page({ cookies, consent: { analytics: false, marketing: true } });
   noAnalytics.link.dispatchEvent(new noAnalytics.w.Event('mousedown', { bubbles: true }));
-  const withoutAnalytics = new URL(noAnalytics.link.getAttribute('href'));
-  assert.equal(withoutAnalytics.searchParams.get('ads_consent'), '1');
-  assert.equal(withoutAnalytics.searchParams.get('gclid'), 'EAIaIQobChMI12345678');
-  for (const k of ['analytics_consent', 'ga_client_id', 'ga_session_id']) {
-    assert.equal(withoutAnalytics.searchParams.has(k), false, k);
-  }
+  assert.equal(noAnalytics.link.getAttribute('href'), JOTFORM);
 });
 
 test('invalid gclid is not appended', () => {
-  const { w, link } = page({ cookies: [...GA, '_gcl_aw=GCL.1700000000.bad%20value<>'], consent: { analytics: true, advertising: true } });
+  const { w, link } = page({ cookies: [...GA, '_gcl_aw=GCL.1700000000.bad%20value<>'], consent: { analytics: true, marketing: true } });
   link.dispatchEvent(new w.Event('mousedown', { bubbles: true }));
   assert.equal(new URL(link.getAttribute('href')).searchParams.has('gclid'), false);
 });
