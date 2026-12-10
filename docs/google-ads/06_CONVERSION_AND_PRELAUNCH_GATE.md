@@ -42,7 +42,7 @@ the Consultation campaign's primary goal.
 - [ ] Correct current Jotform paid form, booking product, status, amount and explicit GBP from actual payment evidence; no credentials or personal data shared in this pack.
 - [ ] Use existing legitimate, owner-authorized paid £25 Consultation records where they provide adequate evidence; independently reconcile redacted booking/payment records, service, amount, GBP currency, status, consent and refunds. Do not request or create another booking/payment if existing records suffice. Any additional real payment would require separate explicit authorization and is not part of this preparation.
 - [ ] The actual GA4 `booking_complete` appears once with correct service, `25` and `GBP`; webhook redelivery/refresh/revisit does not duplicate it. Review the documented crash/retry dedupe window; observe Google Ads import and correct attribution when eligible rather than treating event receipt as attribution.
-- [ ] Verify unpaid/abandoned booking sends no primary event; analytics-denied booking works without analytics event; test acceptance, rejection and withdrawal and inspect all consent signals. Current UI grants analytics only and keeps advertising denied; no consent change is authorised here.
+- [ ] Verify unpaid/abandoned booking sends no primary event; analytics-denied booking works without analytics event; test acceptance, rejection and withdrawal and inspect all consent signals. The published UI's current behavior remains analytics-only with advertising denied; PR #69's separate consent choices are offline draft behavior, not production evidence.
 - [ ] Verify current live worker configuration, payment status semantics, product map, hidden fields and event filtering. Current default £85/£700 differs from published £150/£1,400, and the code accepts absent payment currency while emitting GBP. Resolve only under separate authorisation.
 - [ ] Verify source/medium and click-ID handling from ad landing through Jotform/payment to GA4 and Ads under actual consent choices. UTMs and click IDs are **not proven** to persist in submitted records. The prepared, unpublished cookie code separates booking-source permission from analytics and separate advertising permission; legacy records do not grant the new choices. The owner confirms `booking_source_consent` is configured, but its URL-prefilled value is only browser-reported status, not independent proof of informed consent. Verify submission persistence using authorized existing records where available and require separate evidence before source attribution. Do not repurpose `analytics_consent` or `ads_consent`.
 - [ ] Confirm one primary Consultation-only conversion, correct Ads goal inclusion and counting, secondary observations and no double-counted `generate_lead` or duplicate import. Check account-specific import latency and evidence without claiming immediate reporting.
@@ -50,7 +50,7 @@ the Consultation campaign's primary goal.
 
 ## Other prelaunch checks
 
-- [ ] Landing and sitelinks meet strict consumer route separation; usable on mobile and desktop, crawlable and consistent with prices, policy, privacy and guardian rules.
+- [ ] Use the selected final URL `https://singtheeasyway.com/book-online.html#consultation`. PR #69 separates direct General and Professional form links from that page, but it is unpublished; verify the deployed consumer journey, mobile behavior and visible price/CTA after the approved release. Keep sitelinks off until each destination is separately route- and device-reviewed.
 - [ ] Dated Keyword Planner export passes all internal thresholds, after at most one documented refinement; negative decisions and RSA combinations reviewed.
 - [ ] Google Ads policy and account settings verified: Search only, UK presence, Search Partners/Display off, automation off and proposed dates. Google removed campaign-level language targeting for Search in September 2026; do not require an English language control. Keep the ads and destination in English and verify the current interface.
 - [ ] Matt explicitly approves a total-spend maximum, and a compatible enforceable control is independently verified for the replacement campaign and billing circumstances. The historical £10/day planning figure, duration, alerts and end date alone are not caps.
@@ -100,16 +100,21 @@ consent evidence. If the distinct GA4 event is released and processed first,
 prefer that single GA4 import instead. Never count the same booking through
 both methods.
 
-The only owner-confirmed paid booking route is
-`https://pci.jotform.com/form/262622799830063`; service preselection and mobile
-behavior remain unverified.
+The exact owner-confirmed paid form route is
+`https://pci.jotform.com/form/262622799830063`. The selected ad landing
+destination is
+`https://singtheeasyway.com/book-online.html#consultation`, whose CTA links to
+that form. Jotform service preselection and live mobile behavior remain
+unverified; do not infer them from link metadata.
 
-Neither proposed budget is approved: £70 over 14 days (£5 average daily), or
-£1,000 per month for about two months (£32.89 average daily using Google's
-30.4-day month; £2,000 nominal total). Average daily budgets may spend up to
-2× on a day and typically have a 30.4× monthly limit; scheduling does not
-reduce it. Confirm the current interface's supported total-budget control and
-actual exposure, otherwise do not create a campaign.
+Neither proposed budget is approved: £70 total over 14 days, or £2,000 total
+over approximately 60 days. Current public Google guidance documents Search
+campaign-total budgets for new campaigns, with no daily limit and no charge
+above the entered total; verify the actual account's setting, dates, currency
+and billing scope. An average daily budget is different: it may spend up to
+2× on a day and typically has a 30.4× monthly limit; scheduling does not
+reduce it. Do not replace an unavailable total-budget control with daily
+averages, alerts or manual pauses.
 
 No campaign or account operation is authorized by this checklist. Search
 campaign-level language targeting was removed in September 2026; verify

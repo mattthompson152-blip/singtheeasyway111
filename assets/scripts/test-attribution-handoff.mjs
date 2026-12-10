@@ -598,3 +598,16 @@ test('mobile menu remains accessible and booking works from its open navigation'
   assert.equal(toggle.getAttribute('aria-expanded'), 'false');
   p.w.close();
 });
+
+test('Consultation landing keeps the paid form separate from enquiry forms', () => {
+  const root = new URL('../../', import.meta.url);
+  const bookingPage = readFileSync(new URL('book-online.html', root), 'utf8');
+  const contactPage = readFileSync(new URL('contact.html', root), 'utf8');
+  const professionalPage = readFileSync(new URL('professional-services.html', root), 'utf8');
+
+  assert.match(bookingPage, /<h2 id="consultation">Consultation<\/h2>/);
+  assert.match(bookingPage, /href="https:\/\/pci\.jotform\.com\/form\/262622799830063" class="btn primary" data-booking-option="consultation">Request a Consultation/);
+  assert.doesNotMatch(bookingPage, /href="https:\/\/form\.jotform\.com\/(?:263014255269052|263013855697062)"/);
+  assert.match(contactPage, /https:\/\/form\.jotform\.com\/263014255269052/);
+  assert.match(professionalPage, /https:\/\/form\.jotform\.com\/263013855697062/);
+});

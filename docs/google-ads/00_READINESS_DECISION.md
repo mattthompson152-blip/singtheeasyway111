@@ -39,12 +39,12 @@ PASS means the scoped evidence is sufficient, not permission to launch. FAIL mea
 | 1. Repository authority and freshness | PASS | Fetched default `main` at the SHA above; recheck it before any future decision. |
 | 2. Offer accuracy | PASS | Master context and current pages agree on £25/30-minute Consultation, £150/60-minute Private Vocal Coaching and £1,400 Programme; stale worker defaults conflict, see gate 13. |
 | 3. Audience definition | PASS | Age 16+, parent/guardian purchases for 16–17; contemporary/popular, online; beginners not excluded. Ad-platform age targeting must not be assumed to implement this precisely. |
-| 4. Landing-page message match | BLOCKED | `book-online.html` describes the £25 assessment and contemporary/popular focus, but the page is a multi-service directory and device rendering is unverified. It names no explicit classical exclusion. |
-| 5. Booking-route correctness | FAIL | Consultation CTA links to the correct form; General and Professional Enquiry links remain directly on the same page. This is a genuine competing-route risk, not evidence that a visitor has actually taken either path. Under the existing strict consumer-routing condition, the page is not approved. |
-| 6. Mobile and desktop destination requirements | REQUIRES OWNER EVIDENCE | No authorised live browser, AdsBot, redirect or real form/device test. Repository markup is not live usability or policy proof. |
+| 4. Landing-page message match | PARTIALLY VERIFIED | PR #69 now selects `book-online.html#consultation`: it states the paid £25/30-minute Consultation, Teams delivery and assessment/recommendation. It remains unpublished; live rendering and device behavior are unverified. |
+| 5. Booking-route correctness | PARTIALLY VERIFIED | The PR branch adds a Consultation anchor and changes General/Professional enquiry links on this page to separate information pages; exact form destinations remain on their own routes. It is not deployed, and cross-page navigation paths are not live-verified. |
+| 6. Mobile and desktop destination requirements | BLOCKED | Local repository evidence/tests do not establish live layout, redirect, purchase selection or AdsBot accessibility. Validate the final page and booking CTA after the approved website release; do not make a test submission. |
 | 7. Privacy and consent evidence | BLOCKED | The unpublished branch prepares separate analytics, booking-source and default-off advertising choices, and draft changes to `privacy-policy.html`; neither is production evidence or legally approved. The owner confirms the optional `booking_source_consent` field is configured, but its URL-prefilled value alone is not independent proof of informed consent; submission persistence and independent consent evidence remain unverified. |
-| 8. Keyword research | BLOCKED | Intent review only; no dated Keyword Planner export or screenshot-derived data found. No volume, competition or CPC is invented. |
-| 9. Keyword Planner forecast | BLOCKED | No 14-day forecast for the stated settings. Run the initial plan and at most one documented refinement; see document 07. |
+| 8. Keyword research | PARTIALLY VERIFIED | Reuse the existing qualitative list of eight primary exact and two primary phrase terms; no separate deep commercial acquisition research or Planner export exists in the current repository. Do not restart discovery or invent volume, competition or CPC. |
+| 9. Keyword Planner forecast | BLOCKED | No dated forecast exists. Keep existing internal forecast screening guidance as a planning aid, not a Google requirement or permission to spend; don't repeat keyword discovery. A bid/cap still requires an evidence-based choice if the current account cannot use suitable Manual CPC. |
 | 10. Negative-keyword review | REQUIRES OWNER EVIDENCE | Every candidate is reviewed in CSV; Matt must approve individual exclusions and check query impact. No bulk application. |
 | 11. Advert accuracy and character limits | REQUIRES OWNER EVIDENCE | Counted recommended draft in build sheet; final owner and Google review, combinations and live offer remain unverified. |
 | 12. Google Ads policy review | REQUIRES OWNER EVIDENCE | Official policy screened; Google account-level review, destination and final ads remain unverified. |
@@ -52,18 +52,18 @@ PASS means the scoped evidence is sufficient, not permission to launch. FAIL mea
 | 14. Live conversion verification | BLOCKED | No eligible post-release legitimate Consultation evidence is available in this review. This is a pending production observation, not a failed code test; do not create a booking or payment. |
 | 15. GA4 and Google Ads linkage | REQUIRES OWNER EVIDENCE | Correct property, linkage, import and primary/secondary settings are not established. |
 | 16. Attribution preservation | BLOCKED | The branch prepares latest-UTM handoff behind `BOOKING_ATTRIBUTION_ENABLED = false` and separate optional advertising identifiers. No proof of source/medium, source-consent retention, Jotform/payment continuity or Ads attribution. |
-| 17. Budget containment | BLOCKED | No replacement campaign or budget control exists to verify. The historical £10/day planning figure is not a hard daily limit or spending approval. Confirm the maximum total exposure and verify a compatible enforceable control, including billing/tax implications, before any future launch. |
+| 17. Budget containment | BLOCKED | Current Google guidance describes a total-budget control for new Search campaigns, but no replacement campaign or account setting was inspected. Verify availability, currency, dates and billing scope for the £70 total cap; the £2,000/60-day option remains a later unapproved scenario. |
 | 18. Billing review | REQUIRES OWNER EVIDENCE | Matt reports updating payment method; current account currency, billing status, tax and controls are not independently verified. Do not enter/change billing here. |
 | 19. Campaign settings | REQUIRES OWNER EVIDENCE | Live interface, networks, location presence, assets, bidding, dates and total-budget compatibility not verified. |
 | 20. Owner approval | REQUIRES OWNER EVIDENCE | No separate explicit launch authorisation. |
 
 ## Exact next action
 
-Obtain owner/privacy approval of the conservative consent wording and explicit
-acknowledgement that the current architecture cannot produce independent
-submission-correlated consent evidence. Keep PR #69 draft and attribution off
-until that decision is recorded; no account changes, merge, publication,
-activation or spend are authorized by this pack.
+Complete the human/privacy review of the existing approval package and record
+whether the owner accepts the documented consent-evidence limitation. Keep
+PR #69 draft and attribution off pending that decision and required review;
+no account change, merge, publication, activation or spend is authorized by
+this pack.
 
 ## 9 December 2026 offline checkpoint
 
@@ -87,19 +87,7 @@ modify server-to-server Measurement Protocol events. A Measurement Protocol
 HTTP 2xx is receipt, not proof of processing; inspect processed GA4 reporting
 and Ads attribution independently.
 
-**Current campaign decision: BLOCKED; no spend is authorized and account spend is unverified.** Exact-match and phrase
-keyword candidates, RSA copy, route candidates, and a proposed 14-day plan
-with a £70 intended media-spend ceiling conditional on an enforceable total
-budget are recorded in the existing preparation files. The current source landing
-page still exposes separate General and Professional Enquiry routes, so
-website sitelinks remain held pending a consumer-route and device review. Use
-only the owner-specified PCI Jotform route as the booking URL candidate; its
-Consultation preselection and attribution continuity have not been verified.
-No Keyword Planner metrics or forecasts are available and none are invented.
-Do not launch until service-specific conversion processing, consent,
-deduplication, refunds, property/linkage, attribution, route quality, and an
-all-in enforceable spending limit are independently verified and Matt gives
-separate launch approval.
+**Current campaign decision: BLOCKED; no spend is authorized and account spend is unverified.** Reuse the existing exact/phrase keyword candidates, reviewed negatives and RSA drafts; no separate deep commercial research or quantitative Planner forecast was found in the repository. The recommended page is `https://singtheeasyway.com/book-online.html#consultation`; its Consultation CTA leads to the exact paid Jotform form. PR #69 removes direct General and Professional enquiry form links from that page but is unpublished. Do not claim Consultation preselection or live mobile behavior. The first proposed scenario is £70 total for 14 days; the £2,000/approximately 60-day scenario is a later unapproved option. Current Google documentation supports Search campaign-total budgets for new campaigns, but the account's actual setting, currency and billing are not verified. No live account, Worker or provider behavior is proven.
 
 The Consultation-specific event has 82 passing Worker tests on the draft
 branch, including payment/refund gating, consent, duplicate/concurrent
@@ -108,7 +96,7 @@ evidence only; do not mark/import it or claim production processing until the
 code is merged and separately released, GA4 reports the event as processed,
 and attribution and the correct Google Ads goal are independently verified.
 
-## Latest offline implementation checkpoint — 9 December 2026
+## Latest offline implementation checkpoint — 10 December 2026
 
 The existing draft branch now prepares separate optional choices for GA4
 analytics, booking-source analysis and advertising identifiers. Legacy consent
@@ -130,17 +118,18 @@ revenue attribution is established.
 
 **Campaign remains BLOCKED; account spend is unverified and no spend is authorized.** Reuse the eight existing keyword
 candidates, phrase/exact review, negative list and RSA draft; do not restart
-discovery. Proposed destination is the exact paid Jotform route
-`https://pci.jotform.com/form/262622799830063`, but service preselection,
-mobile experience and consent/attribution continuity remain unverified. A
-one primary conversion method must be selected. If the Worker remains
-unavailable, the independent alternative is one supported Google Ads offline
-conversion import using verified paid Consultation records, a separately
-consented and independently evidenced click identifier, and an authoritative
-conversion timestamp. The current report does not prepare that upload or
-establish the required timestamp, so it remains blocked. If the distinct GA4
-event is released and processed first, that single GA4 import may be used
-instead. Never count one booking through both methods.
+discovery. The selected destination is
+`https://singtheeasyway.com/book-online.html#consultation`, whose CTA links to
+the exact paid Jotform route `https://pci.jotform.com/form/262622799830063`.
+Consultation preselection, mobile production behavior and consent/attribution
+continuity remain unverified. The recommended single conversion method is
+importing the distinct GA4 `consultation_booking_complete` event only after it
+is released and independently proven to process the correct paid £25 GBP
+Consultation with consent, deduplication and refund exclusion. It is not
+production-verified. Do not use the all-service event or click signals as a
+primary, and never count one booking through multiple methods. The offline Ads
+import remains blocked because click-ID consent/continuity, authoritative
+time and upload mapping are not established.
 
 Budget scenarios are not approved: £70 over 14 days (£5/day arithmetic) or
 £1,000 per month for about two months (£32.89 average daily using 30.4

@@ -10,10 +10,12 @@ older SHAs are not the current audit baseline.
 PR #45 is **merged**, no longer open or draft, and the nine original documents exist on current `main`. No open PR touching this package or newer Google Ads pack was found at inspection. No genuine dated Planner export was found in the current tracked filenames/text. Older pack entries reported an existing paused `Sing The Easy Way Controlled test` campaign; the owner's current instruction supersedes that report: the original campaign was deleted and replacement preparation is unfinished. The previously discussed £10/day is planning context only. Account access and independent verification were not performed.
 
 **Current release checkpoint (10 December 2026):** PR #69 is the existing
-open draft based on `main`; the branch was 9 commits ahead at the initial
-review and the branch head was `c5c3780df6ab3a30b0c71de962f4bedb9b0588b1`.
-It had no listed checks or reviews. Subsequent authorized offline changes
-are being added on this same branch. The code flag
+open draft based on `main`. At the start of this review, its branch head was
+`6de53705d281f549b36aa14013dc466d636bcafe`, 11 commits ahead of the fetched
+`origin/main` SHA above, with no listed checks or reviews. This task adds
+offline landing-page and campaign-preparation changes to the same branch;
+the exact final head is reported in the PR and handoff, not presumed here.
+The code flag
 `BOOKING_ATTRIBUTION_ENABLED` remains `false`. The Consultation event is
 `PREPARED`, not `CONFIGURED`, `LIVE-PROCESSED` or `PRIMARY`; no GA4/Ads
 account was accessed. The replacement campaign is `PREPARED` offline only,
@@ -69,7 +71,7 @@ production and account verification remain unresolved.
 
 1. The authoritative Consultation is £25; Private Vocal Coaching is £150 and the Programme £1,400. `worker/src/config.js` and `docs/booking-conversion-tracking.md` still describe `single_lesson` £85 and Programme £700. A runtime product-map override may exist but is not evidenced. The Consultation default is £25; no live settings or payment correctness can be inferred.
 2. **Historical finding superseded by the PR #69 branch:** the earlier interface exposed analytics only and kept marketing/ad signals denied. The current draft provides separate analytics, booking-source and advertising-identifier choices; legacy preferences do not grant the latter purposes. This is branch-only code and is not production evidence.
-3. `book-online.html` has the correct paid form, but directly links both prohibited enquiry routes; textual separation does not prove consumers cannot enter them. It names contemporary/popular, without an explicit classical/operatic exclusion on that page.
+3. Before this task, `book-online.html` directly linked both separate enquiry forms. The current PR changes the Consultation heading to `#consultation` and routes those two references to their own informational pages. This source is unpublished; it does not prove deployed navigation or mobile behavior.
 4. `booking_complete` is emitted for mapped paid services, so an unfiltered imported event is not established as a Consultation-only primary. `generate_lead` also fires, risking double counting if both are primary. Selection event in `main.js` is a link click, not confirmed in-form selection; `private_vocal_coaching` does not match that script's `single_lesson` selection key.
 5. Worker amount check accepts missing payment currency and sends configured GBP. Payment status semantics and Jotform field/configuration are assumptions; dedupe has a documented crash/retry window. Real payment, GBP, once-only delivery and Ads attribution need independent proof.
 6. **Historical finding superseded by the PR #69 branch for source handoff:** link decoration now separately gates analytics identifiers, source UTM values and advertising click identifiers. It does not establish Jotform persistence, GA4 property identity, Ads auto-tagging, link/import or attribution across payment; those remain unverified.
@@ -150,6 +152,40 @@ Official first-party guidance rechecked 9 December 2026:
 |---|---|---|
 | [Search campaign specifications](https://support.google.com/google-ads/answer/17092074?hl=en) and [responsive search ads](https://support.google.com/google-ads/answer/7684791?hl=en) | Up to 15 headlines at 30 characters and four descriptions at 90 characters; assets may be combined in different orders. | Official specification |
 | [Callout assets](https://support.google.com/google-ads/answer/6079510?hl=en) and [sitelinks](https://support.google.com/google-ads/answer/2375416?hl=en) | Callout and sitelink text limits are 25 characters for most languages; two sitelinks are needed to show. | Official specification |
+
+## 10 December 2026 landing and acquisition update
+
+The current PR branch chooses
+`https://singtheeasyway.com/book-online.html#consultation` as the single
+existing paid-Consultation landing destination. It clearly gives the £25,
+30-minute, Teams assessment and a direct CTA to the owner-specified PCI form.
+The page's CTA metadata is not proof of Jotform preselection; no prefill value
+was invented. Direct links to the General and Professional enquiry forms were
+changed to their respective information pages; those forms remain separate
+elsewhere. PR #69 is not merged or published, so no live route, mobile journey,
+AdsBot access or form selection is established.
+
+The tracked `docs/google-ads/` package contains the existing qualitative
+keyword inputs, negative-decision table and RSA drafts. No separate completed
+deep commercial acquisition research or dated Keyword Planner export was
+found in this repository. Reuse the existing candidates; do not restart
+discovery or infer search volume/CPC.
+
+Current first-party Google guidance rechecked 2026-12-10:
+
+| Source | Supported point | Classification |
+|---|---|---|
+| [Campaign total budgets](https://support.google.com/google-ads/answer/10486938?hl=en) and [Search campaign total-budget FAQ](https://support.google.com/google-ads/answer/15137812?hl=en) | New Search campaigns can use a total budget with start/end dates; there is no daily spending limit and Google states it will not charge more than the entered total. Search durations are limited to 90 days; confirm the option and billing scope in the account. | Official guidance; no account inspection |
+| [Spending limits](https://support.google.com/google-ads/answer/10486637?hl=en) | For average daily budgets, the ordinary daily limit is 2× and monthly limit is 30.4×; ad scheduling does not reduce the monthly limit. | Official guidance |
+| [Demographic targeting](https://support.google.com/google-ads/answer/2580383?hl=en) | Age bands include 18–24 through 65+ and Unknown; demographics are inferred and not known for all users. | Official guidance |
+| [Audience observation](https://support.google.com/google-ads/answer/7365594?hl=en) | Observation reports on audiences without narrowing Search reach. | Official guidance |
+| [Search language targeting](https://support.google.com/google-ads/answer/1722078?hl=en-GB) | From September 2026, Search campaign-level language targeting is removed; ads are matched based on ad language. | Official guidance |
+| [Responsive search ad specifications](https://support.google.com/google-ads/answer/7684791?hl=en) | Up to 15 headlines at 30 characters and four descriptions at 90 characters. | Official specification |
+| [Campaign-specific conversion goals](https://support.google.com/google-ads/answer/9143218?hl=en) | Campaign-specific goals can isolate relevant actions; custom goals may also include secondary actions. | Official guidance |
+
+The initial £70/14-day and later £2,000/about-60-day campaign-total scenarios
+remain unapproved. No account controls, current budget setting, currency,
+billing scope, or spend were inspected. No campaign or spend was created.
 | [Campaign total budgets](https://support.google.com/google-ads/answer/10486938?hl=en) and [Search campaign total-budget FAQ](https://support.google.com/google-ads/answer/15137812?hl=en) | A new Search campaign may use a fixed campaign total budget over dates; account UI and billing scope still require verification. An average daily budget is not a hard total cap. | Official guidance |
 | [Maximize Clicks](https://support.google.com/google-ads/answer/6268626?hl=en) | A maximum CPC limit can control bids; bid adjustments may still apply and a low cap may restrict delivery. | Official guidance |
 | [Advanced location options](https://support.google.com/google-ads/answer/1722038?hl=en-GB) | Presence and presence-or-interest are distinct location choices. | Official guidance |
@@ -184,7 +220,7 @@ arithmetic planning: £1,000 per month is approximately £32.89 average daily
 using 30.4 days and does not guarantee a £2,000 total ceiling. No forecast,
 account setting, campaign or spend was created.
 
-## Latest offline branch update — 9 December 2026
+## Latest offline branch update — 10 December 2026
 
 The earlier conflict notes above preserve their dated repository snapshot.
 Current `origin/main` for this preparation is
@@ -206,10 +242,18 @@ spend and paid-booking evidence match. A URL-prefilled value is not
 independent proof of informed consent.
 
 The campaign is owner-reported deleted, no replacement is approved or
-configured, and no spend is authorized; account spend is unverified. Use the
-exact paid form route only as a candidate until preselection, mobile behavior,
-consent and attribution are verified. The two offline budget scenarios are
-£70/14 days and £1,000 per month for about two months; neither is expenditure
-approval. Average-daily overdelivery and monthly limits are described in the
-campaign build sheet. No live account, Worker or provider behavior is proven
-by this source or by synthetic tests.
+configured, and no spend is authorized; account spend is unverified. The
+selected destination is
+`https://singtheeasyway.com/book-online.html#consultation`, with the paid
+form CTA at `https://pci.jotform.com/form/262622799830063`. The branch adds
+the Consultation anchor and separates the General and Professional enquiry
+links; it is unpublished. Do not claim Jotform preselection or live mobile
+behavior. Recommend one GA4 import of `consultation_booking_complete` only
+after a verified paid £25 GBP Consultation is correctly processed with consent,
+deduplication and refund exclusion. This remains unverified. The offline Ads
+import is blocked by unestablished click-ID consent/continuity, authoritative
+time and upload mapping. The two offline budget scenarios are £70/14 days and
+£2,000/about 60 days; neither is expenditure approval. Campaign-total budget
+availability and account billing still need separately authorized
+read-only verification. No live account, Worker or provider behavior is
+proven by this source or by synthetic tests.
