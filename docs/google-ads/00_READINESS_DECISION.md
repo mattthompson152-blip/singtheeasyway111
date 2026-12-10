@@ -13,6 +13,9 @@ OWNER-SUPPLIED REPOSITORY CONTENT. **NOT READY; the owner reports the original c
   configured or created. No campaign was paused or made non-serving by this
   work. Account status and historical spend remain unverified; advertising
   launch and spend are explicitly unapproved.
+- **Privacy evidence:** `BLOCKED`; the current browser cookie and Jotform
+  status field are client supplied and no authorized independent,
+  submission-correlated receipt path exists. Keep source attribution off.
 
 ## Offline implementation checkpoint
 
@@ -45,8 +48,8 @@ PASS means the scoped evidence is sufficient, not permission to launch. FAIL mea
 | 10. Negative-keyword review | REQUIRES OWNER EVIDENCE | Every candidate is reviewed in CSV; Matt must approve individual exclusions and check query impact. No bulk application. |
 | 11. Advert accuracy and character limits | REQUIRES OWNER EVIDENCE | Counted recommended draft in build sheet; final owner and Google review, combinations and live offer remain unverified. |
 | 12. Google Ads policy review | REQUIRES OWNER EVIDENCE | Official policy screened; Google account-level review, destination and final ads remain unverified. |
-| 13. Conversion implementation | BLOCKED | `consultation_booking_complete` is implemented and tested on the current unmerged branch, but is not deployed or production-verified. Existing `booking_complete` and `generate_lead` remain separate; live configuration and processed Consultation events are unverified. |
-| 14. Live conversion verification | REQUIRES OWNER EVIDENCE | No end-to-end paid test, reconciliation, duplicate/redelivery, consent-denied or unpaid test supplied. |
+| 13. Conversion implementation | PARTIALLY VERIFIED | Repository source contains the distinct `consultation_booking_complete` alongside all-service `booking_complete` and separate `generate_lead`; it is not production-verified. No GA4 or Ads action is configured. |
+| 14. Live conversion verification | BLOCKED | No eligible post-release legitimate Consultation evidence is available in this review. This is a pending production observation, not a failed code test; do not create a booking or payment. |
 | 15. GA4 and Google Ads linkage | REQUIRES OWNER EVIDENCE | Correct property, linkage, import and primary/secondary settings are not established. |
 | 16. Attribution preservation | BLOCKED | The branch prepares latest-UTM handoff behind `BOOKING_ATTRIBUTION_ENABLED = false` and separate optional advertising identifiers. No proof of source/medium, source-consent retention, Jotform/payment continuity or Ads attribution. |
 | 17. Budget containment | BLOCKED | No replacement campaign or budget control exists to verify. The historical £10/day planning figure is not a hard daily limit or spending approval. Confirm the maximum total exposure and verify a compatible enforceable control, including billing/tax implications, before any future launch. |
@@ -56,7 +59,11 @@ PASS means the scoped evidence is sufficient, not permission to launch. FAIL mea
 
 ## Exact next action
 
-Complete the no-spend Keyword Planner export and the remaining account, destination and conversion verification in `07_MANUAL_IMPLEMENTATION_SEQUENCE.md` only when separately authorized. No replacement campaign, account changes, launch or spend are authorized by this pack.
+Obtain owner/privacy approval of the conservative consent wording and explicit
+acknowledgement that the current architecture cannot produce independent
+submission-correlated consent evidence. Keep PR #69 draft and attribution off
+until that decision is recorded; no account changes, merge, publication,
+activation or spend are authorized by this pack.
 
 ## 9 December 2026 offline checkpoint
 

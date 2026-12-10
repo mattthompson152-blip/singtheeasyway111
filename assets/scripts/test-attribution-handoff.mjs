@@ -7,7 +7,8 @@ import * as attribution from '../js/attribution-source.mjs';
 
 const require = createRequire(new URL('../../worker/package.json', import.meta.url));
 const { JSDOM } = require('jsdom');
-const main = readFileSync(new URL('../js/main.js', import.meta.url), 'utf8')
+const mainSource = readFileSync(new URL('../js/main.js', import.meta.url), 'utf8');
+const main = mainSource
   .replace("import('/assets/js/attribution-source.mjs')", 'Promise.resolve(window.testAttributionModule)');
 const consentScript = readFileSync(new URL('../js/cookie-consent.js', import.meta.url), 'utf8');
 const privacyPolicy = readFileSync(new URL('../../privacy-policy.html', import.meta.url), 'utf8');
@@ -19,7 +20,7 @@ async function page({ search = '', consent = { consentVersion: 1, timestamp: '20
   analytics: true, bookingSourceAnalysis: true, bookingSourceChoiceMade: true,
   advertising: false, advertisingChoiceMade: true }, stored, href = booking,
   enabled = true, gets = [], rawConsent, cookies = [] } = {}) {
-  const dom = new JSDOM(`<head><script type="module" src="/assets/js/attribution-source.mjs"></script></head><body>
+  const dom = new JSDOM(`<head></head><body>
     <button id="mobileMenuToggle" aria-expanded="false">Menu</button>
     <nav id="mainNav"><a id="booking" href="${href}">Book</a></nav>
     <a id="general" href="https://form.jotform.com/263014255269052">General</a>
@@ -168,6 +169,20 @@ test('malformed saved consent fails closed and leaves the booking route availabl
   p.w.close();
 });
 
+test('a tampered booking URL cannot grant consent or create a consent receipt', async () => {
+  const p = await page({
+    consent: null,
+    href: booking + '?utm_source=forged&booking_source_consent=granted&consent_version=99&consent_timestamp=2026-12-10T07%3A00%3A00.000Z&consent_receipt_id=forged-id',
+  });
+  const result = interact(p);
+  for (const name of [...params, ...ids, 'booking_source_consent', 'consent_version',
+    'consent_timestamp', 'consent_receipt_id', 'submission_id', 'customer_id']) {
+    assert.equal(result.searchParams.has(name), false, name);
+  }
+  assert.equal(p.w.document.getElementById('booking-source-toggle').checked, false);
+  p.w.close();
+});
+
 test('fresh affirmative booking-source choice captures, hands off, and withdraws independently', async () => {
   const p = await page({ search: '?utm_source=tiktok&utm_medium=social&utm_campaign=voice',
     consent: { analytics: false, marketing: false } });
@@ -178,10 +193,19 @@ test('fresh affirmative booking-source choice captures, hands off, and withdraws
   const sourceChoice = p.w.document.getElementById('booking-source-toggle');
   sourceChoice.checked = true;
   p.w.saveCookiePreferences();
+  const savedCookie = p.w.document.cookie.split('; ')
+    .find((cookie) => cookie.startsWith('SingTheEasyWay_Consent='));
+  const savedConsent = JSON.parse(decodeURIComponent(savedCookie.split('=')[1]));
+  assert.equal(savedConsent.consentVersion, 1);
+  assert.equal(new Date(savedConsent.timestamp).toISOString(), savedConsent.timestamp);
+  assert.equal(Object.hasOwn(savedConsent, 'consentReceiptId'), false);
   assert.equal(interact(p).searchParams.get('utm_source'), 'tiktok');
   assert.equal(interact(p).searchParams.get('utm_campaign'), 'voice');
   assert.equal(interact(p).searchParams.get('booking_source_consent'), 'granted');
   assert.equal(interact(p).searchParams.has('analytics_consent'), false);
+  for (const name of ['consent_version', 'consent_timestamp', 'consent_receipt_id', 'submission_id', 'customer_id']) {
+    assert.equal(interact(p).searchParams.has(name), false, name);
+  }
   assert.ok(p.w.sessionStorage.getItem('singtheeasyway_attribution'));
 
   p.w.openCookieSettings();
@@ -252,8 +276,9 @@ test('consent settings expose separate accessible analytics, attribution, and ad
 });
 
 test('proposed consent and privacy copy distinguish purposes and state data-flow limits', () => {
-  assert.ok(consentScript.includes('With your permission, we use information from the link you followed to understand which marketing channels bring visitors, bookings and paying customers.'));
-  assert.ok(consentScript.includes('You can book without agreeing to this tracking.'));
+  assert.ok(consentScript.includes('If this feature is separately enabled, and you choose it, supported campaign details from the link you followed may be stored in this browser session and passed to the paid Jotform form.'));
+  assert.ok(consentScript.includes('This choice is optional and is not required to book.'));
+  assert.match(consentScript, /not independent proof or an audit record of consent/);
   assert.match(consentScript, /Google Ads click identifiers are a separate optional choice/);
   assert.match(privacyPolicy, /Analytics, optional booking-source analysis and advertising identifiers are separate choices/);
   assert.match(privacyPolicy, /A link click is not a booking, form submission or payment/);
@@ -316,20 +341,16 @@ test('GA4 interaction events are not queued before analytics consent or after wi
   p.w.close();
 });
 
-test('eligible pages load the module before main; thank-you pages are untouched', () => {
+test('attribution module loads only through the disabled-by-default feature gate', () => {
   const root = new URL('../../', import.meta.url);
   const pages = execFileSync('git', ['ls-files', '*.html'], { cwd: root, encoding: 'utf8' }).trim().split('\n');
   for (const path of pages) {
     const html = readFileSync(new URL(path, root), 'utf8');
-    const mainIndex = html.indexOf('<script src="/assets/js/main.js"></script>');
-    if (mainIndex < 0) continue;
     const moduleIndex = html.indexOf('<script type="module" src="/assets/js/attribution-source.mjs"></script>');
-    if (/(^|\/)(general-enquiry-thank-you|professional-enquiry-thank-you|thank-you)\.html$/.test(path)) {
-      assert.equal(moduleIndex, -1, path);
-    } else {
-      assert.ok(moduleIndex >= 0 && moduleIndex < mainIndex, path);
-    }
+    assert.equal(moduleIndex, -1, path);
   }
+  assert.match(mainSource, /var BOOKING_ATTRIBUTION_ENABLED = false;/);
+  assert.match(mainSource, /BOOKING_ATTRIBUTION_ENABLED\s*\?\s*import\('\/assets\/js\/attribution-source\.mjs'\)/);
 });
 
 function interact(p, event = 'mousedown') {

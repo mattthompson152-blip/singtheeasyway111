@@ -5,7 +5,7 @@
 // Keep the new campaign handoff off until its consent basis is approved.
 var BOOKING_ATTRIBUTION_ENABLED = false;
 var BOOKING_CONSENT_VERSION = 1;
-var attributionSourcePromise = BOOKING_ATTRIBUTION_ENABLED && document.querySelector('script[type="module"][src="/assets/js/attribution-source.mjs"]')
+var attributionSourcePromise = BOOKING_ATTRIBUTION_ENABLED
     ? import('/assets/js/attribution-source.mjs').catch(function () {
         console.warn('Booking attribution could not be loaded; booking remains available.');
         return null;
@@ -295,7 +295,8 @@ document.addEventListener('DOMContentLoaded', function() {
         var CLIENT_RE = /^\d{5,12}\.\d{5,12}$/;
         var DIGITS_RE = /^\d{1,20}$/;
         var CLICK_ID_RE = /^[A-Za-z0-9_-]{10,200}$/;
-        var OWN_PARAMS = ['booking_source_consent', 'analytics_consent', 'ads_consent', 'ga_client_id', 'ga_session_id',
+        var OWN_PARAMS = ['booking_source_consent', 'consent_version', 'consent_timestamp', 'consent_receipt_id',
+            'submission_id', 'customer_id', 'analytics_consent', 'ads_consent', 'ga_client_id', 'ga_session_id',
             'ga_session_number', 'gclid', 'gbraid', 'wbraid',
             'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'utm_id'];
         var cache = {};

@@ -90,10 +90,9 @@
                     <h3>🍪 We value your privacy</h3>
                     <p>Analytics cookies are optional and help us understand how visitors use this website. Accepting analytics does not enable booking-source tracking.</p>
                     <h4>Optional booking source tracking</h4>
-                    <p>With your permission, we use information from the link you followed to understand which marketing channels bring visitors, bookings and paying customers.</p>
-                    <p>We may temporarily store this information in your browser and pass it to our Jotform booking form, where it can be associated with your booking and payment records.</p>
-                    <p>This helps us understand which marketing activities generate genuine business.</p>
-                    <p>You can book without agreeing to this tracking.</p>
+                    <p>If this feature is separately enabled, and you choose it, supported campaign details from the link you followed may be stored in this browser session and passed to the paid Jotform form.</p>
+                    <p>If you submit a booking, those values may be associated with the submission and verified payment records to report source and revenue.</p>
+                    <p>This choice is optional and is not required to book. Analytics and advertising identifiers are separate choices.</p>
                     <p>You can withdraw your permission through our cookie settings. Please see our <a href="/privacy-policy.html">Privacy Policy</a> for further details.</p>
                     ${ATTRIBUTION_STATUS_NOTICE}
                     <p>Google Ads click identifiers are a separate optional choice in Cookie Settings and remain off unless selected. This choice does not enable personalized advertising.</p>
@@ -162,7 +161,7 @@
                     <div class="cookie-category-header">
                         <div>
                             <h3>Optional booking source tracking</h3>
-                            <p>Allows campaign information from the link you followed to be stored for this browser session and passed to the paid Jotform booking form. It may be associated with your submission and verified payment records to report bookings and revenue by source. You can book without it.</p>
+                            <p>If separately enabled, this choice allows supported campaign information from the link you followed to be stored in this browser session and passed to the paid Jotform booking form. It may be associated with your submission and verified payment records to report bookings and revenue by source. You can book without it. The browser preference and any Jotform-reported status are not independent proof or an audit record of consent.</p>
                             ${ATTRIBUTION_STATUS_NOTICE}
                         </div>
                         <label class="cookie-toggle">

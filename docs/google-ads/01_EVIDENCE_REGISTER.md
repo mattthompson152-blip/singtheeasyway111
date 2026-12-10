@@ -1,16 +1,36 @@
 # Evidence register
 
-OWNER-SUPPLIED REPOSITORY CONTENT. Default branch `main`, fetched and inspected on 8 December 2026 at **3b79abfd3db73149e6d6c058459e27bba9de5156**. Current user instruction is highest authority. No public website or external business account was accessed. The 4 December source list below is retained as a research record and rechecked against current files; old SHA references in the original pack are historical, not the current audit baseline.
+OWNER-SUPPLIED REPOSITORY CONTENT. Current default branch `main` was fetched
+and inspected on 10 December 2026 at
+`eaa5562be897e11ccad71b162c891450d0ee6a3e`. Current user instruction is
+highest authority. No public website or external business account was
+accessed. Historical source lists below are retained as research records;
+older SHAs are not the current audit baseline.
 
 PR #45 is **merged**, no longer open or draft, and the nine original documents exist on current `main`. No open PR touching this package or newer Google Ads pack was found at inspection. No genuine dated Planner export was found in the current tracked filenames/text. Older pack entries reported an existing paused `Sing The Easy Way Controlled test` campaign; the owner's current instruction supersedes that report: the original campaign was deleted and replacement preparation is unfinished. The previously discussed £10/day is planning context only. Account access and independent verification were not performed.
 
-**Current release checkpoint (10 December 2026):** PR #69 remains the
-existing open draft for website consent/reporting preparation. The code flag
+**Current release checkpoint (10 December 2026):** PR #69 is the existing
+open draft based on `main`; the branch was 9 commits ahead at the initial
+review and the branch head was `c5c3780df6ab3a30b0c71de962f4bedb9b0588b1`.
+It had no listed checks or reviews. Subsequent authorized offline changes
+are being added on this same branch. The code flag
 `BOOKING_ATTRIBUTION_ENABLED` remains `false`. The Consultation event is
 `PREPARED`, not `CONFIGURED`, `LIVE-PROCESSED` or `PRIMARY`; no GA4/Ads
 account was accessed. The replacement campaign is `PREPARED` offline only,
 not configured; account campaign status and spend are unverified. Do not
 interpret owner-reported £0 spend as independently confirmed account evidence.
+
+The GitHub Pages API reports source `main`/root, custom domain
+`singtheeasyway.com`, approved TLS certificate and `https_enforced=false`.
+The latest successful Pages build observed was build `1449115117` for commit
+`eaa5562be897e11ccad71b162c891450d0ee6a3e` at 2026-12-09 21:42:32 UTC.
+This is the last observed publication/rollback reference, not a tested
+rollback procedure. Branch-protection API access returned 403; required
+review/check rules could not be established. That API limitation is not
+evidence that protections are absent. Do not infer public-site availability
+from DNS behavior in an isolated environment. No SharePoint website source
+or evidence was available or inspected; preserve it unchanged and do not
+invent SharePoint authority or publication state.
 
 ## Repository sources consulted
 
@@ -48,15 +68,15 @@ offline-branch checkpoint supersedes consent-code observations where noted;
 production and account verification remain unresolved.
 
 1. The authoritative Consultation is £25; Private Vocal Coaching is £150 and the Programme £1,400. `worker/src/config.js` and `docs/booking-conversion-tracking.md` still describe `single_lesson` £85 and Programme £700. A runtime product-map override may exist but is not evidenced. The Consultation default is £25; no live settings or payment correctness can be inferred.
-2. The conversion document describes a marketing toggle; `assets/js/cookie-consent.js` currently exposes only analytics and always sets marketing false and ad signals denied. `privacy-policy.html` states advertising/marketing cookies are not enabled. Do not enable them or change consent under this task.
+2. **Historical finding superseded by the PR #69 branch:** the earlier interface exposed analytics only and kept marketing/ad signals denied. The current draft provides separate analytics, booking-source and advertising-identifier choices; legacy preferences do not grant the latter purposes. This is branch-only code and is not production evidence.
 3. `book-online.html` has the correct paid form, but directly links both prohibited enquiry routes; textual separation does not prove consumers cannot enter them. It names contemporary/popular, without an explicit classical/operatic exclusion on that page.
 4. `booking_complete` is emitted for mapped paid services, so an unfiltered imported event is not established as a Consultation-only primary. `generate_lead` also fires, risking double counting if both are primary. Selection event in `main.js` is a link click, not confirmed in-form selection; `private_vocal_coaching` does not match that script's `single_lesson` selection key.
 5. Worker amount check accepts missing payment currency and sends configured GBP. Payment status semantics and Jotform field/configuration are assumptions; dedupe has a documented crash/retry window. Real payment, GBP, once-only delivery and Ads attribution need independent proof.
-6. Link decoration carries consented GA identifiers and, only with marketing consent, click identifiers; it does not establish propagation of UTM parameters. Auto-tagging, GA4 property identity, link/import and attribution across payment are unverified.
+6. **Historical finding superseded by the PR #69 branch for source handoff:** link decoration now separately gates analytics identifiers, source UTM values and advertising click identifiers. It does not establish Jotform persistence, GA4 property identity, Ads auto-tagging, link/import or attribution across payment; those remain unverified.
 7. Consultation itself is not promised to include work on a song; that is supported for broader coaching. Individual outcomes, diagnosis as medical treatment and superiority are not supported. The live destination and form, device behaviour, billing, account settings and forecast remain unverified.
 8. The proposed Pricing & Services sitelink destination `pricing.html` itself directly links the professional enquiry form. All sitelinks are held, and the same strict routing test must be applied to each rather than assuming inspection constitutes approval.
 9. `privacy-policy.html:265–266` says only route clicks are measured and no payment event is measured; `assets/js/main.js:143–268` defines additional interaction events and `worker/src/index.js:181–185` sends paid booking events if deployed/configured. `docs/booking-conversion-tracking.md` claims a different privacy description. `assets/js/cookie-consent.js:240–244` does not suppress the default `page_view` in Google's documented configuration. Resolve the actual deployed processing and notice under separate authority, not by guessing that Worker is live.
-10. `assets/js/cookie-consent.js:24–28` compares the entire destination URL with an undecorated form URL, while `assets/js/main.js:390–410` can append query parameters before the click bubbles. Therefore `paid_service_booking_click` may be missed for decorated links. `assets/js/main.js:249–267` can send `generate_lead` for a support form if that element is present; current `contact.html` has no such ID. Do not equate any `generate_lead` with paid Consultation.
+10. **Historical click-observation finding:** PR #69 compares the parsed Jotform origin/path, so owned query parameters no longer prevent matching the paid-form click. That click remains an observation, not a payment. `assets/js/main.js:249–267` can send `generate_lead` for a support form if that element is present; current `contact.html` has no such ID. Do not equate any `generate_lead` with paid Consultation.
 11. `app/api/bookingRouter.ts` and `app/src/pages/BookingPage.tsx` describe a separate application booking flow. Current public booking links point to Jotform; repository evidence does not establish that the app handles the paid consumer funnel or any live payment.
 12. `worker/src/ga4.js:33–37` treats HTTP 2xx as sent; Google explicitly says it only acknowledges receipt, not valid processing. `worker/test/worker.test.js` tests mock traffic and explicitly asserts the obsolete £85/£700 defaults; passing tests do not establish live service values.
 
@@ -118,7 +138,7 @@ Interpretations, risk ratings and the commercial forecast threshold in this pack
 
 ## 9 December 2026 update
 
-Current repository baseline is `main` at
+The repository baseline recorded by that historical update was `main` at
 `7b688f62970fee12e36c494f61ebb52ba7ba9b0f`. The current campaign remains
 deleted and no replacement campaign, account access, GA4 dispatch, conversion
 action, billing change, or advertising spend occurred. The existing qualitative
@@ -143,6 +163,26 @@ Official first-party guidance rechecked 9 December 2026:
 
 These sources justify preparation only. They are not account evidence, forecast
 data, a claim of policy approval, or permission to create or activate ads.
+
+## 10 December 2026 targeted source check
+
+Official Google search excerpts were checked on 10 December 2026 for the
+specific budget and adult-audience questions. They do not establish
+availability in this Ads account; direct page access and account settings were
+not used.
+
+| First-party source | Supported fact used | Limit |
+|---|---|---|
+| [About campaign total budgets](https://support.google.com/google-ads/answer/10486938?hl=en-EN) | A campaign total budget is intended for a known full-campaign spend; average daily budgets have separate daily and monthly charging limits. | Exact Search campaign eligibility, currency, dates, fees and UI availability must be checked in-account. |
+| [Budgets overview](https://support.google.com/google-ads/answer/10486536?hl=en-ne) | Average daily spend may exceed the average on a day; a full-month example uses 30.4 times the average daily amount. | No daily budget is a hard 14-day total cap. |
+| [About demographic targeting](https://support.google.com/google-ads/answer/2580383?hl=en-GB&co=ADWORDS.IsAWNCustomer%3Dtrue) | Google age categories begin at 18–24; an `Unknown` category exists, and Google states advertisers cannot target ads to teens under 18. | Does not guarantee every served impression is known to be 18+; actual Search controls and excluded unknown reach remain unverified. |
+
+This confirms the offline recommendation to prefer an applicable campaign
+total-budget control for the £70/14-day scenario; if unavailable, the
+campaign remains uncreated. The £2,000/two-month scenario is also only
+arithmetic planning: £1,000 per month is approximately £32.89 average daily
+using 30.4 days and does not guarantee a £2,000 total ceiling. No forecast,
+account setting, campaign or spend was created.
 
 ## Latest offline branch update — 9 December 2026
 

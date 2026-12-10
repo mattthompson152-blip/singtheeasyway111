@@ -73,13 +73,50 @@ No organic, referral or direct values are fabricated into URL fields.
 On booking-source withdrawal, session attribution is cleared and decorated
 booking links are cleaned without changing analytics consent or the booking
 route. Advertising withdrawal removes stored click identifiers and decorated
-click-ID fields, but cannot delete data already submitted to Jotform. Eligible
-pages load the module before the shared
-script's DOM-ready handler; if the module fails to load, the booking link
-remains usable but UTM/session attribution may be absent. URL campaign values
-are untrusted and may contain personal data; review safeguards and campaign
-tagging practices before enabling, and do not put personal information in
-campaign parameters.
+click-ID fields, but cannot delete data already submitted to Jotform. The
+shared script imports the attribution module only when the feature flag is
+enabled; with the flag off, the module is not fetched. If a future enabled
+import fails, the booking link remains usable but UTM/session attribution may
+be absent. URL campaign values are untrusted and may contain personal data;
+the current pattern check cannot identify every name or personal detail.
+Review campaign values against an approved non-personal taxonomy before
+handoff and reporting, and do not put personal information in campaign
+parameters.
+
+### Consent evidence finding — no independent receipt path exists
+
+The current first-party consent record is a 365-day browser cookie containing
+the selected purposes, consent-interface version `1`, and client-generated ISO
+timestamp. It is an operational preference used to gate this browser's
+behavior; it is editable by the browser user and is not server-signed,
+server-recorded, or tamper-resistant.
+
+The paid Jotform `booking_source_consent` hidden value is separately reported
+by the owner as configured for `granted`/`denied` URL prefill. It is also
+client-supplied, has no configured version, timestamp, or correlation field,
+and does not prove which wording was shown or that a positive action occurred.
+It is a status value, not independent reviewable evidence and not legal proof
+of informed consent.
+
+The minimum useful operational receipt would record the purpose, exact
+wording/interface version, affirmative or denied choice, a trustworthy
+timestamp, and a non-sensitive opaque correlation value connecting the
+receipt to the relevant submission. The record must be generated and retained
+by an authorized, trustworthy server-side component; even then it would
+support review and would not by itself establish legal sufficiency. No such
+receipt writer or submission-correlation path is available in the existing
+approved website/Jotform configuration. The existing Worker is not an
+authorized or production-verified receipt service, and the current Jotform
+field mapping has no receipt reference. A browser-generated ID, cookie,
+Jotform-prefilled value, GA identifier, or URL parameter cannot fill this gap.
+
+Do not add a database, Worker endpoint, Durable Object, Jotform field, third
+party or identifier-bearing URL for this task. Do not mark
+`booking_source_consent_verified: true` based only on the browser cookie or
+Jotform value. Without separately reviewable evidence, the source-to-revenue
+report must keep source unknown. This is the precise consent-evidence blocker;
+it does not prevent synthetic testing of the offline reconciler or reporting
+of independently verified revenue with unattributed source.
 
 ## Consent and privacy approval package — OWNER REVIEW REQUIRED. NOT PUBLISHED.
 
@@ -93,19 +130,32 @@ activate before the decisions and release gates below are resolved.
 
 ### Consent interface draft
 
+Owner/privacy review wording — proposed only; do not publish or activate
+until approved:
+
 Optional booking source tracking
 
-With your permission, we use information from the link you followed to understand which marketing channels bring visitors, bookings and paying customers.
+This option is currently disabled. If it is separately enabled, and you
+choose it, we will read supported campaign information from the link you
+followed and may store it in this browser tab's session storage. If you open
+the paid Jotform booking form, the latest permitted UTM values and the
+website-recorded choice may be passed to that form. If you submit a booking,
+those values may be associated with the submission and reconciled with
+verified Stripe payment records to report source and revenue.
 
-We may temporarily store this information in your browser and pass it to our Jotform booking form, where it can be associated with your booking and payment records.
+This is optional and is not required to book. Analytics and advertising
+identifiers are separate choices. The browser preference and Jotform status
+are not independent proof or an audit record of consent.
 
-This helps us understand which marketing activities generate genuine business.
+You can change or withdraw this choice in Cookie Settings. Withdrawal stops
+future optional capture and handoff and clears this website's session
+attribution. It does not delete information already submitted to Jotform or
+records held by another provider. See the Privacy Policy or contact
+matt@singtheeasyway.com with a question.
 
-You can book without agreeing to this tracking.
-
-You can withdraw your permission through our cookie settings. Please see our Privacy Policy for further details.
-
-Analytics is a separate optional choice. Accepting analytics does not enable booking-source analysis or advertising identifiers. Advertising identifiers are a third optional choice in Cookie Settings and remain off unless selected.
+Google Ads click identifiers, if used, require a separate optional
+advertising choice and are not enabled by analytics or booking-source
+permission.
 
 ### Privacy Policy addition
 
@@ -237,6 +287,7 @@ publishing claims about this business.
 | A local-storage timestamp suppresses the mailing-list invitation for 30 days. | Code behavior | Existing website behavior, not attribution storage. |
 | `SingTheEasyWay_Consent` is written with a 365-day cookie expiry; GA4 loads only after analytics consent. | Code behavior | Does not establish GA4 property-level retention. |
 | The public-site base URL uses GitHub Pages `main` branch/root; Pages API says HTTPS enforcement is off. | Hosting configuration | Public content could not be fetched in this environment; no DNS/settings modification authorized. |
+| No approved SharePoint website source or evidence was available or inspected for this release review. | Unavailable evidence | Do not infer SharePoint content, authority or publication state; preserve it unchanged. |
 
 Do not treat provider-policy descriptions as proof of this business's
 contract, data region, subprocessor list, account retention controls, deletion
@@ -264,6 +315,11 @@ mechanisms and deletion guarantees.
   what happens to attribution after withdrawal, and the applicable Jotform and
   Stripe retention/deletion arrangements. Do not promise provider deletion or
   a fixed retention period without evidence.
+- The current system cannot create an independent, submission-correlated
+  consent receipt. Owner/privacy approval must not treat a client cookie or
+  Jotform-prefilled status as that receipt. If independent evidence is a
+  requirement for source attribution, keep attribution disabled until a
+  separately authorized trusted recording/correlation path exists.
 - Approve safeguards for untrusted URL parameters, including avoiding or
   removing personal information accidentally included in campaign tags.
 - Decide whether GA client/session identifiers remain in booking URLs and

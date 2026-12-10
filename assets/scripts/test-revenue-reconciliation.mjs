@@ -49,8 +49,19 @@ test('distinguishes paid and organic Google traffic and direct traffic', () => {
   assert.equal(classifySource({ gclid: 'CLICKIDENTIFIER123' }).platform, 'google_ads');
   assert.equal(classifySource({ gclid: 'short' }).platform, 'unknown');
   assert.equal(classifySource({ utm_source: 'google', utm_medium: 'organic' }).platform, 'google_organic');
+  assert.equal(classifySource({}, 'https://www.google.com/search').platform, 'google_organic');
+  assert.equal(classifySource({}, 'https://www.tiktok.com/').platform, 'tiktok');
+  assert.equal(classifySource({}, 'https://www.instagram.com/').platform, 'instagram');
+  assert.equal(classifySource({}, 'https://www.facebook.com/').platform, 'facebook');
+  assert.equal(classifySource({}, 'https://www.youtube.com/').platform, 'youtube');
   assert.equal(classifySource({}, '').platform, 'direct');
   assert.equal(classifySource({ utm_source: 'tiktok' }).platform, 'tiktok');
+  for (const [source, expected] of [['instagram', 'instagram'], ['facebook', 'facebook'], ['youtube', 'youtube']]) {
+    assert.equal(classifySource({ utm_source: source }).platform, expected);
+  }
+  assert.equal(classifySource({}, 'https://www.example.org/article').platform, 'referral');
+  assert.equal(classifySource({ utm_source: 'google', utm_medium: 'social' }).platform, 'unknown');
+  assert.equal(classifySource({}, 'not a URL').platform, 'unknown');
 });
 
 test('preserves first and latest source and handles a direct later visit', () => {

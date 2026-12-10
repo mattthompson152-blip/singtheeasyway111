@@ -2,6 +2,49 @@
 
 **Status: Consultation-only event is PREPARED in source; NOT CONFIGURED, LIVE-PROCESSED or PRIMARY in GA4/Google Ads, and NOT production-verified.** The existing `booking_complete` behavior remains the all-service paid event. Production Worker state and GA4 processing/attribution remain unverified. This document is technical reference, not authorization to modify production.
 
+## Release status and exact gated sequence
+
+`BOOKING_ATTRIBUTION_ENABLED=false` remains mandatory. Consent preference is
+versioned and timestamped in a client-editable browser cookie; the Jotform
+`booking_source_consent` value is also client supplied. Neither is an
+independent, submission-correlated consent receipt. The existing architecture
+has no authorized server receipt writer or Jotform correlation mapping. No
+new endpoint, database, Worker, Durable Object, Jotform field or identifier
+in a URL is authorized or proposed. Keep source attribution unavailable to
+the revenue report unless independent evidence exists; report source as
+unknown rather than assuming consent.
+
+The website's normal publishing mechanism is GitHub Pages from `main`/root
+with custom domain `singtheeasyway.com`. The latest observed successful build
+was for `eaa5562be897e11ccad71b162c891450d0ee6a3e`; Pages currently reports
+HTTPS enforcement disabled. Do not merge or publish until review/check
+requirements are known and satisfied, appropriate privacy approval is
+recorded, and HTTPS is enforced. The build SHA is a last known publication
+reference, not proof that a rollback has been executed or tested. A future
+rollback must use the protected `main` process to revert the specific
+published change and verify the resulting Pages build; do not make a direct
+provider or branch-protection change as part of this offline work.
+
+1. Complete owner/privacy review of the proposed wording and acknowledge that
+   independent consent evidence cannot be produced by the present setup.
+2. Confirm only material provider facts needed for the published notice; do
+   not invent data regions, transfers, lawful bases, retention or deletion.
+3. Obtain PR #69's required independent review/checks and governance controls;
+   do not bypass unknown or enforced requirements.
+4. If approved and merged by the protected route, verify the exact Pages build
+   for that merge SHA and public HTTPS behavior before any source activation.
+5. Keep attribution off until a separately authorized, trustworthy evidence
+   and correlation path exists. Then verify fresh consent, rejection,
+   withdrawal, link composition, and Jotform persistence using no submission
+   or payment.
+6. Use only a later legitimate submission and existing authorized read-only
+   Stripe evidence for reconciliation. Verify the distinct Consultation GA4
+   event only if an eligible record already exists; no synthetic production
+   dispatch is allowed.
+7. Leave Google Ads unconfigured and unable to spend until the conversion,
+   destination, audience, total budget control and separate launch approval
+   have all passed.
+
 ## Offline source-to-revenue implementation
 
 The repository contains consent-aware source capture and synthetic-tested

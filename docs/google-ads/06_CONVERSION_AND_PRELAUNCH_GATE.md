@@ -6,7 +6,8 @@ OWNER-SUPPLIED REPOSITORY CONTENT. **Conversion status: PREPARED, not CONFIGURED
 
 | Action | Proposed treatment | Required distinction |
 |---|---|---|
-| Completed paid Consultation / `booking_complete` | One service-specific primary, **only after verification** | Verified paid Consultation, exactly once per real booking, `booking_type=consultation`, value 25, GBP and appropriate consent. Existing event covers multiple products; do not import all-service events as Consultation-only without a verified filter/separate action. |
+| `booking_complete` | Keep as the existing multi-service paid event; not a Consultation-only Ads primary | A raw import may include multiple services. Never use it as the Consultation goal without a verified service-specific filter. |
+| `consultation_booking_complete` | Preferred candidate for one primary, only after it is configured and live-processed correctly | Must prove a successfully captured £25 GBP Consultation, consent, unique transaction/submission correlation, refund exclusion and no duplicate. Current status: `PREPARED`; not `CONFIGURED`, `LIVE-PROCESSED` or `PRIMARY`. |
 | `consultation_selection` | Secondary observation | Current repository event comes from the Consultation link click, not proven selection in external form. |
 | Genuine form start | Secondary only if actually measurable and consented | No verified external form-start event established; do not invent one. |
 | `book_online_click` / paid service click | Secondary observation | Link click, not booking or payment; current click events may have different coverage. |
@@ -20,7 +21,20 @@ OWNER-SUPPLIED REPOSITORY CONTENT. **Conversion status: PREPARED, not CONFIGURED
 
 `generate_lead` is also sent by the Worker for all mapped paid products, and `assets/js/main.js:249–267` defines a separate support-form `generate_lead` listener when its element exists; the current `contact.html` does not contain that element. Never use an undifferentiated `generate_lead` as this campaign's primary. Google documents that a custom goal can optimise secondary actions too, so merely marking calls or enquiries secondary is insufficient if included in a custom goal. Check campaign goal membership and fallback to account defaults. GA4/Ads counting settings alone do not prove event deduplication. Consent-denied bookings can remain valid business bookings without an analytics event; reconcile without inventing identities or counting them as observed conversions.
 
-The correct future primary is a **distinct service-specific verified event or demonstrably filtered conversion**, not an unfiltered import of all-service `booking_complete`. Google says Analytics UI event modifications cannot modify server-to-server Measurement Protocol events; do not assume a UI-only filter works. Under separately authorised work, assess emitting a distinct Consultation-only event in the same verification/dedupe path, or another officially supported approach; verify no parallel all-service action is optimised for the same transaction. Event names and the import path must be tested before they are relied on.
+The preferred method is one Google Ads import of the distinct GA4
+`consultation_booking_complete` key event, but only after its correct property,
+processing and safeguards are independently verified. Do not simultaneously
+import the same booking through offline conversion upload. If the Worker
+event remains unavailable, the only prepared alternative is one supported
+offline conversion import for an eligible paid Consultation with independent
+advertising-consent evidence, a valid click identifier, and authoritative
+conversion time. That import path and consent evidence are not currently
+available, so the alternative is `BLOCKED`, not a live-ready fallback.
+
+Google says Analytics UI event modifications cannot modify server-to-server
+Measurement Protocol events; do not assume a UI-only filter works. Exclude
+all-service `booking_complete`, `generate_lead`, clicks and form starts from
+the Consultation campaign's primary goal.
 
 ## Required external proof, not supplied
 
@@ -42,7 +56,10 @@ The correct future primary is a **distinct service-specific verified event or de
 - [ ] Matt explicitly approves a total-spend maximum, and a compatible enforceable control is independently verified for the replacement campaign and billing circumstances. The historical £10/day planning figure, duration, alerts and end date alone are not caps.
 - [ ] After separate authorization to prepare it, Matt reviews the replacement campaign, approvals, settings, budget and goals and gives explicit launch authorization **after** every gate passes.
 
-If any check fails or is missing: **no launch, £0 advertising spend**. Fixing protected systems, account settings or website content needs separate precise authorisation.
+If any check fails or is missing: **no launch and no spend is authorized**.
+Actual account spend has not been independently checked. Fixing protected
+systems, account settings or website content needs separate precise
+authorization.
 
 ## Release-dependent GA4 verification plan
 
@@ -67,26 +84,21 @@ The current Worker event is multi-service. Google Ads must not import or optimiz
 - [ ] Correct GBP value, consent behavior, source/medium, GA4 processing and Ads attribution independently verified.
 - [ ] Search campaign only; Search Partners and Display disabled for the initial test.
 - [ ] United Kingdom location targeting uses presence (people in or regularly in included locations), not presence-or-interest, if the control is available; confirm exclusions. Do not set Search campaign language targeting, which Google removed in September 2026.
+- [ ] Aim at adults aged 18+ using current supported adult age ranges; exclude age-unknown only if the owner accepts the reach loss and the interface permits. Do not claim every impression is verified 18+. The service remains available to ages 16–17 with parent/guardian purchase.
 - [ ] Keyword match types, search terms and negative keywords reviewed; don't enable broad expansion or automated query matching without separate evidence and approval.
 - [ ] Bidding method is suitable for the verified conversion volume; do not optimize toward an unverified or mixed goal.
 - [ ] Daily and total spend controls, account billing, taxes/fees, campaign dates, end/review condition and spend reporting independently checked. The historical £10/day is planning context only; it is not launch authority or a hard cap. Do not assume a daily budget or campaign end date enforces a total ceiling.
 - [ ] Mobile and desktop destination, prices, Consultation description, privacy/policy links, booking route and consumer/professional enquiry separation verified.
 - [ ] Campaign is not created until separately authorized; it must remain paused until every gate passes and Matt separately authorizes launch. No automatic activation.
 
-If the Worker remains unavailable, the prepared principal recommendation is
-one Google Ads offline conversion action populated from a deterministic,
-verified paid £25 Consultation reconciliation and a separately consented,
-independently evidenced valid Google click identifier (GCLID, GBRAID or
-WBRAID); the Jotform `ads_consent` status alone is not consent evidence. A
-verified conversion timestamp is also required. Use the current supported
-Google Ads Data Manager/import workflow; the Google Ads API offline import
-route changed in 2026. No PII-based matching is proposed. The current report
-does not prepare an Ads upload or establish a paid-conversion timestamp, so
-this alternative remains blocked pending separately approved implementation
-and evidence. Do not count a conversion without a valid matching identifier
-and timestamp. If the distinct `consultation_booking_complete` is released
-and processed first, it may instead be the sole primary via GA4 import. Never
-upload/import the same booking through both methods.
+If the Worker event remains unavailable, the prepared alternative is one
+offline Google Ads conversion import using the current supported Data Manager
+path, but it is blocked until independent advertising-consent evidence,
+click-ID persistence, authoritative conversion time, upload mapping and
+deduplication are established. The Jotform `ads_consent` value alone is not
+consent evidence. If the distinct GA4 event is released and processed first,
+prefer that single GA4 import instead. Never count the same booking through
+both methods.
 
 The only owner-confirmed paid booking route is
 `https://pci.jotform.com/form/262622799830063`; service preselection and mobile
