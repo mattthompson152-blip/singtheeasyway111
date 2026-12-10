@@ -1,6 +1,6 @@
 # Conversion and prelaunch gate
 
-OWNER-SUPPLIED REPOSITORY CONTENT. **The original campaign was deleted; no replacement exists. Advertising spend remains £0.** No campaign may be created or launched unless every gate passes and Matt separately explicitly authorises that work. A named event or code file is not proof of live measurement. A `thank-you.html` view is only a receipt-page view, not payment or confirmed appointment.
+OWNER-SUPPLIED REPOSITORY CONTENT. **Conversion status: PREPARED, not CONFIGURED, LIVE-PROCESSED or PRIMARY. Campaign status: PREPARED offline only; not configured.** The owner reports the original campaign was deleted and no replacement exists. No campaign may be created or launched unless every gate passes and Matt separately explicitly authorises that work. No Google Ads account state or spend was independently inspected. A named event or code file is not proof of live measurement. A `thank-you.html` view is only a receipt-page view, not payment or confirmed appointment.
 
 ## Measurement hierarchy
 

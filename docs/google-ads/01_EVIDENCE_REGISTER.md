@@ -4,6 +4,14 @@ OWNER-SUPPLIED REPOSITORY CONTENT. Default branch `main`, fetched and inspected 
 
 PR #45 is **merged**, no longer open or draft, and the nine original documents exist on current `main`. No open PR touching this package or newer Google Ads pack was found at inspection. No genuine dated Planner export was found in the current tracked filenames/text. Older pack entries reported an existing paused `Sing The Easy Way Controlled test` campaign; the owner's current instruction supersedes that report: the original campaign was deleted and replacement preparation is unfinished. The previously discussed £10/day is planning context only. Account access and independent verification were not performed.
 
+**Current release checkpoint (10 December 2026):** PR #69 remains the
+existing open draft for website consent/reporting preparation. The code flag
+`BOOKING_ATTRIBUTION_ENABLED` remains `false`. The Consultation event is
+`PREPARED`, not `CONFIGURED`, `LIVE-PROCESSED` or `PRIMARY`; no GA4/Ads
+account was accessed. The replacement campaign is `PREPARED` offline only,
+not configured; account campaign status and spend are unverified. Do not
+interpret owner-reported £0 spend as independently confirmed account evidence.
+
 ## Repository sources consulted
 
 | Current path | What it supports / limitation |
@@ -157,7 +165,8 @@ evidence, retains unknown fees/spend as unknown and reports CPA only when
 spend and paid-booking evidence match. A URL-prefilled value is not
 independent proof of informed consent.
 
-The campaign remains deleted, uncreated and unapproved at £0 spend. Use the
+The campaign is owner-reported deleted, no replacement is approved or
+configured, and no spend is authorized; account spend is unverified. Use the
 exact paid form route only as a candidate until preselection, mobile behavior,
 consent and attribution are verified. The two offline budget scenarios are
 £70/14 days and £1,000 per month for about two months; neither is expenditure

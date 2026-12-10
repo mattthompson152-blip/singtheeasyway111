@@ -1,6 +1,10 @@
 # Technical remedy proposals — not implemented
 
-Evidence is the current default-branch source, not a claim about live deployment. All website, Worker, app, privacy, booking, payments, analytics and consent modifications require separate explicit authorisation and an agreed deployment plan. No code change or account change is proposed as already performed.
+Evidence is repository source, not a claim about live deployment. The PR #69
+branch contains offline website consent and report hardening; these edits are
+not merged or published. The protected Worker, app, booking/payment,
+analytics-account and Google Ads changes proposed below remain unimplemented.
+They require separate explicit authorization and an agreed deployment plan.
 
 | Issue and exact evidence | Consequence and safest proposed correction | Dependencies, regression risks and verification |
 |---|---|---|

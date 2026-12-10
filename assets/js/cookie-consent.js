@@ -10,6 +10,7 @@
     // Cookie names
     const CONSENT_COOKIE = 'SingTheEasyWay_Consent';
     const ANALYTICS_COOKIE = 'SingTheEasyWay_Analytics';
+    const CONSENT_VERSION = 1;
     
     // Google Analytics ID
     const GA_ID = 'G-72QBZSZZBP';
@@ -54,7 +55,12 @@
         } else {
             // Apply stored preferences
             try {
-                applyConsentPreferences(normalizePreferences(JSON.parse(consent)));
+                const saved = JSON.parse(consent);
+                const preferences = normalizePreferences(saved);
+                applyConsentPreferences(preferences);
+                if (saved && saved.consentVersion !== undefined && preferences.consentVersion === null) {
+                    showCookieBanner();
+                }
             } catch (error) {
                 console.warn('Saved cookie preferences could not be read; optional settings remain off.', error);
                 applyConsentPreferences(normalizePreferences({}));
@@ -90,7 +96,7 @@
                     <p>You can book without agreeing to this tracking.</p>
                     <p>You can withdraw your permission through our cookie settings. Please see our <a href="/privacy-policy.html">Privacy Policy</a> for further details.</p>
                     ${ATTRIBUTION_STATUS_NOTICE}
-                    <p>Advertising identifiers are a separate optional choice in Cookie Settings and remain off unless selected.</p>
+                    <p>Google Ads click identifiers are a separate optional choice in Cookie Settings and remain off unless selected. This choice does not enable personalized advertising.</p>
                 </div>
                 <div class="cookie-banner-buttons">
                     <button class="cookie-btn cookie-btn-accept" onclick="acceptAllCookies()">Accept analytics</button>
@@ -170,7 +176,7 @@
                     <div class="cookie-category-header">
                         <div>
                             <h3>Advertising identifiers</h3>
-                            <p>Optional Google Ads click identifiers. These are separate from analytics and booking-source analysis.</p>
+                            <p>Optional Google Ads click identifiers for the paid booking link. This choice is separate from analytics and booking-source analysis and does not enable personalized advertising.</p>
                         </div>
                         <label class="cookie-toggle">
                             <input type="checkbox" id="advertising-toggle" aria-label="Optional advertising identifiers">
@@ -221,9 +227,11 @@
         const preferences = {
             essential: true,
             analytics: true,
+            consentVersion: CONSENT_VERSION,
             bookingSourceAnalysis: previous.bookingSourceAnalysis === true,
             bookingSourceChoiceMade: previous.bookingSourceChoiceMade === true,
-            advertising: false,
+            advertising: previous.advertising === true,
+            advertisingChoiceMade: previous.advertisingChoiceMade === true,
             timestamp: new Date().toISOString()
         };
         savePreferences(preferences, previous);
@@ -234,9 +242,11 @@
         const preferences = {
             essential: true,
             analytics: false,
+            consentVersion: CONSENT_VERSION,
             bookingSourceAnalysis: false,
             bookingSourceChoiceMade: true,
             advertising: false,
+            advertisingChoiceMade: true,
             timestamp: new Date().toISOString()
         };
         savePreferences(preferences, storedPreferences());
@@ -281,10 +291,12 @@
         const previous = storedPreferences();
         const preferences = {
             essential: true,
+            consentVersion: CONSENT_VERSION,
             analytics: document.getElementById('analytics-toggle').checked,
             bookingSourceAnalysis: document.getElementById('booking-source-toggle').checked,
             bookingSourceChoiceMade: true,
             advertising: document.getElementById('advertising-toggle').checked,
+            advertisingChoiceMade: true,
             timestamp: new Date().toISOString()
         };
         savePreferences(preferences, previous);
@@ -294,16 +306,33 @@
 
     let previousSettingsFocus = null;
 
+    function isCurrentConsentRecord(value) {
+        return Boolean(value && value.consentVersion === CONSENT_VERSION && isValidTimestamp(value.timestamp));
+    }
+
+    function isValidTimestamp(value) {
+        if (typeof value !== 'string') return false;
+        const timestamp = new Date(value);
+        return Number.isFinite(timestamp.getTime()) && timestamp.toISOString() === value;
+    }
+
     function normalizePreferences(value) {
-        const bookingSourceChoiceMade = Boolean(value && value.bookingSourceChoiceMade === true
+        const currentRecord = isCurrentConsentRecord(value);
+        const legacyAnalyticsOnly = Boolean(value && value.consentVersion === undefined
+            && (value.timestamp === undefined || isValidTimestamp(value.timestamp)));
+        const bookingSourceChoiceMade = Boolean(currentRecord && value.bookingSourceChoiceMade === true
             && typeof value.bookingSourceAnalysis === 'boolean');
+        const advertisingChoiceMade = Boolean(currentRecord && value.advertisingChoiceMade === true
+            && typeof value.advertising === 'boolean');
         return {
             essential: true,
-            analytics: value && value.analytics === true,
+            analytics: (currentRecord || legacyAnalyticsOnly) && value.analytics === true,
+            consentVersion: currentRecord ? CONSENT_VERSION : null,
             bookingSourceAnalysis: bookingSourceChoiceMade && value.bookingSourceAnalysis === true,
             bookingSourceChoiceMade,
-            advertising: value && value.advertising === true,
-            timestamp: value && value.timestamp
+            advertising: advertisingChoiceMade && value.advertising === true,
+            advertisingChoiceMade,
+            timestamp: currentRecord ? value.timestamp : null
         };
     }
 
@@ -405,8 +434,8 @@
         window.gtag = window.gtag || function(){window.dataLayer.push(arguments);};
         window.gtag('consent', 'update', {
             ad_storage: advertising ? 'granted' : 'denied',
-            ad_user_data: advertising ? 'granted' : 'denied',
-            ad_personalization: advertising ? 'granted' : 'denied'
+            ad_user_data: 'denied',
+            ad_personalization: 'denied'
         });
         if (!advertising) {
             ['_gcl_aw', '_gcl_gb', '_gcl_au'].forEach(deleteCookie);

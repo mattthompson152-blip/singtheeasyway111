@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { captureSourceParams, classifySource, mergeBookingSource, decorateBookingUrl, initAttributionCapture } from '../js/attribution-source.mjs';
-import { reconcile } from './revenue-reconciliation.mjs';
+import { createRedactedReport, reconcile, selectPeriodInputs } from './revenue-reconciliation.mjs';
 
 const booking = (overrides = {}) => ({
   submission_id: '555555555555555',
@@ -13,6 +13,7 @@ const booking = (overrides = {}) => ({
   campaign: 'STEW_UK_Consultation_Search_14d',
   booking_source_consent: 'granted',
   booking_source_consent_verified: true,
+  source_dimensions_reviewed: true,
   ads_consent: '1',
   advertising_consent_verified: true,
   utm_source: 'google',
@@ -40,6 +41,8 @@ test('captures only supported, supplied source parameters', () => {
   assert.deepEqual(captureSourceParams(`?utm_source=${'x'.repeat(501)}&utm_campaign=valid%0Avalue`), {});
   assert.deepEqual(captureSourceParams(`?utm_source=${'x'.repeat(501)}&utm_campaign=valid`), { utm_campaign: 'valid' });
   assert.deepEqual(captureSourceParams('?gclid=short&gbraid=INVALID!'), {});
+  assert.deepEqual(captureSourceParams('?utm_source=google&utm_campaign=person%40example.com'), {});
+  assert.deepEqual(captureSourceParams('?utm_source=google&utm_term=%2B447700900123'), {});
 });
 
 test('distinguishes paid and organic Google traffic and direct traffic', () => {
@@ -136,6 +139,69 @@ test('report aggregates revenue and ad spend without inventing values', () => {
   assert.equal(report.transactions[0].latest_source.utm_source, 'google');
   assert.equal(report.source_medium_summary['google / cpc'].count, 1);
   assert.equal(report.booking_date_summary['2026-12-09'].count, 1);
+  assert.equal(report.first_source_summary.tiktok.count, 1);
+  assert.equal(report.latest_source_summary.google.count, 1);
+  assert.equal(report.click_id_presence_summary.present_verified.count, 1);
+});
+
+test('report period filtering is explicit and excludes partial-month spend', () => {
+  const selected = selectPeriodInputs({
+    jotform: [
+      booking(),
+      booking({ submission_id: 'old-submission', payment_intent_id: 'pi_OldSynthetic123', booking_date: '2026-11-30' }),
+      booking({ submission_id: 'unknown-date', payment_intent_id: 'pi_UnknownDate123', booking_date: 'invalid' }),
+    ],
+    stripe: [
+      payment(),
+      payment({ id: 'pi_UnmatchedSynthetic123', created_at: '2026-12-12T10:00:00Z' }),
+      payment({ id: 'pi_OldSynthetic123', created_at: '2026-11-30T10:00:00Z' }),
+      payment({ id: 'pi_UnknownStripeDate123' }),
+    ],
+    adSpend: [
+      { period: '2026-12', platform: 'google_ads', campaign: 'december', spend_minor: 500, verified: true },
+      { period: '2026-11', platform: 'google_ads', campaign: 'november', spend_minor: 400, verified: true },
+    ],
+  }, '2026-12-01', '2026-12-31');
+  assert.equal(selected.jotform.length, 1);
+  assert.equal(selected.stripe.length, 2);
+  assert.equal(selected.adSpend.length, 1);
+  assert.equal(selected.counts.jotform_outside_period, 1);
+  assert.equal(selected.counts.jotform_date_unknown, 1);
+  assert.equal(selected.counts.stripe_date_unknown, 1);
+  assert.equal(selected.counts.ad_spend_outside_or_partial_period, 1);
+  assert.ok(reconcile(selected).exceptions.some((item) => item.code === 'unmatched_payment'));
+});
+
+test('published report schema contains aggregates only and redacts identifiers and raw click IDs', () => {
+  const detailed = reconcile({
+    jotform: [booking({
+      submission_id: 'sensitive-submission-id',
+      payment_intent_id: 'pi_SensitivePaymentId',
+      gclid: 'synthetic-private-click-id',
+      campaign: 'person@example.com',
+      utm_campaign: 'person@example.com',
+    })],
+    stripe: [payment({ id: 'pi_SensitivePaymentId' })],
+  });
+  const safe = createRedactedReport(detailed, {
+    periodStart: '2026-12-01',
+    periodEnd: '2026-12-31',
+    provenance: 'synthetic-fixture',
+    generatedAt: '2026-12-10T07:00:00.000Z',
+    inputCounts: { jotform_input: 1, stripe_input: 1 },
+  });
+  const output = JSON.stringify(safe);
+  for (const secret of ['sensitive-submission-id', 'pi_SensitivePaymentId', 'synthetic-private-click-id', 'person@example.com']) {
+    assert.equal(output.includes(secret), false, secret);
+  }
+  assert.equal(safe.schema_version, 1);
+  assert.equal(safe.reporting_period.start, '2026-12-01');
+  assert.equal(safe.eligible_paid_booking_count, 1);
+  assert.equal(safe.click_id_presence_summary.present_verified.count, 1);
+  assert.equal(safe.campaign_summary.unknown.count, 1);
+  assert.deepEqual(safe.redaction.raw_click_identifiers, 'omitted');
+  assert.equal(Object.hasOwn(safe, 'transactions'), false);
+  assert.equal(Object.keys(safe.reconciliation_exception_counts).length, 0);
 });
 
 test('consent denial produces no persistent attribution', () => {
@@ -151,14 +217,20 @@ test('booking-source permission persists first/latest while marketing click IDs 
   let stored = null;
   const storage = { getItem() { return stored; }, setItem(_key, value) { stored = value; } };
   const first = initAttributionCapture({
-    document: { cookie: 'SingTheEasyWay_Consent=' + encodeURIComponent(JSON.stringify({ analytics: false, bookingSourceAnalysis: true, bookingSourceChoiceMade: true, marketing: false })), referrer: '' },
+    document: { cookie: 'SingTheEasyWay_Consent=' + encodeURIComponent(JSON.stringify({
+      consentVersion: 1, timestamp: '2026-12-10T07:00:00.000Z',
+      analytics: false, bookingSourceAnalysis: true, bookingSourceChoiceMade: true, marketing: false,
+    })), referrer: '' },
     window: { location: { search: '?utm_source=tiktok&utm_medium=social&gclid=synthetic-click' } },
     sessionStorage: storage,
   });
   assert.equal(first.first.utm_source, 'tiktok');
   assert.equal(first.captured.gclid, undefined);
   const second = initAttributionCapture({
-    document: { cookie: 'SingTheEasyWay_Consent=' + encodeURIComponent(JSON.stringify({ analytics: false, bookingSourceAnalysis: true, bookingSourceChoiceMade: true, marketing: false })), referrer: 'https://www.google.com/' },
+    document: { cookie: 'SingTheEasyWay_Consent=' + encodeURIComponent(JSON.stringify({
+      consentVersion: 1, timestamp: '2026-12-10T07:00:00.000Z',
+      analytics: false, bookingSourceAnalysis: true, bookingSourceChoiceMade: true, marketing: false,
+    })), referrer: 'https://www.google.com/' },
     window: { location: { search: '' } },
     sessionStorage: storage,
   });
@@ -263,6 +335,33 @@ test('a Jotform consent value alone cannot authorize source-to-revenue attributi
   });
   assert.ok(contentOnly.exceptions.some((exception) => exception.code === 'source_without_booking_source_consent'));
   assert.equal(contentOnly.transactions[0].marketing_source, 'unknown');
+});
+
+test('campaign dimensions are omitted unless an operator has reviewed them for personal data', () => {
+  const report = reconcile({
+    jotform: [booking({
+      source_dimensions_reviewed: false,
+      utm_source: 'google',
+      utm_medium: 'cpc',
+      campaign: 'john-doe-private-session',
+      utm_campaign: 'john-doe-private-session',
+      ads_consent: '0',
+      gclid: null,
+    })],
+    stripe: [payment()],
+  });
+  const transaction = report.transactions[0];
+  assert.equal(transaction.marketing_source, 'unknown');
+  assert.equal(transaction.campaign, null);
+  assert.equal(transaction.utm_source, null);
+  assert.ok(report.exceptions.some((exception) => exception.code === 'source_dimensions_unreviewed'));
+  const safe = createRedactedReport(report, {
+    periodStart: '2026-12-01',
+    periodEnd: '2026-12-31',
+    provenance: 'synthetic-fixture',
+    generatedAt: '2026-12-10T07:00:00.000Z',
+  });
+  assert.equal(JSON.stringify(safe).includes('john-doe'), false);
 });
 
 test('advertising click IDs use separate verified consent and do not require UTM consent', () => {

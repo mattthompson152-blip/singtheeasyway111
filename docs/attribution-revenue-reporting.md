@@ -6,8 +6,11 @@
 implementation only. No website deployment, Jotform change, Stripe change,
 GA4 change, Google Ads change, Worker release or advertising spend is
 authorised by this implementation.
-No SharePoint website evidence was available in this session; no live provider
-or production account evidence is inferred from that absence.
+Current release status: `BOOKING_ATTRIBUTION_ENABLED=false`; the code is
+prepared offline and not production-verified. No report has been run against
+production records. The next-record persistence check remains pending the
+next legitimate post-activation booking; do not create a test booking or
+payment to satisfy it.
 
 The existing website booking endpoint remains
 `https://pci.jotform.com/form/262622799830063`. General and Professional
@@ -28,6 +31,12 @@ revenue path.
   reconciliation report with consent-gated source dimensions, fee-unknown
   states and verified-spend CPA only when a matching paid-booking count exists.
   It does not import raw customer fields.
+- Source-to-revenue dimensions require both independently reviewed consent
+  evidence (`booking_source_consent_verified: true`) and a separate operator
+  attestation that the source/campaign values were checked against an approved
+  non-personal taxonomy (`source_dimensions_reviewed: true`). Without either,
+  source values are omitted from the report and the booking remains
+  unattributed. The Jotform hidden-field value alone satisfies neither check.
 - `assets/scripts/test-revenue-reconciliation.mjs` uses synthetic values only.
 
 The website's shared script contains the paid booking handoff, but
@@ -163,15 +172,15 @@ approval or a claim that the current live banner has changed.
 
 ### Section 15 — Analytics, booking links and revenue reporting
 
-> **Proposed, not published — Website analytics and booking links:** After you choose analytics, Google Analytics 4 measures the existing clicks to the paid-service booking form, the General Enquiry form and the Professional Artist and Industry Enquiry form. These events identify the route selected and, for paid coaching, the service option. A link click is not a booking, form submission or payment. The website's current GA4 click events do not establish that a completed paid booking or its revenue has been recorded in GA4. Analytics is separate from optional booking-source analysis and advertising identifiers.
+> **Proposed, not published — Website analytics and booking links:** After you choose analytics, Google Analytics 4 measures the existing clicks to the paid-service booking form, the General Enquiry form and the Professional Artist and Industry Enquiry form. These events identify the route selected and, for paid coaching, the service option. A link click is not a booking, form submission or payment. The website's current GA4 click events do not establish that a completed paid booking or its revenue has been recorded in GA4. When analytics is selected and available, the paid booking link may also include the analytics-consent status and GA client, session and session-number identifiers. These online identifiers may be personal data when combined with other information. The code prepares the URL handoff; it does not prove Jotform saved the values or that GA4 processed a completed booking. Analytics is separate from optional booking-source analysis and advertising identifiers.
 >
-> **Optional campaign attribution and revenue reporting:** Booking-source capture and UTM handoff are currently disabled. If they are separately approved and enabled, and you separately choose booking-source analysis, campaign values supplied in the link you followed may include UTM source, medium, campaign, content, term and campaign ID. The website may keep first and latest source information in this browser tab's session storage. If you open the paid coaching form, only the latest permitted UTM values and the website-reported consent status are prepared for that Jotform route; they are not added to the General Enquiry or Professional Artist and Industry Enquiry routes. The optional hidden field `booking_source_consent` records the website-reported choice as `granted` or `denied`; it is not independent proof or an audit record of informed consent. Campaign parameters are supplied by the link and should not contain your name, email address or other personal information.
+> **Optional campaign attribution and revenue reporting:** Booking-source capture and UTM handoff are currently disabled. If they are separately approved and enabled, and you separately choose booking-source analysis, campaign values supplied in the link you followed may include UTM source, medium, campaign, content, term and campaign ID. Values that match common email-address or UK telephone-number patterns are rejected, but this cannot identify every possible personal detail; campaign links must not contain names, contact details or other personal information. The website may keep first and latest source information in this browser tab's session storage. If you open the paid coaching form, only the latest permitted UTM values and the website-reported consent status are prepared for that Jotform route; they are not added to the General Enquiry or Professional Artist and Industry Enquiry routes. The optional hidden field `booking_source_consent` records the website-reported choice as `granted` or `denied`; it is not independent proof or an audit record of informed consent.
 >
 > If you submit a paid booking, permitted campaign values passed to Jotform may be associated with that submission. For offline source-to-revenue reporting, an authorized reconciliation may match the Jotform submission by its payment reference to Stripe payment records, including the selected service, amount, currency, payment and refund status. This reconciliation uses the submission and payment records; it does not send campaign values to Stripe and is separate from website analytics or GA4. It does not guarantee cross-device attribution or identify every booking source.
 >
 > GA4 conversion events and Google Ads conversion measurement are separate from booking-link clicks and this offline reconciliation. This policy does not claim that the live website records completed paid bookings or revenue in GA4, that a Google Ads conversion has been verified, or that a replacement Cloudflare Worker is deployed.
 >
-> **Advertising identifiers:** Google advertising click identifiers, where present in a link, are subject to a separate optional advertising choice. They are not enabled by analytics consent or booking-source analysis. This disclosure does not mean that Google Ads conversion measurement or advertising is active.
+> **Advertising identifiers:** Google advertising click identifiers, where present in a link, are subject to a separate optional advertising choice. They are not enabled by analytics consent or booking-source analysis. The current choice permits click-identifier storage and handoff only; it does not enable personalized advertising or user-data signals. This disclosure does not mean that Google Ads conversion measurement or advertising is active.
 >
 > **Data handling and retention:** Form submissions and payment records may be held by Jotform and Stripe, and reporting data may be handled in the systems used for reconciliation and analytics. Session attribution is cleared from this website when the relevant permission is withdrawn, but that does not remove campaign values already submitted to Jotform or records held by another provider. Provider retention periods, deletion from backups, processing locations and international transfers may vary. We do not claim UK-only processing, a fixed provider retention period or immediate complete erasure from every system. Contact matt@singtheeasyway.com with a question or request about your information.
 
@@ -185,13 +194,55 @@ processing locations and international-transfer details before publication;
 these facts are not established in this repository. Do not promise a
 retention period or provider deletion outcome without evidence.
 
-The proposed UTM/campaign fields are distinct from booking-required contact,
-service and payment information. The draft also does not authorize or enable
-GA client/session identifiers, advertising conversions, or ad-account
-configuration. Advertising click identifiers (`gclid`, `gbraid`, `wbraid`)
-have a separate default-off choice. The current offline code offers that
-choice, but the new UTM handoff remains disabled
+The first-party consent cookie now carries consent-interface version `1` and
+an ISO timestamp. This is a browser-held preference record, not a signed
+server-side audit log. Neither the cookie nor Jotform's browser-reported
+`booking_source_consent` value is independently available in the
+submission-to-payment reconciliation. The attribution flow therefore remains
+blocked until an approved, reviewable consent-evidence path is established.
+The code does not add names, email addresses or phone numbers to booking URLs;
+GA client/session identifiers and separately consented click IDs are distinct
+online identifiers. Advertising click IDs (`gclid`, `gbraid`, `wbraid`) have a
+separate default-off choice. Google Consent Mode currently updates
+`ad_storage` only for this click-identifier choice and keeps
+`ad_user_data`/`ad_personalization` denied. The new UTM handoff remains disabled
 (`BOOKING_ATTRIBUTION_ENABLED = false`) and nothing has been published.
+
+## Provider and legal evidence register — accessed 10 December 2026
+
+These sources support bounded wording only. Official search excerpts were
+available for Jotform, Stripe, Microsoft, Google and ICO; direct page retrieval
+for those hosts failed in this environment because the hosts did not resolve.
+The excerpts are not account-specific terms, settings or legal approval.
+Confirm applicable contracts, settings and service configuration before
+publishing claims about this business.
+
+| Title and URL | Applicable service | Exact supported fact | Evidence type / limits |
+|---|---|---|---|
+| [Cookies and similar technologies](https://ico.org.uk/for-organisations/direct-marketing-and-privacy-and-electronic-communications/guide-to-pecr/cookies-and-similar-technologies/) | Browser storage, analytics and identifiers | ICO guidance says consent must be freely given, specific and informed and involve an unambiguous positive action; non-essential device storage/access should not occur before consent. | Regulator guidance / legal requirement context, accessed through official search excerpt; not legal advice or approval of this implementation. |
+| [Jotform Privacy Policy](https://www.jotform.com/privacy/) | Paid Jotform form and submissions | Jotform's policy describes submission data on provider servers/backups and use of subprocessors; its stated retention/deletion terms depend on account/form state and legal obligations. | Provider-published policy / official search excerpt only; exact region, contract, subprocessors, account controls and retention for form `262622799830063` remain unverified. |
+| [How to Delete Form Submission Data](https://www.jotform.com/help/377-how-to-delete-form-submission-data/) | Jotform submission management | Jotform documents submission deletion/trash controls, a 30-day trash period and an auto-delete feature. | Provider-published help / official search excerpt only; no deletion or auto-delete settings were inspected or changed for this account. |
+| [Redact personal data](https://docs.stripe.com/privacy/redaction?locale=en-GB) and [Handling customer deletion requests](https://docs.stripe.com/privacy/deletion-requests?locale=en-GB) | Stripe payment records | Stripe documents redaction controls and notes legal/operational requirements can require data to remain; redaction availability depends on object and timing. | Provider-published docs / official search excerpts only; account, payment, eligibility, retention and deletion state are unverified. |
+| [Teams meeting recording and transcript storage](https://learn.microsoft.com/en-us/microsoftteams/tmr-meeting-recording-change) and [Teams retention](https://learn.microsoft.com/en-us/purview/retention-policies-teams) | Microsoft Teams, OneDrive and SharePoint | Microsoft documents that meeting recordings/transcripts can be stored in OneDrive or SharePoint by meeting type and configured retention affects deletion. | Provider-published docs / official search excerpts only; this site's tenant, actual transcription path, storage location and retention policy are unverified. |
+| [Set up consent mode on websites](https://developers.google.com/tag-platform/security/guides/consent) | Google tag consent mode | Google says set defaults before tags, update states after visitor choice, and keep `analytics_storage`, `ad_storage`, `ad_user_data` and `ad_personalization` distinct. | Provider-published implementation guidance / official search excerpt; code is locally tested, not production-observed. |
+| [Data retention](https://support.google.com/analytics/answer/7667196?hl=en) | Google Analytics 4 | GA4 retention is configurable for user- and event-level data at property level, with deletion according to the configured period. | Provider-published help / official search excerpt; actual property and retention settings are unknown. |
+| [Measure web key events from GA4 properties](https://support.google.com/google-ads/answer/9520128?hl=en-GB) and [Create conversions from Analytics key events](https://support.google.com/google-ads/answer/10632359?hl=en-GB) | GA4 to Google Ads import | Google documents numeric event values, conversion counting options, and that GA4-imported actions may default to Secondary. | Provider-published help / official search excerpts; no property link, conversion action or Ads account setting was accessed. |
+| [Securing your GitHub Pages site with HTTPS](https://docs.github.com/pages/getting-started-with-github-pages/securing-your-github-pages-site-with-https) | Static site hosting | GitHub documents that HTTPS enforcement redirects HTTP requests to HTTPS. The read-only Pages API response reported the custom domain and approved certificate, but `https_enforced` was `false`; the public hostname did not resolve from this environment. | Provider-published documentation plus repository hosting configuration, accessed 10 December 2026. No setting was changed. |
+
+| Owner-provided or code-derived fact | Classification | Scope |
+|---|---|---|
+| Consent choices are separate; historical analytics consent must not grant booking-source or advertising permission. | Owner decision and code behavior | Current branch; not production verified. |
+| Jotform form `262622799830063` is reported by the owner to have one optional hidden Short Text `booking_source_consent`, empty default. | Owner-provided fact | Not independently inspected; submission persistence unverified. |
+| First/latest UTM values are held in browser `sessionStorage` only with a current explicit source choice and are not submitted as first-touch fields. | Code behavior | Feature flag remains off; no live capture. |
+| A local-storage timestamp suppresses the mailing-list invitation for 30 days. | Code behavior | Existing website behavior, not attribution storage. |
+| `SingTheEasyWay_Consent` is written with a 365-day cookie expiry; GA4 loads only after analytics consent. | Code behavior | Does not establish GA4 property-level retention. |
+| The public-site base URL uses GitHub Pages `main` branch/root; Pages API says HTTPS enforcement is off. | Hosting configuration | Public content could not be fetched in this environment; no DNS/settings modification authorized. |
+
+Do not treat provider-policy descriptions as proof of this business's
+contract, data region, subprocessor list, account retention controls, deletion
+execution or lawful basis. The public wording therefore avoids exact provider
+retention periods, fixed processing locations, international-transfer
+mechanisms and deletion guarantees.
 
 ### Outstanding owner/privacy decisions before activation
 
@@ -234,6 +285,62 @@ completed bookings or revenue.
 The existing booking link attribution does not prove Jotform or Stripe received
 its source parameters. It is website JavaScript, not evidence of Jotform saved
 configuration or GA4/Ads processed reporting.
+
+## Reconciliation report contract
+
+The repeatable command accepts JSON arrays (or `{ "records": [...] }`) from
+authorized read-only exports. It filters Jotform submissions by submission
+date, includes matching PaymentIntents for those submissions, filters
+unmatched Stripe records by Stripe creation date, and includes ad spend only
+when the supplied calendar-month period is wholly covered by the requested
+reporting period. Unknown dates and excluded/partial-period inputs are counted
+as exceptions; values are not coerced to zero.
+
+```sh
+node assets/scripts/revenue-reconciliation.mjs \
+  --jotform /secure/path/jotform-metadata.json \
+  --stripe /secure/path/stripe-payment-metadata.json \
+  --ad-spend /secure/path/verified-ad-spend.json \
+  --period-start YYYY-MM-DD \
+  --period-end YYYY-MM-DD \
+  --provenance authorized-read-only-export \
+  --out-dir /secure/path/redacted-report
+```
+
+Omit an unavailable input rather than inventing an empty/zero value; a
+not-supplied input is treated as no supplied records and must be described as
+such in the run record. For test fixtures use
+`--provenance synthetic-fixture`; never label fixtures as production evidence.
+Without `--out-dir`, the redacted JSON is written to stdout. Only
+`reconciliation-report.json` is written to the selected output directory; keep
+both source imports and report in access-controlled storage and do not commit
+or attach customer-level exports.
+
+Schema version 1 includes report generation time, reporting-period bounds,
+input provenance and record counts, redaction declarations, eligible and
+unattributed paid-booking counts, aggregate source/medium/campaign/service
+dimensions, first/latest/session-source summaries, UTM content/term/ID
+summaries, click-ID presence categories, verified ad-spend/CPA fields, and
+exception counts by fixed code. It omits customer-level rows, submission and
+PaymentIntent IDs, raw click IDs and exception details. Source/campaign labels
+must be reviewed for personal data before setting
+`source_dimensions_reviewed: true`; email-like and UK-phone-like strings are
+rejected automatically, but that pattern check is not a complete PII detector.
+Never serialize `reconcile()` directly: its internal result contains
+record-level identifiers and raw source values.
+
+The exact next legitimate-record check is read-only: after a legitimate
+post-activation booking exists, use the existing authorized Jotform read-only
+access to inspect only that submission's UTM and consent-status fields, then
+verify its PaymentIntent linkage with the existing Stripe read-only verifier.
+Jotform persistence alone does not provide independent consent evidence. If
+an approved, independently reviewable consent record is not available for
+that submission, leave `booking_source_consent_verified` false and report
+source as unknown. Only after separately reviewing the source dimensions
+against an approved non-personal taxonomy may the minimized metadata import
+set `source_dimensions_reviewed: true`. Then run the command above on the
+securely stored metadata exports. Until then, field persistence is `PENDING
+NEXT LEGITIMATE BOOKING`, not a failed code test.
 
 ### Exact release sequence and dependencies
 

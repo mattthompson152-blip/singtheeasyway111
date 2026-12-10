@@ -4,6 +4,7 @@
 
 // Keep the new campaign handoff off until its consent basis is approved.
 var BOOKING_ATTRIBUTION_ENABLED = false;
+var BOOKING_CONSENT_VERSION = 1;
 var attributionSourcePromise = BOOKING_ATTRIBUTION_ENABLED && document.querySelector('script[type="module"][src="/assets/js/attribution-source.mjs"]')
     ? import('/assets/js/attribution-source.mjs').catch(function () {
         console.warn('Booking attribution could not be loaded; booking remains available.');
@@ -331,15 +332,22 @@ document.addEventListener('DOMContentLoaded', function() {
         function consentState() {
             try {
                 var prefs = JSON.parse(readCookie('SingTheEasyWay_Consent') || '{}');
+                var timestamp = typeof prefs.timestamp === 'string' ? new Date(prefs.timestamp) : null;
+                var validTimestamp = timestamp && Number.isFinite(timestamp.getTime())
+                    && timestamp.toISOString() === prefs.timestamp;
+                var currentRecord = prefs.consentVersion === BOOKING_CONSENT_VERSION && validTimestamp;
+                var legacyAnalyticsOnly = prefs.consentVersion === undefined
+                    && (prefs.timestamp === undefined || validTimestamp);
                 var bookingSourceChoiceMade = prefs.bookingSourceChoiceMade === true
-                    && typeof prefs.bookingSourceAnalysis === 'boolean';
+                    && typeof prefs.bookingSourceAnalysis === 'boolean' && currentRecord;
                 return {
-                    analytics: prefs.analytics === true,
+                    analytics: prefs.analytics === true && (currentRecord || legacyAnalyticsOnly),
                     bookingSourceAnalysis: bookingSourceChoiceMade && prefs.bookingSourceAnalysis === true,
                     bookingSourceConsent: bookingSourceChoiceMade
                         ? (prefs.bookingSourceAnalysis === true ? 'granted' : 'denied')
                         : null,
-                    advertising: prefs.advertising === true && window.singTheEasyWayMarketingDenied !== true
+                    advertising: prefs.advertising === true && prefs.advertisingChoiceMade === true
+                        && currentRecord && window.singTheEasyWayMarketingDenied !== true
                 };
             } catch (e) {
                 return {
@@ -496,6 +504,12 @@ document.addEventListener('DOMContentLoaded', function() {
         document.addEventListener('advertising-consent-revoked', function () {
             if (sourceModule) {
                 captureAttribution();
+            } else {
+                try {
+                    window.sessionStorage.removeItem('singtheeasyway_attribution');
+                } catch (error) {
+                    console.warn('Advertising attribution could not be cleared.');
+                }
             }
             document.querySelectorAll('a[href]').forEach(function (el) {
                 if (isJotformBooking(el)) { decorate(el); }

@@ -15,8 +15,10 @@ const booking = 'https://pci.jotform.com/form/262622799830063';
 const params = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'utm_id'];
 const ids = ['gclid', 'gbraid', 'wbraid'];
 
-async function page({ search = '', consent = { analytics: true, bookingSourceAnalysis: true, bookingSourceChoiceMade: true, advertising: false }, stored, href = booking,
-  enabled = true, gets = [], rawConsent } = {}) {
+async function page({ search = '', consent = { consentVersion: 1, timestamp: '2026-12-10T07:00:00.000Z',
+  analytics: true, bookingSourceAnalysis: true, bookingSourceChoiceMade: true,
+  advertising: false, advertisingChoiceMade: true }, stored, href = booking,
+  enabled = true, gets = [], rawConsent, cookies = [] } = {}) {
   const dom = new JSDOM(`<head><script type="module" src="/assets/js/attribution-source.mjs"></script></head><body>
     <button id="mobileMenuToggle" aria-expanded="false">Menu</button>
     <nav id="mainNav"><a id="booking" href="${href}">Book</a></nav>
@@ -27,22 +29,25 @@ async function page({ search = '', consent = { analytics: true, bookingSourceAna
   });
   const w = dom.window;
   const events = [];
+  const consentUpdates = [];
   const warnings = [];
   w.console.warn = (...args) => warnings.push(args);
   w.gtag = (...args) => {
     if (args[0] === 'event') events.push(args);
     if (args[0] === 'get') gets.push(args);
+    if (args[0] === 'consent' && args[1] === 'update') consentUpdates.push(args[2]);
   };
   w.gaScriptLoaded = true;
   w.testAttributionModule = attribution;
   if (rawConsent) w.document.cookie = rawConsent;
   else if (consent) w.document.cookie = 'SingTheEasyWay_Consent=' + encodeURIComponent(JSON.stringify(consent)) + ';path=/';
+  cookies.forEach((cookie) => { w.document.cookie = cookie + ';path=/'; });
   if (stored) w.sessionStorage.setItem('singtheeasyway_attribution', stored);
   w.eval(enabled ? main.replace('var BOOKING_ATTRIBUTION_ENABLED = false;', 'var BOOKING_ATTRIBUTION_ENABLED = true;') : main);
   w.eval(consentScript);
   await new Promise((resolve) => w.document.addEventListener('DOMContentLoaded', resolve, { once: true }));
   await Promise.resolve();
-  return { w, link: w.document.getElementById('booking'), events, warnings };
+  return { w, link: w.document.getElementById('booking'), events, warnings, consentUpdates };
 }
 
 test('new campaign handoff is disabled until the consent basis is approved', async () => {
@@ -99,6 +104,58 @@ test('a source flag without a recorded affirmative-choice marker fails closed', 
   assert.equal(interact(incomplete).searchParams.has('utm_source'), false);
   assert.equal(interact(incomplete).searchParams.has('booking_source_consent'), false);
   incomplete.w.close();
+});
+
+test('source and advertising permissions require a current versioned, timestamped choice', async () => {
+  const stale = await page({
+    search: '?utm_source=google&utm_medium=cpc&gclid=CLICKIDENTIFIER123',
+    consent: {
+      analytics: true,
+      bookingSourceAnalysis: true,
+      bookingSourceChoiceMade: true,
+      advertising: true,
+      advertisingChoiceMade: true,
+    },
+  });
+  const staleUrl = interact(stale);
+  assert.equal(staleUrl.searchParams.has('utm_source'), false);
+  assert.equal(staleUrl.searchParams.has('gclid'), false);
+  assert.equal(staleUrl.searchParams.has('booking_source_consent'), false);
+  assert.equal(stale.w['ga-disable-G-72QBZSZZBP'], false);
+  stale.w.close();
+
+  const invalid = await page({
+    search: '?utm_source=google&utm_medium=cpc',
+    consent: {
+      consentVersion: 1,
+      timestamp: 'not-a-timestamp',
+      analytics: true,
+      bookingSourceAnalysis: true,
+      bookingSourceChoiceMade: true,
+      advertising: true,
+      advertisingChoiceMade: true,
+    },
+  });
+  assert.equal(interact(invalid).searchParams.has('utm_source'), false);
+  assert.equal(invalid.w['ga-disable-G-72QBZSZZBP'], true);
+  assert.equal(invalid.w.document.getElementById('cookie-banner').classList.contains('hidden'), false);
+  invalid.w.close();
+});
+
+test('corrupt legacy timestamp cannot enable analytics identifiers in a booking URL', async () => {
+  const p = await page({
+    rawConsent: 'SingTheEasyWay_Consent=' + encodeURIComponent(JSON.stringify({
+      analytics: true,
+      timestamp: 'not-a-timestamp',
+    })) + ';path=/',
+    cookies: ['_ga=GA1.1.12345.67890', '_ga_72QBZSZZBP=GS1.1.123456789.1.1.1234567890.0.0.0'],
+  });
+  const url = interact(p);
+  assert.equal(p.w['ga-disable-G-72QBZSZZBP'], true);
+  assert.equal(url.searchParams.has('analytics_consent'), false);
+  assert.equal(url.searchParams.has('ga_client_id'), false);
+  assert.equal(url.searchParams.has('ga_session_id'), false);
+  p.w.close();
 });
 
 test('malformed saved consent fails closed and leaves the booking route available', async () => {
@@ -197,13 +254,50 @@ test('consent settings expose separate accessible analytics, attribution, and ad
 test('proposed consent and privacy copy distinguish purposes and state data-flow limits', () => {
   assert.ok(consentScript.includes('With your permission, we use information from the link you followed to understand which marketing channels bring visitors, bookings and paying customers.'));
   assert.ok(consentScript.includes('You can book without agreeing to this tracking.'));
-  assert.match(consentScript, /Advertising identifiers are a separate optional choice/);
+  assert.match(consentScript, /Google Ads click identifiers are a separate optional choice/);
   assert.match(privacyPolicy, /Analytics, optional booking-source analysis and advertising identifiers are separate choices/);
   assert.match(privacyPolicy, /A link click is not a booking, form submission or payment/);
   assert.match(privacyPolicy, /does not send campaign values to Stripe/);
   assert.match(privacyPolicy, /do not delete information already submitted to Jotform/);
   assert.match(privacyPolicy, /international transfers may vary/);
   assert.match(privacyPolicy, /PRIVACY REVIEW REQUIRED:/);
+});
+
+test('advertising identifier choice grants ad storage only, not user-data or personalization', async () => {
+  const p = await page({ consent: null });
+  p.w.openCookieSettings();
+  p.w.document.getElementById('advertising-toggle').checked = true;
+  p.w.saveCookiePreferences();
+  const consentUpdate = p.consentUpdates.at(-1);
+  assert.equal(consentUpdate.ad_storage, 'granted');
+  assert.equal(consentUpdate.ad_user_data, 'denied');
+  assert.equal(consentUpdate.ad_personalization, 'denied');
+  p.w.close();
+});
+
+test('withdrawing advertising consent clears stored click identifiers when attribution capture is disabled', async () => {
+  const p = await page({
+    enabled: false,
+    consent: {
+      consentVersion: 1,
+      timestamp: '2026-12-10T07:00:00.000Z',
+      analytics: false,
+      bookingSourceAnalysis: true,
+      bookingSourceChoiceMade: true,
+      advertising: true,
+      advertisingChoiceMade: true,
+    },
+    stored: JSON.stringify({
+      first: { utm_source: 'google', gclid: 'SYNTHETICCLICK123' },
+      latest: { utm_source: 'google', gclid: 'SYNTHETICCLICK123' },
+    }),
+  });
+  p.w.openCookieSettings();
+  p.w.document.getElementById('advertising-toggle').checked = false;
+  p.w.saveCookiePreferences();
+  assert.equal(p.w.sessionStorage.getItem('singtheeasyway_attribution'), null);
+  assert.equal(interact(p).searchParams.has('gclid'), false);
+  p.w.close();
 });
 
 test('GA4 interaction events are not queued before analytics consent or after withdrawal', async () => {
@@ -263,6 +357,19 @@ test('supplied campaign values reach only the paid booking link for each platfor
       link.dispatchEvent(new p.w.Event('touchstart', { bubbles: true }));
       assert.equal(link.href, original);
     }
+    p.w.close();
+  }
+});
+
+test('UTM values resembling email addresses or phone numbers are rejected', async () => {
+  for (const search of [
+    '?utm_source=google&utm_medium=cpc&utm_campaign=person%40example.com',
+    '?utm_source=google&utm_medium=cpc&utm_term=%2B447700900123',
+  ]) {
+    const p = await page({ search });
+    const result = interact(p);
+    for (const name of params) assert.equal(result.searchParams.has(name), false, name);
+    assert.equal(result.origin + result.pathname, booking);
     p.w.close();
   }
 });
@@ -358,7 +465,8 @@ test('advertising identifiers require separate affirmative consent; duplicate ID
   const result = interact(q, 'contextmenu');
   for (const id of ids) assert.equal(result.searchParams.get(id), new URLSearchParams(query).get(id));
   const saved = q.w.sessionStorage.getItem('singtheeasyway_attribution');
-  const later = await page({ stored: saved, consent: { analytics: true, bookingSourceAnalysis: true, bookingSourceChoiceMade: true, advertising: true } });
+  const later = await page({ stored: saved, consent: { consentVersion: 1, timestamp: '2026-12-10T07:00:00.000Z',
+    analytics: true, bookingSourceAnalysis: true, bookingSourceChoiceMade: true, advertising: true, advertisingChoiceMade: true } });
   later.w.sessionStorage.setItem('singtheeasyway_attribution', saved);
   for (const id of ids) assert.equal(interact(later).searchParams.get(id), new URLSearchParams(query).get(id));
   later.w.close();
@@ -384,7 +492,8 @@ test('advertising consent works independently and withdrawal clears click IDs bu
   freshChoice.w.close();
 
   const noOtherConsent = await page({ search: '?utm_source=google&utm_medium=cpc&gclid=CLICKIDENTIFIER123',
-    consent: { analytics: false, bookingSourceAnalysis: false, advertising: true } });
+    consent: { consentVersion: 1, timestamp: '2026-12-10T07:00:00.000Z', analytics: false,
+      bookingSourceAnalysis: false, bookingSourceChoiceMade: true, advertising: true, advertisingChoiceMade: true } });
   const adsOnly = interact(noOtherConsent);
   assert.equal(adsOnly.searchParams.get('gclid'), 'CLICKIDENTIFIER123');
   assert.equal(adsOnly.searchParams.has('utm_source'), false);
@@ -392,7 +501,8 @@ test('advertising consent works independently and withdrawal clears click IDs bu
   noOtherConsent.w.close();
 
   const p = await page({ search: '?utm_source=google&utm_medium=cpc&gclid=CLICKIDENTIFIER123',
-    consent: { analytics: false, bookingSourceAnalysis: true, bookingSourceChoiceMade: true, advertising: true } });
+    consent: { consentVersion: 1, timestamp: '2026-12-10T07:00:00.000Z', analytics: false,
+      bookingSourceAnalysis: true, bookingSourceChoiceMade: true, advertising: true, advertisingChoiceMade: true } });
   assert.equal(interact(p).searchParams.get('gclid'), 'CLICKIDENTIFIER123');
   p.w.openCookieSettings();
   p.w.document.getElementById('advertising-toggle').checked = false;
@@ -422,7 +532,10 @@ test('withdrawing advertising consent removes stored click identifiers', () => {
   })]]);
   const storage = { getItem: (key) => data.get(key), setItem: (key, value) => data.set(key, value) };
   const state = attribution.initAttributionCapture({
-    document: { cookie: 'SingTheEasyWay_Consent=' + encodeURIComponent(JSON.stringify({ bookingSourceAnalysis: true, bookingSourceChoiceMade: true, advertising: false })) },
+    document: { cookie: 'SingTheEasyWay_Consent=' + encodeURIComponent(JSON.stringify({
+      consentVersion: 1, timestamp: '2026-12-10T07:00:00.000Z',
+      bookingSourceAnalysis: true, bookingSourceChoiceMade: true, advertising: false,
+    })) },
     window: { location: { search: '' } }, sessionStorage: storage,
   });
   assert.equal(state.first.gclid, undefined);
@@ -434,7 +547,10 @@ test('withdrawing advertising consent removes stored click identifiers', () => {
     platform: 'google_ads', medium: 'cpc', confidence: 'high',
   }));
   const anonymous = attribution.initAttributionCapture({
-    document: { cookie: 'SingTheEasyWay_Consent=' + encodeURIComponent(JSON.stringify({ bookingSourceAnalysis: true, bookingSourceChoiceMade: true, advertising: false })) },
+    document: { cookie: 'SingTheEasyWay_Consent=' + encodeURIComponent(JSON.stringify({
+      consentVersion: 1, timestamp: '2026-12-10T07:00:00.000Z',
+      bookingSourceAnalysis: true, bookingSourceChoiceMade: true, advertising: false,
+    })) },
     window: { location: { search: '' } }, sessionStorage: storage,
   });
   assert.equal(anonymous.platform, 'unknown');

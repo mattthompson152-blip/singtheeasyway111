@@ -1,6 +1,6 @@
 # Booking conversion tracking and Consultation-only conversion
 
-**Status: Consultation-only event implemented, tested and merged in source; NOT deployed or verified in production.** The existing `booking_complete` behavior remains the all-service paid event. Production Worker state and GA4 processing/attribution remain unverified. This document is technical reference, not authorization to modify production.
+**Status: Consultation-only event is PREPARED in source; NOT CONFIGURED, LIVE-PROCESSED or PRIMARY in GA4/Google Ads, and NOT production-verified.** The existing `booking_complete` behavior remains the all-service paid event. Production Worker state and GA4 processing/attribution remain unverified. This document is technical reference, not authorization to modify production.
 
 ## Offline source-to-revenue implementation
 
@@ -19,6 +19,13 @@ payment reconciliation utilities:
 No Jotform field, Jotform webhook, Stripe record, GA4 account or Google Ads
 account was modified. The utilities do not prove live source continuity,
 payment settlement or event processing.
+
+The report command and schema are documented in
+`docs/attribution-revenue-reporting.md`. Production reconciliation remains
+pending authorized, legitimate post-activation records; there is no
+customer-level export in the repository. Source/campaign labels require a
+separate operator review for personal data in addition to independent
+consent-evidence review.
 
 `booking_complete` is recorded server-side for every mapped service only after verified paid Jotform submission (form `262622799830063`), once per Jotform submission ID and only with analytics consent. For a verified £25 GBP Consultation only, the Worker additionally emits `consultation_booking_complete` through its own Durable Object dedupe key and the same payment/consent/delivery safeguards. Google Ads must import and optimize only against the verified Consultation-specific event; do not import the all-service `booking_complete` as a Consultation goal. `generate_lead` remains a separate observation and is not another paid booking. Page loads (including `/thank-you.html`) never count. `pricing_viewed`, `book_online_click`, `consultation_selection`, `single_lesson_selection` and `development_programme_selection` remain secondary funnel events, not conversions.
 

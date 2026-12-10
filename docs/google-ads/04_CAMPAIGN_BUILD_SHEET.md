@@ -1,22 +1,22 @@
 # Conditional manual build sheet
 
-OWNER-SUPPLIED REPOSITORY CONTENT. **Planning only; NOT READY.** The original campaign was deleted; no replacement campaign exists. No account evidence was accessed. Do not create, enable, publish or spend under this preparation.
+OWNER-SUPPLIED REPOSITORY CONTENT. **PREPARED only; NOT CONFIGURED and NOT READY TO SERVE.** The owner reports that the original campaign was deleted and no replacement exists. No Google Ads account evidence was accessed, so account-level campaign status and spend are not independently verified. No campaign, conversion action, budget, or spend was created by this preparation.
 
 | Field | Proposed value / required verification |
 |---|---|
-| Campaign | Search-only replacement campaign — not created; campaign name and settings remain for manual review and separate authorization. |
+| Campaign | One UK Search campaign for the paid £25 Consultation — prepared in this sheet only; not created or configured. |
 | Type and network | Search; Google Search only; Search Partners off; Display Network off. Confirm actual switches in account. |
-| Goal | Verified completed paid Consultation only; verify service-specific primary action, not all-service `booking_complete`. |
+| Goal | Only a verified paid Consultation may become primary. The dedicated event is PREPARED in repository work only; not CONFIGURED, LIVE-PROCESSED, or PRIMARY in GA4/Ads. |
 | Location | United Kingdom; presence: people in or regularly in targeted locations. Confirm current interface wording and selection. |
 | Language | Search campaign language targeting was removed in September 2026; do not specify a campaign-level language. Keep the ad copy and landing page in English. |
 | Ad group | One: `Online Vocal Coaching`. No broad-match positive keywords; exact and controlled phrase candidates only after evidence and review. Exact/phrase can match similar intent, not just literal terms. |
 | Schedule | Fourteen days was previously discussed as a planning scenario only; no schedule is set or approved. A daily average multiplied by days is not a guaranteed spend cap. |
-| Average daily budget | The previously discussed £10/day is historical planning context only, not a current setting or authorization. Daily average budgets are not hard daily limits; verify current Google terms and account behavior before any future decision. |
-| Total | No total maximum is currently approved or configured. Before a future launch, obtain an explicit owner decision on total financial exposure and verify a compatible enforceable control, its scope and billing/tax treatment. Manual pause/alerts are not guaranteed caps. |
+| Average daily budget | Scenario only: £5 average daily arithmetic for 14 days (£70 intended maximum), not approved or configured. Google may overdeliver; this is not a hard daily or total cap. |
+| Total | £70 is an unapproved intended ceiling. Configure nothing unless the live account supports an applicable campaign-total control and its terms, billing scope, tax/fees, and actual exposure are verified. If unavailable, keep the campaign uncreated. Manual pause/alerts are not guaranteed caps. |
 | Automation | No Performance Max, Display, Demand Gen, YouTube, remarketing, audience expansion, broad keywords or automatic keyword expansion. Verify AI Max/search term matching, text customisation/legacy automatically created assets and final URL expansion are off; verify account-level dynamic assets cannot serve. If unavailable, stop. Do not assume one switch disables all automated assets. |
 | Audience | No ADHD/autism or other sensitive targeting; no professional-industry or competitor keywords. Age 16+ service eligibility is communicated on destination; do not assume platform age categories perfectly enforce it. |
 | Asset selection | `05_RSA_AND_ASSETS.csv`: review candidate combinations and four inspected sitelink destinations, all held pending route and device gates. |
-| Billing | GBP account and tax/fees, valid billing status and £70 total financial exposure must be verified by Matt; no billing edits in this task. |
+| Billing | GBP account, tax/fees, billing status, and £70 all-in exposure require owner/account verification; no billing edits were made. |
 
 **Commercial assessment:** No forecast, attributable paid-Consultation history or economics establishes a suitable budget. A £25 first purchase does not automatically make an acquisition investment profitable; assess contribution margin, suitable subsequent coaching and capacity without inventing conversion rates or revenue. Existing internal forecast thresholds are screening rules only, not spending approval. Any daily-budget scenarios must be labeled as forecasts, not total-spend caps.
 
@@ -38,9 +38,9 @@ Asset counts in `05_RSA_AND_ASSETS.csv` were checked programmatically as charact
 
 | Option | Benefit | Risk and decision |
 |---|---|---|
-| Maximise Clicks with max CPC | Controls bid ceiling while optimising clicks; forecast can be compared at a specific bid. | Bid adjustments apply on top; low cap can restrict delivery. Verify availability and compatibility with any proposed enforceable control in the actual account. £4.50 is **provisional, not approved**; compare with real forecast and forecast gate. |
-| Manual CPC / controlled clicks | Direct max CPC control when offered. | Availability and compatibility with any enforceable control are account-specific; adjustments or enhanced features can change effective bids. No bid approved. |
-| Conversion-based Smart Bidding | Optimises against configured conversion goals. | Low volume and unverified, possibly all-service or duplicated conversion data make automation unsafe to trust blindly; no claim that Google requires a particular minimum. Do not select until service-specific tracking and sufficient account evidence are reviewed. |
+| Manual CPC | Preferred only if genuinely available and suitable for the campaign. | Availability and bid-adjustment behavior are account-specific; no bid is selected or configured. |
+| Maximise Clicks with a CPC cap | Fallback only if Manual CPC is unavailable or unsuitable, using a reviewed cap based on a dated forecast. | No CPC forecast or cap is available; do not invent one. Bid adjustments can affect effective costs and a cap is not a total-spend limit. |
+| Conversion-based Smart Bidding | Not recommended before reliable service-specific conversion volume. | Conversion status is PREPARED, not LIVE-PROCESSED or PRIMARY; do not optimize toward an unverified or mixed goal. |
 
 An internal decision gate, **not a Google benchmark or promise**: at least 15 forecast relevant clicks, total forecast cost at most £70, implied average CPC at most £4.67 (rounded from £70/15 = £4.666...), and predominantly paid private online vocal-coaching intent. Apply both cost and click conditions, not rounded CPC alone. A first failure permits **one** documented refinement with secondary candidates; a second failure means recommend **£0**.
 
@@ -93,7 +93,7 @@ authorization.
 | Location and language | United Kingdom; choose presence (people in or regularly in the UK) rather than presence-or-interest if that option is shown. Google removed campaign-level language targeting for Search in September 2026; do not look for or specify an English campaign-language control. Keep the ads and destination in English and verify the current interface. |
 | Audience | Observation only if used; no sensitive-category targeting, age inference, or audience expansion. |
 | Keywords | Existing eight exact and two phrase primary candidates in `02_KEYWORD_PLANNER_INPUT.csv`; no broad match. The five existing secondary exact candidates are eligible for at most one documented refinement, only if Planner evidence justifies it. |
-| Bidding | Maximize Clicks with an initial maximum CPC limit of £2 as a conservative test setting, subject to the live account offering it. This controls bids, not total spend; it is not based on invented CPC forecasts. Do not use conversion-based Smart Bidding without verified Consultation-only history. |
+| Bidding | Manual CPC if currently offered and suitable; otherwise Maximise Clicks with a reviewed CPC cap chosen only after a dated forecast. No bid or cap is selected. Do not use conversion-based Smart Bidding without verified Consultation-only processing. |
 | Budget/period | New Search campaign total budget: £70 over 14 days (a £5/day arithmetic average, not a daily cap), only if the account supports the documented total-budget feature. This is a proposed media-spend ceiling, not approval. Confirm any tax/fees and obtain owner approval for the all-in charge. If a hard total control is unavailable, do not substitute a daily average budget or manual pause; keep the campaign uncreated. |
 | Final URL | `https://pci.jotform.com/form/262622799830063` is the owner-specified paid form. Consultation preselection is **not verified**: repository `data-booking-option` values drive click observation and do not establish that Jotform selects the Consultation. Confirm the form's current selection and mobile behavior using authorized read-only evidence; do not alter the form or create a submission. |
 | Sitelinks/assets | Candidate copy is in `05_RSA_AND_ASSETS.csv`. Hold all non-form destination links until navigation is checked: `book-online.html` and `pricing.html` expose the separate professional route; `book-online.html` also exposes General Enquiry. |
@@ -157,7 +157,7 @@ Official guidance consulted 9 December 2026: [campaign total budgets](https://su
 
 | Scenario | Average daily arithmetic | Google Ads exposure rules and required control |
 |---|---:|---|
-| A. Conservative initial test | £70 / 14 days = **£5/day** | A £5 average daily budget may spend up to **£10 on a day** and can reach a typical full-month charging limit of **30.4 × £5 = £152** if active for a full month. A 14-day schedule and daily average do not establish a £70 hard cap. Prefer the Google Ads campaign-total-budget option only if the current account offers and confirms it for a new Search campaign. |
+| A. Conservative initial test | £70 / 14 days = **£5/day** | A £5 average daily budget may spend up to **£10 on a day** and has a typical full-month charging limit of **30.4 × £5 = £152** if active for a full month. A 14-day schedule and daily average do not establish a £70 hard cap. Prefer the Google Ads campaign-total-budget option only if the current account offers and confirms it for a new Search campaign. |
 | B. Approximately two-month experiment | £1,000 / 30.4 = **about £32.89/day** per intended £1,000 month; £2,000 / 60 = **£33.33/day** only as 60-day arithmetic | About £32.89/day can spend up to **£65.78 on a day** and has a typical monthly limit of about **£1,000 per active month**. Actual calendar dates and billing interface determine total exposure. Daily average does not guarantee a £2,000 two-month cap. |
 
 Google's average-daily-budget rule permits up to 2× daily spend and normally

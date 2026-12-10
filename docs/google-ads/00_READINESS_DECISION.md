@@ -1,6 +1,18 @@
 # Readiness decision
 
-OWNER-SUPPLIED REPOSITORY CONTENT. **NOT READY; the original campaign was deleted, no replacement exists, and advertising spend remains £0.** The current preparation branch is based on `origin/main` at `eaa5562be897e11ccad71b162c891450d0ee6a3e`; repository code does not prove deployment or account state. The owner's current instruction supersedes older pack statements that an existing paused campaign remains. The previously discussed £10/day is planning context only, not a current setting, approved budget or launch authority.
+OWNER-SUPPLIED REPOSITORY CONTENT. **NOT READY; the owner reports the original campaign was deleted, no replacement exists, and no advertising spend is authorized. Account spend is not independently verified.** The current preparation branch is based on `origin/main` at `eaa5562be897e11ccad71b162c891450d0ee6a3e`; repository code does not prove deployment or account state. The owner's current instruction supersedes older pack statements that an existing paused campaign remains. The previously discussed £10/day is planning context only, not a current setting, approved budget or launch authority.
+
+## Current status — 10 December 2026
+
+- **Consultation conversion:** `PREPARED`; not `CONFIGURED`, `LIVE-PROCESSED`
+  or `PRIMARY` in GA4/Google Ads. No production event processing is evidenced.
+- **Google Ads conversion action:** `BLOCKED`; no account action was created
+  or inspected. Do not import the event until its processing and property
+  linkage are independently verified.
+- **Replacement campaign:** `PREPARED` in the manual build sheet only; not
+  configured or created. No campaign was paused or made non-serving by this
+  work. Account status and historical spend remain unverified; advertising
+  launch and spend are explicitly unapproved.
 
 ## Offline implementation checkpoint
 
@@ -68,7 +80,7 @@ modify server-to-server Measurement Protocol events. A Measurement Protocol
 HTTP 2xx is receipt, not proof of processing; inspect processed GA4 reporting
 and Ads attribution independently.
 
-**Current campaign decision: BLOCKED, £0 spend.** Exact-match and phrase
+**Current campaign decision: BLOCKED; no spend is authorized and account spend is unverified.** Exact-match and phrase
 keyword candidates, RSA copy, route candidates, and a proposed 14-day plan
 with a £70 intended media-spend ceiling conditional on an enforceable total
 budget are recorded in the existing preparation files. The current source landing
@@ -109,7 +121,7 @@ evidence before attributing sources, preserves unknown fee/spend values, and
 reports CPA only for matching verified spend and paid bookings. No live
 revenue attribution is established.
 
-**Campaign remains BLOCKED, spend £0.** Reuse the eight existing keyword
+**Campaign remains BLOCKED; account spend is unverified and no spend is authorized.** Reuse the eight existing keyword
 candidates, phrase/exact review, negative list and RSA draft; do not restart
 discovery. Proposed destination is the exact paid Jotform route
 `https://pci.jotform.com/form/262622799830063`, but service preselection,

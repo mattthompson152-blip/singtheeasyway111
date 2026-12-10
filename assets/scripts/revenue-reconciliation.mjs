@@ -7,6 +7,14 @@ const SERVICES = Object.freeze({
   single_lesson: { value: 15000, label: 'Private Vocal Coaching' },
   development_programme: { value: 140000, label: 'Development Programme' },
 });
+const REPORT_SCHEMA_VERSION = 1;
+const REPORT_PROVENANCE = new Set([
+  'authorized-read-only-export',
+  'synthetic-fixture',
+  'not-supplied',
+]);
+const EMAIL_PATTERN = /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/i;
+const UK_PHONE_PATTERN = /(?:\+44|^0)[\d(). -]{8,}/;
 
 function asArray(value) {
   return Array.isArray(value) ? value : [];
@@ -21,8 +29,12 @@ function safeInteger(value) {
 }
 
 function sourceValue(value) {
-  return typeof value === 'string' && value !== '' && value.length <= 500
-    && !/[\u0000-\u001f\u007f]/.test(value) ? value : null;
+  if (typeof value !== 'string' || value === '' || value.length > 500
+    || /[\u0000-\u001f\u007f]/.test(value)) return null;
+  const digits = value.replace(/\D/g, '');
+  if (EMAIL_PATTERN.test(value)
+    || (digits.length >= 10 && digits.length <= 15 && UK_PHONE_PATTERN.test(value))) return null;
+  return value;
 }
 
 function clickId(value) {
@@ -71,6 +83,81 @@ function weekStart(value) {
   return date.toISOString().slice(0, 10);
 }
 
+function dateFromRecord(value) {
+  if (typeof value === 'number' && Number.isFinite(value)) {
+    const milliseconds = value < 100000000000 ? value * 1000 : value;
+    const date = new Date(milliseconds);
+    return Number.isNaN(date.getTime()) ? 'unknown' : date.toISOString().slice(0, 10);
+  }
+  return bookingDate(value);
+}
+
+function paymentIntentId(row) {
+  return text(row.payment_intent_id ?? row.paymentIntentId ?? row.id);
+}
+
+function withinPeriod(date, start, end) {
+  return date !== 'unknown' && date >= start && date <= end;
+}
+
+function monthFullyCovered(month, start, end) {
+  if (!/^\d{4}-\d{2}$/.test(month || '')) return false;
+  const first = `${month}-01`;
+  const next = new Date(`${first}T00:00:00Z`);
+  next.setUTCMonth(next.getUTCMonth() + 1);
+  const last = new Date(next.getTime() - 86400000).toISOString().slice(0, 10);
+  return first >= start && last <= end;
+}
+
+export function selectPeriodInputs({ jotform = [], stripe = [], adSpend = [] }, start, end) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(start || '') || !/^\d{4}-\d{2}-\d{2}$/.test(end || '')
+    || bookingDate(start) !== start || bookingDate(end) !== end || start > end) {
+    throw new Error('invalid_reporting_period');
+  }
+  const counts = {
+    jotform_input: asArray(jotform).length,
+    stripe_input: asArray(stripe).length,
+    ad_spend_input: asArray(adSpend).length,
+    jotform_outside_period: 0,
+    jotform_date_unknown: 0,
+    stripe_outside_period: 0,
+    stripe_date_unknown: 0,
+    ad_spend_outside_or_partial_period: 0,
+  };
+  const periodJotform = asArray(jotform).filter((row) => {
+    const date = dateFromRecord(row.booking_date ?? row.submitted_at);
+    if (date === 'unknown') {
+      counts.jotform_date_unknown++;
+      return false;
+    }
+    if (!withinPeriod(date, start, end)) {
+      counts.jotform_outside_period++;
+      return false;
+    }
+    return true;
+  });
+  const periodIntentIds = new Set(periodJotform.map(paymentIntentId).filter(Boolean));
+  const periodStripe = asArray(stripe).filter((row) => {
+    if (periodIntentIds.has(paymentIntentId(row))) return true;
+    const date = dateFromRecord(row.created_at ?? row.created);
+    if (date === 'unknown') {
+      counts.stripe_date_unknown++;
+      return false;
+    }
+    if (!withinPeriod(date, start, end)) {
+      counts.stripe_outside_period++;
+      return false;
+    }
+    return true;
+  });
+  const periodAdSpend = asArray(adSpend).filter((row) => {
+    if (monthFullyCovered(text(row.period), start, end)) return true;
+    counts.ad_spend_outside_or_partial_period++;
+    return false;
+  });
+  return { jotform: periodJotform, stripe: periodStripe, adSpend: periodAdSpend, counts };
+}
+
 function normalizedJotform(row) {
   return {
     submission_id: text(row.submission_id ?? row.submissionID ?? row.id),
@@ -81,6 +168,7 @@ function normalizedJotform(row) {
     booking_date: text(row.booking_date ?? row.submitted_at),
     booking_source_consent: sourceConsentGranted(row.booking_source_consent),
     booking_source_consent_verified: row.booking_source_consent_verified === true,
+    source_dimensions_reviewed: row.source_dimensions_reviewed === true,
     advertising_consent: consented(row.ads_consent),
     advertising_consent_verified: row.advertising_consent_verified === true,
     first_source: sourceSnapshot(row.first_source),
@@ -165,6 +253,8 @@ export function reconcile({ jotform = [], stripe = [], adSpend = [] }) {
     }
     const hasVerifiedSourceConsent = submission.booking_source_consent
       && submission.booking_source_consent_verified;
+    const hasReviewedSourceDimensions = submission.source_dimensions_reviewed;
+    const hasVerifiedSourceAttribution = hasVerifiedSourceConsent && hasReviewedSourceDimensions;
     const hasVerifiedAdvertisingConsent = submission.advertising_consent
       && submission.advertising_consent_verified;
     const hasSourceData = [
@@ -177,6 +267,8 @@ export function reconcile({ jotform = [], stripe = [], adSpend = [] }) {
       exceptions.push({ code: 'source_consent_unverified', submission_id: submission.submission_id });
     } else if (!submission.booking_source_consent && hasSourceData) {
       exceptions.push({ code: 'source_without_booking_source_consent', submission_id: submission.submission_id });
+    } else if (hasVerifiedSourceConsent && hasSourceData && !hasReviewedSourceDimensions) {
+      exceptions.push({ code: 'source_dimensions_unreviewed', submission_id: submission.submission_id });
     }
     if (hasClickId && !submission.advertising_consent) {
       exceptions.push({ code: 'click_id_without_advertising_consent', submission_id: submission.submission_id });
@@ -230,7 +322,7 @@ export function reconcile({ jotform = [], stripe = [], adSpend = [] }) {
     const netBeforeFees = payment.amount_received_minor - payment.refunded_amount_minor;
     const source = hasVerifiedAdvertisingConsent && hasClickId
       ? 'google_ads'
-      : hasVerifiedSourceConsent
+      : hasVerifiedSourceAttribution
         ? (submission.utm_source === 'google' && submission.utm_medium && ['cpc', 'ppc', 'paid'].includes(submission.utm_medium)
           ? 'google_ads'
           : submission.utm_source === 'google' && submission.utm_medium === 'organic'
@@ -240,10 +332,10 @@ export function reconcile({ jotform = [], stripe = [], adSpend = [] }) {
         : 'unknown';
     const confidence = hasVerifiedAdvertisingConsent && hasClickId
       ? 'high' : source === 'unknown' ? 'unknown' : 'low';
-    const sourceMedium = hasVerifiedSourceConsent
+    const sourceMedium = hasVerifiedSourceAttribution
       ? (submission.utm_source || sourceName(submission.latest_source) || sourceName(submission.booking_session_source) || sourceName(submission.first_source) || 'unknown')
       : 'unknown';
-    const medium = hasVerifiedSourceConsent
+    const medium = hasVerifiedSourceAttribution
       ? (submission.utm_medium || sourceMediumValue(submission.latest_source) || sourceMediumValue(submission.booking_session_source) || 'unknown')
       : 'unknown';
     transactions.push({
@@ -260,21 +352,24 @@ export function reconcile({ jotform = [], stripe = [], adSpend = [] }) {
       net_after_fees_minor: payment.fee_minor === null ? null : netBeforeFees - payment.fee_minor,
       disputed: payment.disputed,
       booking_source_consent_verified: hasVerifiedSourceConsent,
+      source_dimensions_reviewed: hasReviewedSourceDimensions,
       advertising_consent_verified: hasVerifiedAdvertisingConsent,
       marketing_source: source,
       source: sourceMedium,
       medium,
-      first_source: hasVerifiedSourceConsent ? submission.first_source : null,
-      latest_source: hasVerifiedSourceConsent ? submission.latest_source : null,
-      booking_session_source: hasVerifiedSourceConsent ? submission.booking_session_source : null,
-      utm_source: hasVerifiedSourceConsent ? submission.utm_source : null,
-      utm_medium: hasVerifiedSourceConsent ? submission.utm_medium : null,
-      utm_content: hasVerifiedSourceConsent ? submission.utm_content : null,
-      utm_term: hasVerifiedSourceConsent ? submission.utm_term : null,
-      utm_id: hasVerifiedSourceConsent ? submission.utm_id : null,
-      campaign: hasVerifiedSourceConsent ? submission.campaign : null,
+      first_source: hasVerifiedSourceAttribution ? submission.first_source : null,
+      latest_source: hasVerifiedSourceAttribution ? submission.latest_source : null,
+      booking_session_source: hasVerifiedSourceAttribution ? submission.booking_session_source : null,
+      utm_source: hasVerifiedSourceAttribution ? submission.utm_source : null,
+      utm_medium: hasVerifiedSourceAttribution ? submission.utm_medium : null,
+      utm_content: hasVerifiedSourceAttribution ? submission.utm_content : null,
+      utm_term: hasVerifiedSourceAttribution ? submission.utm_term : null,
+      utm_id: hasVerifiedSourceAttribution ? submission.utm_id : null,
+      campaign: hasVerifiedSourceAttribution ? submission.campaign : null,
       attribution_confidence: confidence,
-      double_count_key: submission.payment_intent_id,
+      click_id_presence: hasClickId
+        ? (hasVerifiedAdvertisingConsent ? 'present_verified' : 'present_unverified')
+        : 'absent',
     });
   }
 
@@ -291,6 +386,13 @@ export function reconcile({ jotform = [], stripe = [], adSpend = [] }) {
   const services = new Map();
   const weeks = new Map();
   const bookingDates = new Map();
+  const firstSources = new Map();
+  const latestSources = new Map();
+  const bookingSessionSources = new Map();
+  const utmContents = new Map();
+  const utmTerms = new Map();
+  const utmIds = new Map();
+  const clickIdPresence = new Map();
   for (const transaction of transactions) {
     if (transaction.payment_status !== 'succeeded' || transaction.refund_status === 'fully_refunded' || transaction.disputed) continue;
     const platform = transaction.marketing_source || 'unknown';
@@ -299,8 +401,17 @@ export function reconcile({ jotform = [], stripe = [], adSpend = [] }) {
     const date = bookingDate(transaction.booking_date);
     const week = weekStart(date);
     const sourceMedium = `${transaction.source || 'unknown'} / ${transaction.medium || 'unknown'}`;
+    const firstSource = sourceName(transaction.first_source) || 'unknown';
+    const latestSource = sourceName(transaction.latest_source) || 'unknown';
+    const bookingSessionSource = sourceName(transaction.booking_session_source) || 'unknown';
+    const content = transaction.utm_content || 'unknown';
+    const term = transaction.utm_term || 'unknown';
+    const campaignId = transaction.utm_id || 'unknown';
     for (const [map, key] of [[platforms, platform], [sourceMediums, sourceMedium], [campaigns, campaign],
-      [services, service], [weeks, week], [bookingDates, date]]) {
+      [services, service], [weeks, week], [bookingDates, date], [firstSources, firstSource],
+      [latestSources, latestSource], [bookingSessionSources, bookingSessionSource],
+      [utmContents, content], [utmTerms, term], [utmIds, campaignId],
+      [clickIdPresence, transaction.click_id_presence]]) {
       const current = map.get(key) || {
         count: 0, gross_minor: 0, refunds_minor: 0, net_before_fees_minor: 0,
         fees_minor_known: 0, fees_known_count: 0, fees_unknown_count: 0,
@@ -320,8 +431,8 @@ export function reconcile({ jotform = [], stripe = [], adSpend = [] }) {
 
   const normalizedAdSpend = asArray(adSpend).map((row) => {
     const period = text(row.period);
-    const platform = text(row.platform);
-    const campaign = text(row.campaign);
+    const platform = sourceValue(row.platform);
+    const campaign = sourceValue(row.campaign);
     const spend = safeInteger(row.spend_minor);
     const spendVerified = row.verified === true && spend !== null && spend >= 0;
     const spendMinor = spendVerified ? spend : null;
@@ -357,9 +468,74 @@ export function reconcile({ jotform = [], stripe = [], adSpend = [] }) {
     service_summary: summarize(services),
     weekly_summary: summarize(weeks),
     booking_date_summary: summarize(bookingDates),
+    first_source_summary: summarize(firstSources),
+    latest_source_summary: summarize(latestSources),
+    booking_session_source_summary: summarize(bookingSessionSources),
+    utm_content_summary: summarize(utmContents),
+    utm_term_summary: summarize(utmTerms),
+    utm_id_summary: summarize(utmIds),
+    click_id_presence_summary: summarize(clickIdPresence),
     transactions,
     exceptions,
     ad_spend: normalizedAdSpend,
+  };
+}
+
+export function createRedactedReport(report, {
+  periodStart,
+  periodEnd,
+  provenance = 'not-supplied',
+  generatedAt = new Date().toISOString(),
+  inputCounts = {},
+} = {}) {
+  if (!REPORT_PROVENANCE.has(provenance)) throw new Error('invalid_report_provenance');
+  const generated = new Date(generatedAt);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(periodStart || '')
+    || !/^\d{4}-\d{2}-\d{2}$/.test(periodEnd || '')
+    || bookingDate(periodStart) !== periodStart || bookingDate(periodEnd) !== periodEnd
+    || periodStart > periodEnd) throw new Error('invalid_reporting_period');
+  if (!Number.isFinite(generated.getTime()) || generated.toISOString() !== generatedAt) {
+    throw new Error('invalid_report_timestamp');
+  }
+  const exceptionCounts = {};
+  for (const exception of report.exceptions) {
+    exceptionCounts[exception.code] = (exceptionCounts[exception.code] || 0) + 1;
+  }
+  const eligibleTransactions = report.transactions.filter((transaction) =>
+    transaction.payment_status === 'succeeded'
+    && transaction.refund_status !== 'fully_refunded' && !transaction.disputed);
+  return {
+    schema_version: REPORT_SCHEMA_VERSION,
+    generated_at: generatedAt,
+    reporting_period: { start: periodStart, end: periodEnd },
+    input_provenance: {
+      mode: provenance,
+      counts: inputCounts,
+    },
+    redaction: {
+      customer_level_rows: 'omitted',
+      submission_and_payment_identifiers: 'omitted',
+      raw_click_identifiers: 'omitted',
+      click_identifiers: 'presence_category_only',
+      exception_details: 'code_counts_only',
+    },
+    eligible_paid_booking_count: eligibleTransactions.length,
+    unattributed_paid_booking_count: eligibleTransactions.filter((transaction) =>
+      transaction.marketing_source === 'unknown').length,
+    platform_summary: report.platform_summary,
+    source_medium_summary: report.source_medium_summary,
+    campaign_summary: report.campaign_summary,
+    service_summary: report.service_summary,
+    booking_date_summary: report.booking_date_summary,
+    first_source_summary: report.first_source_summary,
+    latest_source_summary: report.latest_source_summary,
+    booking_session_source_summary: report.booking_session_source_summary,
+    utm_content_summary: report.utm_content_summary,
+    utm_term_summary: report.utm_term_summary,
+    utm_id_summary: report.utm_id_summary,
+    click_id_presence_summary: report.click_id_presence_summary,
+    ad_spend: report.ad_spend,
+    reconciliation_exception_counts: exceptionCounts,
   };
 }
 
@@ -372,18 +548,28 @@ async function loadJson(file) {
 export async function main(argv = process.argv.slice(2)) {
   const args = new Map();
   for (let i = 0; i < argv.length; i += 2) args.set(argv[i], argv[i + 1]);
+  const periodStart = args.get('--period-start');
+  const periodEnd = args.get('--period-end');
+  const provenance = args.get('--provenance') || 'not-supplied';
   const [jotform, stripe, adSpend] = await Promise.all([
     loadJson(args.get('--jotform')),
     loadJson(args.get('--stripe')),
     loadJson(args.get('--ad-spend')),
   ]);
-  const report = reconcile({ jotform, stripe, adSpend });
+  const periodInputs = selectPeriodInputs({ jotform, stripe, adSpend }, periodStart, periodEnd);
+  const report = reconcile(periodInputs);
+  const publicReport = createRedactedReport(report, {
+    periodStart,
+    periodEnd,
+    provenance,
+    inputCounts: periodInputs.counts,
+  });
   const outDir = args.get('--out-dir');
   if (outDir) {
     await mkdir(outDir, { recursive: true });
-    await writeFile(path.join(outDir, 'reconciliation.json'), JSON.stringify(report, null, 2));
+    await writeFile(path.join(outDir, 'reconciliation-report.json'), JSON.stringify(publicReport, null, 2));
   } else {
-    process.stdout.write(JSON.stringify(report, null, 2));
+    process.stdout.write(JSON.stringify(publicReport, null, 2));
   }
 }
 

@@ -11,10 +11,31 @@ export const SOURCE_PARAMS = Object.freeze([
 ]);
 
 const MAX_VALUE_LENGTH = 500;
+const CONSENT_VERSION = 1;
+const EMAIL_PATTERN = /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/i;
+const UK_PHONE_PATTERN = /(?:\+44|^0)[\d(). -]{8,}/;
+
+function validConsentRecord(consent) {
+  if (!consent || consent.consentVersion !== CONSENT_VERSION
+    || typeof consent.timestamp !== 'string') return false;
+  const timestamp = new Date(consent.timestamp);
+  return Number.isFinite(timestamp.getTime()) && timestamp.toISOString() === consent.timestamp;
+}
+
+function containsLikelyPersonalData(value) {
+  const digits = value.replace(/\D/g, '');
+  return EMAIL_PATTERN.test(value)
+    || (digits.length >= 10 && digits.length <= 15 && UK_PHONE_PATTERN.test(value));
+}
 
 export function captureSourceParams(search) {
   const params = new URLSearchParams(search || '');
   const captured = {};
+  const suppliedUtmValues = SOURCE_PARAMS
+    .filter((name) => name.startsWith('utm_'))
+    .flatMap((name) => params.getAll(name));
+  if (suppliedUtmValues.some(containsLikelyPersonalData)) return captured;
+
   for (const name of SOURCE_PARAMS) {
     const values = params.getAll(name);
     const value = values[0];
@@ -114,7 +135,9 @@ export function initAttributionCapture(browser = {}) {
   } catch {
     consent = { bookingSourceAnalysis: false, advertising: false };
   }
-  if (consent.bookingSourceAnalysis !== true || consent.bookingSourceChoiceMade !== true) {
+  const currentConsent = validConsentRecord(consent);
+  if (!currentConsent || consent.bookingSourceAnalysis !== true
+    || consent.bookingSourceChoiceMade !== true) {
     try {
       storage.removeItem('singtheeasyway_attribution');
     } catch {
@@ -125,7 +148,8 @@ export function initAttributionCapture(browser = {}) {
 
   const supplied = captureSourceParams(win.location?.search || '');
   const query = new URLSearchParams(win.location?.search || '');
-  const advertisingAllowed = consent.advertising === true && win.singTheEasyWayMarketingDenied !== true;
+  const advertisingAllowed = currentConsent && consent.advertising === true
+    && consent.advertisingChoiceMade === true && win.singTheEasyWayMarketingDenied !== true;
   const hasSourceParams = SOURCE_PARAMS.some((name) =>
     query.has(name) && (name.startsWith('utm_') || advertisingAllowed));
   if (!advertisingAllowed) {

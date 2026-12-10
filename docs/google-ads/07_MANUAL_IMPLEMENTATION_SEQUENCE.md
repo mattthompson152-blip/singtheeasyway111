@@ -1,6 +1,6 @@
 # Manual implementation sequence and consolidated evidence request
 
-**No account access or changes were performed.** The owner's current instruction states the original campaign was deleted and replacement preparation remains unfinished. No campaign or budget state was independently checked. The previously discussed £10/day is planning context only, not a current setting or spend authorization. No launch, account change, paid transaction or protected implementation is authorized by this document.
+**Current status: campaign PREPARED offline only; not CONFIGURED or PAUSED in an account.** No account access or changes were performed. The owner's current instruction states the original campaign was deleted and replacement preparation remains unfinished. No campaign or budget state was independently checked. The £5/day, 14-day basis is an unapproved planning scenario, not a current setting or spend authorization; the historical £10/day is superseded. No launch, account change, paid transaction or protected implementation is authorized by this document.
 
 ## One consolidated evidence bundle for Matt
 
