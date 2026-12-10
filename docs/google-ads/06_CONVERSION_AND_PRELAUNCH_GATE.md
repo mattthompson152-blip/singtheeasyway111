@@ -7,7 +7,7 @@ OWNER-SUPPLIED REPOSITORY CONTENT. **Conversion status: PREPARED, not CONFIGURED
 | Action | Proposed treatment | Required distinction |
 |---|---|---|
 | `booking_complete` | Keep as the existing multi-service paid event; not a Consultation-only Ads primary | A raw import may include multiple services. Never use it as the Consultation goal without a verified service-specific filter. |
-| `consultation_booking_complete` | Preferred candidate for one primary, only after it is configured and live-processed correctly | Must prove a successfully captured £25 GBP Consultation, consent, unique transaction/submission correlation, refund exclusion and no duplicate. Current status: `PREPARED`; not `CONFIGURED`, `LIVE-PROCESSED` or `PRIMARY`. |
+| `consultation_booking_complete` | Separate GA4 measurement candidate; not the selected Ads import | Must prove a successfully captured £25 GBP Consultation, analytics consent, unique transaction/submission correlation, refund exclusion and no duplicate. Current status: `PREPARED`; not `CONFIGURED` or production-verified. Do not import it to Ads if the same booking is imported offline. |
 | `consultation_selection` | Secondary observation | Current repository event comes from the Consultation link click, not proven selection in external form. |
 | Genuine form start | Secondary only if actually measurable and consented | No verified external form-start event established; do not invent one. |
 | `book_online_click` / paid service click | Secondary observation | Link click, not booking or payment; current click events may have different coverage. |
@@ -21,15 +21,25 @@ OWNER-SUPPLIED REPOSITORY CONTENT. **Conversion status: PREPARED, not CONFIGURED
 
 `generate_lead` is also sent by the Worker for all mapped paid products, and `assets/js/main.js:249–267` defines a separate support-form `generate_lead` listener when its element exists; the current `contact.html` does not contain that element. Never use an undifferentiated `generate_lead` as this campaign's primary. Google documents that a custom goal can optimise secondary actions too, so merely marking calls or enquiries secondary is insufficient if included in a custom goal. Check campaign goal membership and fallback to account defaults. GA4/Ads counting settings alone do not prove event deduplication. Consent-denied bookings can remain valid business bookings without an analytics event; reconcile without inventing identities or counting them as observed conversions.
 
-The preferred method is one Google Ads import of the distinct GA4
-`consultation_booking_complete` key event, but only after its correct property,
-processing and safeguards are independently verified. Do not simultaneously
-import the same booking through offline conversion upload. If the Worker
-event remains unavailable, the only prepared alternative is one supported
-offline conversion import for an eligible paid Consultation with independent
-advertising-consent evidence, a valid click identifier, and authoritative
-conversion time. That import path and consent evidence are not currently
-available, so the alternative is `BLOCKED`, not a live-ready fallback.
+**Recommended single Ads primary:** one standard Google Ads offline
+conversion action for verified paid Consultations, imported through the
+current Data Manager route using an eligible Google click identifier
+(`gclid`, `gbraid` or `wbraid` where supported), exact conversion time,
+£25 GBP value, and a stable order/transaction ID for deduplication. Use no
+enhanced-conversion personal data. This route does not depend on the Cloudflare
+Worker or the GA4 Measurement Protocol event, but is currently `BLOCKED`:
+the click-ID handoff and Jotform persistence are unverified, the consent-model
+decision is pending, and there is no eligible verified paid record/import
+mapping in evidence. Import only a captured, non-refunded, dispute-cleared
+Consultation after matching it to the existing Jotform/Stripe evidence.
+
+Do not also import `consultation_booking_complete` into Google Ads for the
+same bookings. The distinct GA4 event remains a separate, unverified
+measurement path; Worker deployment is not a prerequisite for offline
+revenue reporting or the recommended Ads import. If the offline route cannot
+meet the consent, click-ID, time, verification or deduplication gates, do not
+launch; reassess the single GA4 import only after that event is production
+verified and choose one method before configuring Ads.
 
 Google says Analytics UI event modifications cannot modify server-to-server
 Measurement Protocol events; do not assume a UI-only filter works. Exclude
@@ -91,14 +101,16 @@ The current Worker event is multi-service. Google Ads must not import or optimiz
 - [ ] Mobile and desktop destination, prices, Consultation description, privacy/policy links, booking route and consumer/professional enquiry separation verified.
 - [ ] Campaign is not created until separately authorized; it must remain paused until every gate passes and Matt separately authorizes launch. No automatic activation.
 
-If the Worker event remains unavailable, the prepared alternative is one
-offline Google Ads conversion import using the current supported Data Manager
-path, but it is blocked until independent advertising-consent evidence,
-click-ID persistence, authoritative conversion time, upload mapping and
-deduplication are established. The Jotform `ads_consent` value alone is not
-consent evidence. If the distinct GA4 event is released and processed first,
-prefer that single GA4 import instead. Never count the same booking through
-both methods.
+Use the current Google Ads Data Manager offline-conversion import route,
+not the retired/unsupported legacy upload route. The standard click-ID import
+must use the current Google template and field validation; the minimum
+evidence includes a supported click ID, conversion action, authoritative
+conversion time, value/currency and a stable transaction/order identifier.
+Jotform's `ads_consent` value is browser-reported and is not proof by itself.
+Retain the explicit optional advertising choice, verify that the permitted
+click ID persisted with the legitimate submission, and have the privacy
+review approve the consent-evidence model before import. Import once only;
+exclude the GA4 event for the same booking.
 
 The exact owner-confirmed paid form route is
 `https://pci.jotform.com/form/262622799830063`. The selected ad landing
@@ -144,10 +156,11 @@ After implementation and a controlled verification authorized separately:
    event reporting, and independently reconcile its service, £25 GBP value,
    consent choice, transaction deduplication, and refund exclusion to
    owner-controlled booking/payment evidence.
-3. Import that GA4 key event into the linked Ads account. Confirm its action
-   status, value/currency, counting, attribution, and campaign-goal membership;
-   GA4-origin conversions can be Secondary by default. Change it to Primary
-   only after proof and separate account-change authority.
+3. Keep the Ads primary on the selected standard offline-conversion import
+   route. Do not import this GA4 event into Ads for the same booking. If a
+   separately approved future decision replaces the offline route with GA4,
+   first confirm the linked property's import settings and prevent overlap;
+   never switch or double-count automatically.
 4. Exclude all-service `booking_complete`, `generate_lead`, page views, clicks,
    and enquiry observations from this campaign's primary goal, including any
    custom goal that could optimize against secondary actions.

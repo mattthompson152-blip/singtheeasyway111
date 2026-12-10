@@ -88,7 +88,7 @@
             <div class="cookie-banner-container">
                 <div class="cookie-banner-text">
                     <h3>🍪 We value your privacy</h3>
-                    <p>Analytics cookies are optional and help us understand how visitors use this website. Accepting analytics does not enable booking-source tracking.</p>
+                    <p>Analytics is optional. After you choose analytics, Google Analytics may receive the page URL, including campaign parameters such as UTMs. Google Ads click identifiers are removed from that analytics URL and require the separate advertising choice before they may be passed to the paid Jotform form. Analytics does not enable the separate booking-source handoff or booking and revenue matching.</p>
                     <h4>Optional booking source tracking</h4>
                     <p>If this feature is separately enabled, and you choose it, supported campaign details from the link you followed may be stored in this browser session and passed to the paid Jotform form.</p>
                     <p>If you submit a booking, those values may be associated with the submission and verified payment records to report source and revenue.</p>
@@ -153,7 +153,7 @@
                         </label>
                     </div>
                     <p style="color: #666; font-size: 0.8rem; margin-top: 10px;">
-                        Optional website usage measurement using Google Analytics. This choice does not enable booking-source tracking or advertising identifiers.
+                        Optional website usage measurement using Google Analytics. The page URL, including campaign parameters such as UTMs, may be included, but Google Ads click identifiers are removed from the analytics URL. This choice does not enable the separate booking-source handoff to Jotform or advertising identifiers.
                     </p>
                 </div>
 
@@ -396,7 +396,8 @@
             gtag('js', new Date());
             gtag('config', GA_ID, {
                 allow_google_signals: false,
-                allow_ad_personalization_signals: false
+                allow_ad_personalization_signals: false,
+                page_location: analyticsPageLocation()
             });
         }
 
@@ -405,6 +406,14 @@
 
         window['ga-disable-' + GA_ID] = false;
         setCookie(ANALYTICS_COOKIE, 'enabled', 365);
+    }
+
+    function analyticsPageLocation() {
+        const pageUrl = new URL(window.location.href);
+        ['gclid', 'gbraid', 'wbraid'].forEach(function (name) {
+            pageUrl.searchParams.delete(name);
+        });
+        return pageUrl.href;
     }
     
     function disableGoogleAnalytics() {

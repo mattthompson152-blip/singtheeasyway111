@@ -20,7 +20,7 @@ const ids = ['gclid', 'gbraid', 'wbraid'];
 async function page({ search = '', consent = { consentVersion: 1, timestamp: '2026-12-10T07:00:00.000Z',
   analytics: true, bookingSourceAnalysis: true, bookingSourceChoiceMade: true,
   advertising: false, advertisingChoiceMade: true }, stored, href = booking,
-  enabled = true, gets = [], rawConsent, cookies = [] } = {}) {
+  enabled = true, gets = [], rawConsent, cookies = [], analyticsLoaded = true } = {}) {
   const dom = new JSDOM(`<head></head><body>
     <button id="mobileMenuToggle" aria-expanded="false">Menu</button>
     <nav id="mainNav"><a id="booking" href="${href}">Book</a></nav>
@@ -31,15 +31,17 @@ async function page({ search = '', consent = { consentVersion: 1, timestamp: '20
   });
   const w = dom.window;
   const events = [];
+  const tagCalls = [];
   const consentUpdates = [];
   const warnings = [];
   w.console.warn = (...args) => warnings.push(args);
   w.gtag = (...args) => {
+    tagCalls.push(args);
     if (args[0] === 'event') events.push(args);
     if (args[0] === 'get') gets.push(args);
     if (args[0] === 'consent' && args[1] === 'update') consentUpdates.push(args[2]);
   };
-  w.gaScriptLoaded = true;
+  w.gaScriptLoaded = analyticsLoaded;
   w.testAttributionModule = attribution;
   if (rawConsent) w.document.cookie = rawConsent;
   else if (consent) w.document.cookie = 'SingTheEasyWay_Consent=' + encodeURIComponent(JSON.stringify(consent)) + ';path=/';
@@ -49,7 +51,7 @@ async function page({ search = '', consent = { consentVersion: 1, timestamp: '20
   w.eval(consentScript);
   await new Promise((resolve) => w.document.addEventListener('DOMContentLoaded', resolve, { once: true }));
   await Promise.resolve();
-  return { w, link: w.document.getElementById('booking'), events, warnings, consentUpdates };
+  return { w, link: w.document.getElementById('booking'), events, tagCalls, warnings, consentUpdates };
 }
 
 test('new campaign handoff is disabled until the consent basis is approved', async () => {
@@ -278,6 +280,40 @@ test('consent settings expose separate accessible analytics, attribution, and ad
   p.w.close();
 });
 
+test('analytics consent does not grant booking-source consent or Jotform UTM handoff', async () => {
+  const p = await page({
+    enabled: true,
+    consent: null,
+    search: '?utm_source=google&utm_medium=cpc&utm_campaign=synthetic&gclid=SYNTHETICCLICK123&gbraid=SYNTHETICGBRAID&wbraid=SYNTHETICWBRAID',
+    analyticsLoaded: false,
+  });
+  p.w.openCookieSettings();
+  p.w.document.getElementById('analytics-toggle').checked = true;
+  p.w.document.getElementById('booking-source-toggle').checked = false;
+  p.w.document.getElementById('advertising-toggle').checked = false;
+  p.w.saveCookiePreferences();
+
+  const saved = JSON.parse(decodeURIComponent(p.w.document.cookie.split('; ')
+    .find((cookie) => cookie.startsWith('SingTheEasyWay_Consent=')).split('=')[1]));
+  assert.equal(saved.analytics, true);
+  assert.equal(saved.bookingSourceAnalysis, false);
+  assert.equal(saved.bookingSourceChoiceMade, true);
+  assert.equal(saved.advertising, false);
+  const gaConfig = p.tagCalls.find(([type]) => type === 'config');
+  assert.ok(gaConfig);
+  assert.match(gaConfig[2].page_location, /utm_source=google/);
+  for (const identifier of ['gclid', 'gbraid', 'wbraid']) {
+    assert.equal(new URL(gaConfig[2].page_location).searchParams.has(identifier), false, identifier);
+  }
+  const bookingUrl = interact(p);
+  assert.equal(bookingUrl.searchParams.has('utm_source'), false);
+  assert.equal(bookingUrl.searchParams.get('booking_source_consent'), 'denied');
+  assert.equal(p.w.sessionStorage.getItem('singtheeasyway_attribution'), null);
+  p.link.dispatchEvent(new p.w.Event('click', { bubbles: true }));
+  assert.ok(p.events.some(([type, name]) => type === 'event' && name === 'paid_service_booking_click'));
+  p.w.close();
+});
+
 test('selected campaign landing page leads with the paid Consultation without medical claims', () => {
   const hero = lessonsPage.match(/<section class="hero">([\s\S]*?)<\/section>/)?.[1];
   assert.ok(hero);
@@ -300,10 +336,16 @@ test('proposed consent and privacy copy distinguish purposes and state data-flow
   assert.ok(consentScript.includes('This choice is optional and is not required to book.'));
   assert.match(consentScript, /not independent proof or an audit record of consent/);
   assert.match(consentScript, /Google Ads click identifiers are a separate optional choice/);
+  assert.match(consentScript, /Google Analytics may receive the page URL, including campaign parameters such as UTMs/);
+  assert.match(consentScript, /Google Ads click identifiers are removed from that analytics URL/);
+  assert.match(consentScript, /does not enable the separate booking-source handoff to Jotform/);
+  assert.match(privacyPolicy, /GA4 may also receive the page URL, including campaign parameters such as UTMs/);
+  assert.match(privacyPolicy, /Google Ads click identifiers are removed from this analytics URL/);
+  assert.match(privacyPolicy, /Withdrawing analytics stops future GA4 measurement/);
   assert.match(privacyPolicy, /Analytics, optional booking-source analysis and advertising identifiers are separate choices/);
   assert.match(privacyPolicy, /A link click is not a booking, form submission or payment/);
   assert.match(privacyPolicy, /does not send campaign values to Stripe/);
-  assert.match(privacyPolicy, /do not delete information already submitted to Jotform/);
+  assert.match(privacyPolicy, /do not delete information already sent to Google, submitted to Jotform or held by Stripe/);
   assert.match(privacyPolicy, /international transfers may vary/);
   assert.match(privacyPolicy, /PRIVACY REVIEW REQUIRED:/);
 });

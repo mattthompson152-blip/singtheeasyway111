@@ -252,21 +252,24 @@ the paid form; no direct inspection or submission-persistence verification
 was performed in this repository task. First-source state is not in the
 confirmed form mapping; only latest UTM values are designed for handoff.
 These limits prevent production source-to-revenue verification. The local
-revenue utility requires explicit independent source/advertising consent
-evidence, retains unknown fees/spend as unknown and reports CPA only when
-spend and paid-booking evidence match. A URL-prefilled value is not
-independent proof of informed consent.
+revenue utility requires an operator attestation after review of the
+privacy-approved consent evidence model, retains unknown fees/spend as unknown
+and reports CPA only when spend and paid-booking evidence match. A
+URL-prefilled value is not proof of informed consent by itself.
 
 The campaign is owner-reported deleted, no replacement is approved or
 configured, and no spend is authorized; account spend is unverified. The
 final destination is `https://singtheeasyway.com/lessons.html`, with its
 paid Consultation hero CTA at `https://pci.jotform.com/form/262622799830063`.
 The page changes are unpublished. Do not claim Jotform preselection or live
-mobile behavior. Recommend one GA4 import of `consultation_booking_complete` only
-after a verified paid £25 GBP Consultation is correctly processed with consent,
-deduplication and refund exclusion. This remains unverified. The offline Ads
-import is blocked by unestablished click-ID consent/continuity, authoritative
-time and upload mapping. The first budget proposal is £5 average daily for up
+mobile behavior. Recommend one standard Google Ads offline conversion import
+through the current Data Manager route from a verified paid £25 GBP
+Consultation and separately permitted supported click ID, with authoritative
+conversion time and deduplication. This does not depend on Worker deployment
+but is blocked by unresolved consent-model adequacy, click-ID persistence,
+time and upload mapping. `consultation_booking_complete` remains an
+unverified GA4 event and must not also be imported for the same booking. The
+first budget proposal is £5 average daily for up
 to 14 days; £70 is nominal only, not a cap. £2,000 is a later staged ceiling
 and is not approved. GBP billing, account controls and live conversion
 behavior remain unverified. No live account, Worker or provider behavior is
