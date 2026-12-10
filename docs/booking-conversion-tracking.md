@@ -21,35 +21,72 @@ assuming consent.
 The website's normal publishing mechanism is GitHub Pages from `main`/root
 with custom domain `singtheeasyway.com`. The latest observed successful build
 was for `eaa5562be897e11ccad71b162c891450d0ee6a3e`; Pages currently reports
-HTTPS enforcement disabled. Do not merge or publish until review/check
-requirements are known and satisfied, appropriate privacy approval is
-recorded, and HTTPS is enforced. The build SHA is a last known publication
-reference, not proof that a rollback has been executed or tested. A future
-rollback must use the protected `main` process to revert the specific
+HTTPS enforcement disabled. GitHub currently reports PR #69 `CLEAN`, with no
+review requests or status checks; the rulesets query returned no rules, while
+classic branch-protection details were inaccessible. The applicable mandatory
+review/check requirements are therefore not established; do not invent an
+independent reviewer requirement or bypass any rule that GitHub enforces at
+merge time. A merge/publication still requires Matt's separate authorization.
+The controller must document the privacy decisions relevant to the published
+consent/policy wording; independent legal advice is not presumed mandatory.
+HTTPS enforcement must be addressed through an authorized Pages settings
+change and verified before advertising launch. The build SHA is a last known
+publication reference, not proof that a rollback has been executed or tested.
+A future rollback must use the protected `main` process to revert the specific
 published change and verify the resulting Pages build; do not make a direct
 provider or branch-protection change as part of this offline work.
 
-1. Complete owner/privacy review of the proposed wording and decide whether
-   the existing recordkeeping is adequate to demonstrate the specific
-   booking-source choice. If not, identify the exact gap described in the
-   privacy decision record; do not presume server-side logging is mandatory.
-2. Confirm only material provider facts needed for the published notice; do
-   not invent data regions, transfers, lawful bases, retention or deletion.
-3. Obtain PR #69's required independent review/checks and governance controls;
-   do not bypass unknown or enforced requirements.
-4. If approved and merged by the protected route, verify the exact Pages build
-   for that merge SHA and public HTTPS behavior before any source activation.
-5. Keep attribution off until the evidence-model decision and any separately
-   authorized remedy are complete. Then verify fresh consent, rejection,
-   withdrawal, link composition and Jotform persistence using no submission
-   or payment.
-6. Use only a later legitimate submission and existing authorized read-only
-   Stripe evidence for reconciliation. Verify the distinct Consultation GA4
-   event only if an eligible record already exists; no synthetic production
-   dispatch is allowed.
-7. Leave Google Ads unconfigured and unable to spend until the conversion,
-   destination, audience, total budget control and separate launch approval
-   have all passed.
+1. **Controller decision:** Matt records lawful bases by purpose, determines
+   which storage/access operations require consent, decides whether the
+   browser and any persisted Jotform status provide proportionate evidence,
+   and approves the exact consent/policy wording. He confirms only material
+   provider facts used in that wording. Qualified advice may be obtained if
+   needed; no independent legal sign-off is presumed mandatory.
+2. **PR and publication authorization:** verify the current PR head and any
+   actual GitHub-enforced rules/checks. Request an eligible reviewer only if
+   a rule or owner asks for one. Matt separately authorizes merge/publication.
+   Keep attribution disabled. Do not merge under the current no-merge
+   authorization.
+3. **GitHub Pages release:** after authorization, merge through GitHub's
+   permitted process. Record the merge SHA as the rollback point, verify the
+   Pages build completed for that SHA, and check the custom-domain mapping,
+   public DNS, certificate/TLS and HTTP-to-HTTPS behavior from the public
+   hostname. If HTTPS enforcement is still off, obtain authorization to enable
+   it in Pages settings, then verify it; do not change production settings as
+   part of this offline work.
+4. **SEO and consumer journey:** verify robots directives, sitemap, canonical,
+   indexability, structured data and page metadata; check the published
+   `/lessons.html` Consultation offer, responsive/mobile layout, accessibility
+   and paid CTA. Confirm the paid Jotform route remains separate from General
+   and Professional Enquiries. Verify navigation to the form without
+   submitting a booking or payment. If the route, price, service or HTTPS
+   fails, stop Ads launch and use the recorded merge SHA for an authorized
+   protected-process revert.
+5. **Existing records and measurement:** using only authorized existing
+   records, verify Jotform field persistence and reconcile PaymentIntent,
+   £25 GBP Consultation, successful payment, timestamp, refunds/disputes and
+   duplicate exclusion with Stripe. If no eligible record exists, mark this
+   production proof pending; do not create a transaction. Confirm the correct
+   GA4 property/stream and processed events independently; event receipt is
+   not proof of processing.
+6. **Attribution and conversion:** keep `BOOKING_ATTRIBUTION_ENABLED=false`
+   until the controller's purpose/consent/evidence decision is documented and
+   separately authorizes activation. For the recommended Google Ads Data
+   Manager offline import, verify one supported click ID captured under the
+   separate permission, correct conversion time/value/currency, transaction
+   dedupe and exclusion of refunds/disputes. Import only the paid Consultation
+   and do not also import the same booking from GA4.
+7. **Campaign build and launch:** use the existing UK Search build, selected
+   final URL, reviewed exact/phrase keywords, negatives and adult-focused
+   RSA. Verify Search Partners/Display and automated expansion are off, UK
+   presence targeting, billing and supported spend controls. Obtain Matt's
+   explicit approval of the £5 average daily, up-to-14-day experiment and
+   accept that this is not a hard £70 cap, or verify an approved total-spend
+   limit. Create/configure only under separate authorization; keep paused
+   until the conversion, route, budget and policy gates pass. Obtain separate
+   launch approval, monitor spend/search terms/conversions daily, pause at
+   £35 if no verified Consultation has processed, and stop for review by day
+   14. The £2,000 scenario remains unapproved.
 
 ## Offline source-to-revenue implementation
 

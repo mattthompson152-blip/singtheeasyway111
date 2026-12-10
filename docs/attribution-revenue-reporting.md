@@ -32,20 +32,21 @@ payment to satisfy it.
   online-consent guidance recommends keeping the submitted choice, timestamp
   and relevant capture-form version; it does not prescribe a universal
   server-side receipt or immutable database. The current record is therefore
-  not automatically sufficient or automatically unlawful. A qualified
-  privacy reviewer must decide whether the available records and safeguards
-  are proportionate for this specific use.
+  not automatically sufficient or automatically unlawful. The controller
+  must decide and document whether the available records and safeguards are
+  proportionate for this specific use. The controller may seek qualified
+  privacy advice if needed; no independent reviewer or server-side logging
+  requirement is inferred here.
 - **Proportionate evidence decision:** the browser cookie captures choice,
   timestamp and interface version but is user-editable; the Jotform value is
   client-supplied and has no timestamp or wording version. The latter is not
   independent proof, and its persistence is not verified. The exact question
-  for the reviewer is whether the published wording/version, browser record
-  and (if persisted) Jotform status together let the controller demonstrate
-  the specific booking-source choice. If not, the minimal gap is a reviewable
-  association of purpose, choice, timestamp and wording version with the
-  relevant booking submission; the evidence mechanism is not presumed to be
-  server-side. Do not build anything unless the reviewer identifies this
-  need.
+  is whether the published wording/version, browser record and (if persisted)
+  Jotform status together let the controller demonstrate the specific
+  booking-source choice. If not, the minimal gap is a reviewable association
+  of purpose, choice, timestamp and wording version with the relevant booking
+  submission; the evidence mechanism is not presumed to be server-side. Do
+  not build anything unless the controller identifies this need.
 - **Provider facts and limits:**
 
   | Provider | Confirmed purpose/data flow | Unconfirmed account facts |
@@ -56,36 +57,37 @@ payment to satisfy it.
   | Google Ads | No Ads account, conversion action or campaign was inspected or configured. Source code supports a separate optional click-ID handoff. | Account linkage, tags, settings, retention, provider roles and transfer safeguards. |
   | GitHub Pages | Serves the static site from the repository's `main` branch/root with the custom domain. | Host log contents/retention and account-specific contractual or transfer details. The latest known Pages evidence showed HTTPS enforcement disabled; public behavior remains unverified. |
 
-- **Exact unresolved legal question:** does the proposed consent recordkeeping
+- **Controller decision required before consent-based activation:** does the
+  proposed consent recordkeeping
   (versioned notice and code, browser choice/version/timestamp, and a
   submission's persisted browser-reported status when available) let the
   controller demonstrate a freely given, specific and informed choice for
   session capture, Jotform handoff and later payment association? The browser
   cookie is editable, and the Jotform value alone is not independently
-  verified. If the reviewer finds the model inadequate, keep the feature off
-  and identify the specific evidence gap; do not presume a server-side system
-  is legally mandatory or build one without a demonstrated need.
-- **Human decisions required before privacy approval:** the privacy reviewer
-  must decide whether the disclosure accurately and clearly describes GA4's
+  verified. If the controller concludes the model is inadequate, keep the
+  feature off and identify the specific evidence gap; do not presume a
+  server-side system is legally mandatory or build one without a demonstrated
+  need. The controller may obtain qualified privacy advice where needed.
+- **Controller decisions before publication:** Matt, as controller, must
+  decide whether the disclosure accurately and clearly describes GA4's
   page-URL/UTM collection (with Google Ads click identifiers removed from
   `page_location`), the independent Jotform attribution and advertising
   choices, and withdrawal; whether the separate choices and booking-without-
   tracking path are sufficiently clear; and whether the existing consent
-  evidence is adequate for this use. If evidence is insufficient, specify
-  the minimum missing submission-linked facts before any infrastructure is
-  proposed. Matt, as controller, must confirm the account-specific provider
-  facts listed above from available contracts/settings, resolve any
-  material inaccuracies in the draft, and approve publication separately.
-  Neither decision is inferred here, and this package is not legal
-  certification.
+  evidence is adequate for the intended use. If evidence is insufficient,
+  specify the minimum missing submission-linked facts before proposing
+  infrastructure. Matt must confirm the material account-specific provider
+  facts listed below, resolve inaccuracies and separately authorize
+  publication. This is a controller decision, not legal certification;
+  independent legal advice is not presumed mandatory.
 - **Exact lawful-basis and storage/access decisions:** the controller, with
-  privacy advice, must record the applicable UK GDPR lawful basis for (a)
-  GA4 website measurement, including page URLs and UTMs; (b) optional
+  privacy advice if needed, must record the applicable UK GDPR lawful basis
+  for (a) GA4 website measurement, including page URLs and UTMs; (b) optional
   booking-source capture, Jotform submission association and source-to-
   revenue reporting; (c) optional Google Ads click-identifier handling and
   any later conversion import; and (d) processing required to take and
   reconcile a paid booking, separately from optional attribution. The
-  reviewer must also determine which browser storage/access operations
+  controller must also determine which browser storage/access operations
   require consent under applicable e-privacy rules, including analytics
   cookies, the first-party preference cookie and session storage. Do not
   assume one lawful basis covers every purpose or infer that consent to one
@@ -103,27 +105,55 @@ payment to satisfy it.
   approved conversion fields and must not also import the same booking
   through GA4. Confirm whether those disclosures, provider roles and
   purposes are accurate.
-- **Exact provider-retention and transfer decisions:** before publication,
-  confirm the actual Jotform submission retention, deletion/trash and
-  backup behavior; Stripe payment-record retention and deletion limits;
-  configured GA4 property retention and cookie behavior; applicable Google
-  Ads conversion-data retention; and GitHub Pages access-log contents and
-  retention. Confirm each provider's controller/processor or other role,
-  relevant subprocessors, processing locations and transfer safeguards from
-  the applicable account settings and contracts. These values are
-  **unverified**; do not state a duration, location or deletion guarantee
-  until confirmed. The first-party consent cookie's 365-day expiry is
-  established by code, while browser session-storage lifetime is
+- **Exact provider-retention and transfer decisions:** the following
+  account-specific facts remain **unverified**: Jotform submission
+  persistence, retention, deletion/trash and backup behavior; Stripe
+  payment-record retention and deletion limits; configured GA4 property
+  retention and cookie behavior; applicable Google Ads conversion-data
+  retention; and GitHub Pages access-log contents and retention. Provider
+  roles, relevant subprocessors, processing locations and transfer safeguards
+  also depend on the applicable settings and contracts. Before publication,
+  the controller confirms every provider-role/data-flow statement and decides
+  whether the current non-specific retention/transfer wording is adequate.
+  Confirm exact values before making a specific claim, relying on deletion,
+  or enabling the corresponding data flow; do not invent a duration,
+  location or deletion guarantee. The first-party consent cookie's 365-day
+  expiry is established by code; browser session-storage lifetime is
   browser-controlled.
-- **Exact approval record:** the independent privacy reviewer must record
-  approval or requested changes against the proposed consent interface and
-  the exact draft wording in Privacy Policy sections 11, 12 and 15, plus
-  their lawful-basis, evidence, data-sharing and provider-fact decisions.
-  Matt must separately confirm controller-side facts and authorize
-  publication. Neither this record nor commercial approval is independent
-  legal certification.
-- **Activation conditions:** document the privacy review's decision and any
-  required lawful-basis/notice changes; confirm material provider facts;
+- **Exact decision record:** the controller records the selected lawful
+  bases, storage/access decision, adequacy of the consent evidence, approved
+  recipients/data fields and account facts supporting the exact proposed
+  consent interface and Privacy Policy sections 11, 12 and 15. If advice is
+  obtained, record any resulting changes; no separate independent sign-off
+  is inferred unless a real law, contract or repository rule requires it.
+  Matt separately authorizes website publication. Commercial approval alone
+  is not legal advice or certification.
+- **Decision classification:** **RESOLVED BY EXISTING EVIDENCE** — code and
+  synthetic tests establish separate consent controls, legacy/malformed
+  fail-closed handling, withdrawal behavior, booking without optional
+  tracking, disabled attribution, and removal of Google Ads click IDs from
+  GA4 `page_location`; existing copy distinguishes GA4 URL/UTM data from
+  Jotform attribution. **REQUIRES HUMAN LEGAL/PRIVACY DECISION** — the
+  controller documents lawful bases per purpose, applicable storage/access
+  consent, wording adequacy, and whether browser plus persisted form status
+  can demonstrate the source choice. **REQUIRES ACCOUNT-SPECIFIC FACT** —
+  confirm Jotform persistence and material provider roles/settings before
+  making specific policy claims or enabling data flows; confirm actual
+  payment/click-ID and Ads configuration before conversion import.
+  **OPTIONAL IMPROVEMENT** — a server-side consent receipt, immutable log or
+  new database is not a default requirement; consider it only if the
+  controller identifies a concrete evidence gap.
+- **Stage gates and exact actions:**
+
+  | Stage | Missing evidence / why it matters | Who and exact action | Acceptance |
+  |---|---|---|---|
+  | **A. PR merge** | The classic branch-protection endpoint returned 403; the rulesets query returned no rules, and the PR reports no required checks/review. Thus mandatory approval requirements are not fully established; `CLEAN` is not authority to bypass a merge rule. | Repository owner/admin verifies any classic protection and actual merge box requirements; Matt separately authorizes merge/publication. | Merge only after all rules actually shown by GitHub are satisfied and explicit merge/publication authority is given. Do not invent an independent-review requirement. |
+  | **B. Website publication** | The consent/Privacy Policy copy becomes public through the Pages release. Material purpose, recipient and provider statements must be accurate; the draft states no fixed provider retention or deletion guarantee. | Matt, as controller, records the lawful-basis/storage-access decisions relevant to this notice, approves the exact copy, and confirms provider roles/data flows used in it. Obtain qualified advice if needed, not as an assumed mandatory sign-off. | A dated controller decision and publication authorization; correct any inaccurate claim. Exact retention/location details need confirmation before making specific claims, but the current non-specific wording may remain if the controller determines it is adequate. |
+  | **C. Attribution activation** | Existing browser and Jotform statuses are not independently verified evidence; Jotform persistence is unverified. Without an approved purpose/evidence model, do not associate source with submissions/revenue. | Matt documents the purpose/lawful-basis and applicable storage/access decision, decides whether the evidence is proportionate, and separately authorizes activation. Use an already-authorized existing Jotform submission to verify persistence; do not make a test submission/payment. | The relevant purpose, separate affirmative choice and submission-linked evidence meet the documented model. Otherwise keep `BOOKING_ATTRIBUTION_ENABLED=false` and report source unknown. No server-side log is presumed. |
+  | **D. Google Ads launch** | No account configuration or eligible conversion evidence is established. Accurate paid measurement and bounded spend are necessary to avoid optimizing to clicks/unpaid leads or exceeding approved exposure. | Matt authorizes read-only account verification and later separate setup/launch; verify one permitted supported click ID, authoritative time, successful £25 GBP Consultation, refund/dispute exclusion, stable dedupe ID, Data Manager mapping, live destination, GBP billing and supported spend controls. | One primary paid-Consultation offline import only, no duplicate GA4 import; campaign settings and budget match the approved build; explicit budget and launch approvals. |
+  | **E. Optional improvement** | Server-side receipt, immutable consent store, additional database, or further attribution refinements have no demonstrated necessity. | Consider only if the controller documents a specific evidence or operational gap and separately authorizes the solution. | Not a blocker unless that demonstrated gap makes the existing model inadequate. |
+- **Activation conditions:** document the controller's privacy decision and
+  any required lawful-basis/notice changes; confirm material provider facts;
   verify the consent controls and, when available, Jotform persistence using
   existing legitimate records; keep the flag false until separately
   authorized activation; report source as unknown whenever the approved
@@ -166,13 +196,15 @@ visitor consent.
 Existing GA4 click/session identifier handling remains separately gated by
 analytics consent.
 This is source-level behaviour, not evidence of deployment or production use.
-**Activation blocker:** obtain an owner/privacy review of the consent basis
-for retaining campaign parameters, passing them to Jotform and associating
-them with submissions and payment records. Existing analytics consent was
-collected without this new handoff being described. Do not enable the handoff until
-appropriate disclosure and any required consent mechanism or renewed consent
-have been separately approved, implemented and verified. Also review the
-existing GA identifier handoff under the current disclosure.
+**Activation gate:** the controller must document the lawful basis and
+applicable storage/access consent decision for retaining campaign parameters,
+passing them to Jotform and associating them with submissions/payment records.
+Existing analytics consent does not grant this separate handoff. Do not enable
+it until the appropriate disclosure and any required consent mechanism or
+renewed consent are approved, implemented and verified. Also assess the
+existing GA identifier handoff under the current disclosure. Qualified
+privacy advice may be sought if needed; no separate independent sign-off is
+presumed mandatory.
 
 ## Existing current website attribution
 
@@ -232,12 +264,12 @@ specific privacy/accountability decision, not something established by code.
 
 Do not add a database, Worker endpoint, Durable Object, Jotform field, third
 party or identifier-bearing URL by default. Keep attribution disabled until
-the privacy reviewer records whether the existing model is adequate and
-Jotform persistence is verified using existing legitimate records where
-available. If the model is not adequate, keep source unknown and identify the
-specific evidence gap before proposing any separately authorized change.
+the controller records whether the existing model is adequate and Jotform
+persistence is verified using existing legitimate records where available.
+If the model is not adequate, keep source unknown and identify the specific
+evidence gap before proposing any separately authorized change.
 `booking_source_consent_verified: true` is an operator attestation after that
-review, not evidence by itself. This gate does not prevent synthetic testing
+decision, not evidence by itself. This gate does not prevent synthetic testing
 or reporting independently verified paid revenue with unattributed source.
 
 ## Consent and privacy decision package — COMMERCIAL OBJECTIVE APPROVED; PRIVACY/LEGAL REVIEW REQUIRED. NOT PUBLISHED.
@@ -460,7 +492,7 @@ mechanisms and deletion guarantees.
   a fixed retention period without evidence.
 - A client cookie or Jotform-prefilled status alone is not independent proof.
   The specific evidence gap and proportionate remedy are set out once in the
-  Privacy decision record above. If the reviewer considers the present model
+  Privacy decision record above. If the controller considers the present model
   inadequate, keep attribution disabled until a separately authorized
   remedy is implemented and verified.
 - Approve safeguards for untrusted URL parameters, including avoiding or
@@ -533,9 +565,9 @@ post-activation booking exists, use the existing authorized Jotform read-only
 access to inspect only that submission's UTM and consent-status fields, then
 verify its PaymentIntent linkage with the existing Stripe read-only verifier.
 The Jotform field alone does not establish what notice was shown or when a
-choice was made. Apply the documented privacy decision to determine whether
-the available record for that submission is sufficient. Until the reviewer
-approves the model and the record meets it, leave
+choice was made. Apply the documented controller decision to determine
+whether the available record for that submission is sufficient. Until the
+controller accepts the model and the record meets it, leave
 `booking_source_consent_verified` false and report source as unknown. Only
 after separately reviewing the source dimensions
 against an approved non-personal taxonomy may the minimized metadata import
@@ -545,10 +577,13 @@ NEXT LEGITIMATE BOOKING`, not a failed code test.
 
 ### Exact release sequence and dependencies
 
-1. Owner/privacy reviewer approves the final banner, Policy sections 11, 12
-   and 15, purpose and lawful-basis analysis, provider facts and evidence
-   model. These are
-   mandatory before publication or activation.
+1. Matt, as controller, records the decisions above, confirms the provider
+   facts material to the published wording and authorizes publication.
+   Qualified privacy/legal advice may be obtained if he needs help resolving
+   the lawful-basis, storage/access or evidence questions; a separate
+   independent review is not assumed to be a legal or GitHub prerequisite.
+   Do not activate booking-source or advertising-identifier handoff until
+   the relevant purpose, permission and evidence decisions are documented.
 2. Keep the owner-confirmed Jotform field as configured; do not recreate or
    change it. After separately approved website publication, verify the
    existing saved form behavior and submission persistence using authorized
@@ -818,41 +853,40 @@ settings under this preparation.
    total cap is available. Obtain Matt's explicit spend and launch approval
    before any campaign or expenditure.
 
-## Approval boundary — owner decision is not legal clearance
+## Controller decision and advice boundary
 
 Matt's commercial approval can confirm the service offer and prices, selected
 landing page, intended measurement purposes, provider facts known to the
-business, and whether to keep attribution disabled. That approval does not
-establish legal compliance or replace an independent qualified privacy/legal
-review.
-
-Before publication or activation, a human reviewer must verify the applicable
-lawful basis and device-storage/consent requirements, sufficiency of the
-consent wording and withdrawal, controller/processor roles, and the actual
-provider contracts, retention/deletion controls, processing locations and
-international-transfer information. The cited provider documents and public
-search excerpts are general guidance, not evidence of this account's
-configuration.
+business, and whether to keep attribution disabled. That approval is not
+legal advice or certification. As controller, Matt must document the lawful
+basis and applicable device-storage/consent decisions, decide whether the
+wording, withdrawal and existing consent evidence are adequate, and confirm
+material provider roles/data flows before publication or activation.
+Qualified privacy/legal advice may be obtained if needed; no independent
+review requirement is presumed unless an applicable law, contract or actual
+repository rule establishes one. The cited provider documents and public
+search excerpts are general guidance, not evidence of account configuration.
 
 The existing 30-day local-storage timestamp used to suppress the optional
 mailing-list invitation is described separately in Privacy Policy section 11
-but is not controlled by the three optional choices. The reviewer must assess
-its purpose and applicable device-storage requirements; do not assume the
-current consent choices cover it. It is outside this attribution handoff and
-was not changed here.
+but is not controlled by the three optional choices. The controller must
+assess its purpose and applicable device-storage requirements; do not assume
+the current consent choices cover it. It is outside this attribution handoff
+and was not changed here.
 
 The current cookie and Jotform values are browser-reported, not independent
 submission-correlated consent evidence. No database, Worker, Durable Object,
 Jotform field or new tracking infrastructure is authorized to solve that
 gap. Keep `BOOKING_ATTRIBUTION_ENABLED=false` and source/revenue attribution
-fail-closed unless an independently approved and reviewable evidence basis is
-available. If it is indispensable and remains unavailable, do not activate
-source attribution; continue only those offline revenue reports supported by
-verified payment records, with source unknown.
+fail-closed unless the controller has documented a proportionate and
+reviewable evidence basis. If it is indispensable and remains unavailable, do
+not activate source attribution; continue only those offline revenue reports
+supported by verified payment records, with source unknown.
 
-Exact activation gates: owner and privacy/legal review; provider-fact
-confirmation; PR review and separate merge approval; separate website
-publication approval; HTTPS, SEO and mobile verification; live consent
+Exact activation gates: controller's documented privacy/evidence decision
+(with qualified advice if needed); provider-fact confirmation; any GitHub
+reviews/checks actually required; separate merge/publication authorization;
+HTTPS, SEO and mobile verification; live consent
 accept/reject/withdrawal checks; Jotform persistence verified from existing
 legitimate records; existing legitimate Stripe reconciliation; correct GA4
 property/stream and processed deduplicated Consultation event; one
@@ -860,26 +894,29 @@ non-duplicated Ads conversion method; and separate campaign, budget and
 advertising-launch approval. None of these approvals is implied by this
 offline package.
 
-## Implementation delivery status
+## Implementation delivery status — 10 December 2026
 
-- **Implemented:** Offline consent, attribution, reconciliation, Privacy Policy
-  draft, final `/lessons.html` campaign destination, and related launch
-  preparation on `copilot/jotform-attribution-handoff-20261209`.
-- **Tested:** 56 focused synthetic consent, attribution, reconciliation and
-  client tests passed. Site validation checked 83 pages and reported two
-  existing case-sensitive logo filename exceptions; `git diff --check` passed.
-- **Committed and pushed:** Yes, on the existing branch and associated with
-  draft PR #69.
-- **Draft PR:** #69 remains open and in draft; its description was updated to
-  reflect this implementation and validation.
+- **Implemented:** Offline consent, attribution, reconciliation, Privacy
+  Policy draft, selected `/lessons.html` campaign destination, campaign pack,
+  and lowercase legacy logo filenames on the existing PR branch.
+- **Tested:** 57 focused synthetic consent, attribution, reconciliation and
+  client tests passed; the site checker passed 83 pages; JavaScript syntax
+  checks and `git diff --check` passed. Both renamed logo files have unchanged
+  bytes.
+- **Committed and pushed:** Latest PR head is
+  `7a84a69f3125fab08237a5b761764e07f09942cd` on
+  `copilot/jotform-attribution-handoff-20261209`.
+- **PR state:** Open and Ready for review; GitHub reports `CLEAN`, no checks,
+  no review requests and no submitted review. The rulesets query returned no
+  rules; classic branch-protection details are inaccessible, so the exact
+  mandatory approval rule is unknown. Do not infer a review requirement or
+  bypass one GitHub enforces at merge time.
 - **Merged, deployed, production verified:** No. No live form, payment,
-  Worker, GA4 or Ads settings were changed.
-- **Blocked / outstanding approval:** Human owner/privacy review of the
-  consent and policy wording and provider retention/deletion/location/transfer
-  facts; a recorded decision on whether the existing consent records
-  adequately demonstrate the source/advertising choices; and authorized
-  verification that the owner-configured Jotform field values persist on
-  existing submissions. The field is owner-confirmed configured; do not
-  recreate or modify it. The confirmed mapping lacks first-source persistence.
-  Attribution stays disabled by default; campaign launch and expenditure
-  remain unauthorized.
+  Worker, GA4 or Ads settings were changed. `BOOKING_ATTRIBUTION_ENABLED`
+  remains `false`.
+- **Outstanding:** the controller's documented privacy/evidence decision,
+  material account-specific provider facts, and existing-record verification
+  of Jotform field persistence before attribution or offline Ads import.
+  Campaign configuration, measurement, budget and launch approvals remain
+  unconfigured and unauthorized. Do not recreate the Jotform field; preserve
+  unknown attribution where evidence is insufficient.
