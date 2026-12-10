@@ -1,6 +1,6 @@
 # Conversion and prelaunch gate
 
-OWNER-SUPPLIED REPOSITORY CONTENT. **Conversion status: PREPARED, not CONFIGURED, LIVE-PROCESSED or PRIMARY. Campaign status: PREPARED offline only; not configured.** The owner reports the original campaign was deleted and no replacement exists. No campaign may be created or launched unless every gate passes and Matt separately explicitly authorises that work. No Google Ads account state or spend was independently inspected. A named event or code file is not proof of live measurement. A `thank-you.html` view is only a receipt-page view, not payment or confirmed appointment.
+OWNER-SUPPLIED REPOSITORY CONTENT. **Conversion status: PREPARED, not CONFIGURED, LIVE-PROCESSED or PRIMARY. Campaign status: offline preparation only; no account state was inspected or changed.** Matt authorizes one replacement Search campaign saved paused/non-serving, not launch or spend. Browser connection exposed only a blank tab, not the authenticated Ads session. A named event or code file is not proof of live measurement. A `thank-you.html` view is only a receipt-page view, not payment or confirmed appointment.
 
 ## Measurement hierarchy
 
@@ -63,7 +63,7 @@ the Consultation campaign's primary goal.
 - [ ] Use the selected final URL `https://singtheeasyway.com/lessons.html`. PR #69 adds a first-screen paid £25 Consultation CTA to the existing booking form while preserving its SEO page and service prices; the source is unpublished. Verify the deployed consumer journey, mobile behavior and HTTPS route after approved publication. Keep sitelinks off until each destination is separately route- and device-reviewed.
 - [ ] Reuse the owner-reported December forecast if available. The export is not accessible in this session; if it cannot be retrieved from the owner's existing files, prepare a dated Planner forecast using the existing keyword list and the documented one-column upload procedure, without creating a campaign. Review negatives and RSA combinations.
 - [ ] Google Ads policy and account settings verified: Search only, UK presence, Search Partners/Display off, automation off and proposed dates. Google removed campaign-level language targeting for Search in September 2026; do not require an English language control. Keep the ads and destination in English and verify the current interface.
-- [ ] Matt explicitly approves the £5 average daily, up-to-14-day experiment and accepts that it is not a hard £70 cap, or a compatible enforceable total-spend control is independently verified. Monitor daily and pause at £35 if no verified Consultation has processed. The historical £10/day, duration, alerts and end date alone are not caps.
+- [ ] Configure the intended £70 Campaign Total Budget for no more than 14 days if the account supports it and GBP billing is verified. If unavailable, use £5 average daily only with explicit daily human monitoring/pause controls and record that it is not a hard £70 cap. No spend is authorized; the historical £10/day, alerts and end date alone are not caps.
 - [ ] After separate authorization to prepare it, Matt reviews the replacement campaign, approvals, settings, budget and goals and gives explicit launch authorization **after** every gate passes.
 
 If any check fails or is missing: **no launch and no spend is authorized**.
@@ -88,18 +88,18 @@ The current Worker event is multi-service. Google Ads must not import or optimiz
 
 ## Release-dependent Google Ads checklist
 
-**Offline preparation:** ad copy and destination consistency can be reviewed without account changes. **Live-account evidence required:** conversion goals/import and counting, billing and spend controls, campaign targeting, current policy/status, bidding, Keyword Planner and campaign status. No replacement campaign currently exists; do not create or activate one without separate authorization.
+**Offline preparation:** ad copy and destination consistency can be reviewed without account changes. **Live-account evidence required:** conversion goals/import and counting, billing and spend controls, campaign targeting, current policy/status, bidding, Keyword Planner and campaign status. Account inventory could not be inspected. Reuse a suitable paused Search campaign or create one replacement Search campaign only if none exists; paused/non-serving setup is authorized, but do not duplicate, activate or spend.
 
 - [ ] One trustworthy paid Consultation goal only; exclude `generate_lead`, clicks, page views, thank-you visits, and unfiltered multi-service `booking_complete`.
 - [ ] Correct GBP value, consent behavior, source/medium, GA4 processing and Ads attribution independently verified.
 - [ ] Search campaign only; Search Partners and Display disabled for the initial test.
 - [ ] United Kingdom location targeting uses presence (people in or regularly in included locations), not presence-or-interest, if the control is available; confirm exclusions. Do not set Search campaign language targeting, which Google removed in September 2026.
-- [ ] Aim at adults aged 18+ using current supported adult age ranges; exclude age-unknown only if the owner accepts the reach loss and the interface permits. Do not claim every impression is verified 18+. The service remains available to ages 16–17 with parent/guardian purchase.
+- [ ] Aim at adults aged 18+ using current supported adult age ranges. Do not exclude age-unknown or other suitable adult groups without evidence. Do not claim every impression is verified 18+. The service remains available to ages 16–17 with parent/guardian purchase.
 - [ ] Keyword match types, search terms and negative keywords reviewed; don't enable broad expansion or automated query matching without separate evidence and approval.
 - [ ] Bidding method is suitable for the verified conversion volume; do not optimize toward an unverified or mixed goal.
 - [ ] Daily and total spend controls, account billing, taxes/fees, campaign dates, end/review condition and spend reporting independently checked. The historical £10/day is planning context only; it is not launch authority or a hard cap. Do not assume a daily budget or campaign end date enforces a total ceiling.
 - [ ] Mobile and desktop destination, prices, Consultation description, privacy/policy links, booking route and consumer/professional enquiry separation verified.
-- [ ] Campaign is not created until separately authorized; it must remain paused until every gate passes and Matt separately authorizes launch. No automatic activation.
+- [ ] A paused/non-serving campaign configuration is authorized by Matt's 10 December instruction if account access permits. It must remain paused until every gate passes and Matt separately authorizes launch. No automatic activation or spend.
 
 Use the current Google Ads Data Manager offline-conversion import route,
 not the retired/unsupported legacy upload route. The standard click-ID import
@@ -107,10 +107,12 @@ must use the current Google template and field validation; the minimum
 evidence includes a supported click ID, conversion action, authoritative
 conversion time, value/currency and a stable transaction/order identifier.
 Jotform's `ads_consent` value is browser-reported and is not proof by itself.
-Retain the explicit optional advertising choice, verify that the permitted
-click ID persisted with the legitimate submission, and have the privacy
-review approve the consent-evidence model before import. Import once only;
-exclude the GA4 event for the same booking.
+The controller publication decision is recorded in
+`docs/attribution-revenue-reporting.md`, but does not activate this distinct
+advertising purpose or establish a permitted click-ID record. Verify that a
+permitted click ID persisted with an eligible legitimate submission and
+confirm the import mapping before import. Import once only; exclude the GA4
+event for the same booking.
 
 The exact owner-confirmed paid form route is
 `https://pci.jotform.com/form/262622799830063`. The selected ad landing
@@ -120,17 +122,17 @@ remain unverified; do not infer them from link metadata. The PR's
 `book-online.html#consultation` anchor remains available as a separate
 booking-information page.
 
-Neither budget is approved. The first proposed experiment is £5 average daily
-for up to 14 days (about £70 nominal), with daily monitoring and a £35 pause
-trigger if no verified Consultation has processed. An average daily budget
-may spend up to 2× on a day and has a 30.4× monthly limit; the nominal 14-day
-amount, alerts and manual pauses do not create a hard £70 cap. If Matt
-requires an enforceable £70 maximum, verify a compatible total-spend control
-in the account before launch or do not launch. The £2,000 amount is only a
-later staged ceiling, requiring separate approval; it is not a 60-day
-commitment.
+Matt authorizes preparing an intended £70 media budget, not spending it.
+Prefer a supported Campaign Total Budget for dates no longer than 14 days.
+The account has not been checked for availability or GBP billing. If
+unavailable, £5 average daily plus daily human monitoring and pause controls
+is a fallback but not a guaranteed £70 cap: daily budgets may spend up to 2×
+in a day and 30.4× over a month. Do not serve the campaign without verified
+budget controls and separate launch authority. The £2,000 amount is not
+authorized.
 
-No campaign or account operation is authorized by this checklist. Search
+No campaign activation, spend, or unrelated account operation is authorized
+by this checklist. Search
 campaign-level language targeting was removed in September 2026; verify
 current Search controls rather than looking for an English language setting.
 
