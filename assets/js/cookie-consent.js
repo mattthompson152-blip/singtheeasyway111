@@ -137,7 +137,7 @@
                         </label>
                     </div>
                     <p style="color: #666; font-size: 0.8rem; margin-top: 10px;">
-                        Includes: Session cookies, JotForm enquiry forms
+                        Includes: the first-party consent preference cookie, which remembers your choices.
                     </p>
                 </div>
                 

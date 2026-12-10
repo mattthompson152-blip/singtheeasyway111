@@ -3,18 +3,22 @@
 OWNER-SUPPLIED REPOSITORY CONTENT. Current default branch `main` was fetched
 and inspected on 10 December 2026 at
 `eaa5562be897e11ccad71b162c891450d0ee6a3e`. Current user instruction is
-highest authority. No public website or external business account was
-accessed. Historical source lists below are retained as research records;
-older SHAs are not the current audit baseline.
+highest authority. Read-only GitHub Pages configuration and Actions metadata
+were accessed. No public page content loaded because the in-session domain
+lookup failed; this is not evidence that the site is unavailable publicly. No
+Google Ads, GA4 or SharePoint account was accessed. Historical source lists
+below are retained as research records; older SHAs are not the current audit
+baseline.
 
 PR #45 is **merged**, no longer open or draft, and the nine original documents exist on current `main`. No open PR touching this package or newer Google Ads pack was found at inspection. No genuine dated Planner export was found in the current tracked filenames/text. Older pack entries reported an existing paused `Sing The Easy Way Controlled test` campaign; the owner's current instruction supersedes that report: the original campaign was deleted and replacement preparation is unfinished. The previously discussed £10/day is planning context only. Account access and independent verification were not performed.
 
 **Current release checkpoint (10 December 2026):** PR #69 is the existing
 open draft based on `main`. At the start of this review, its branch head was
-`6de53705d281f549b36aa14013dc466d636bcafe`, 11 commits ahead of the fetched
-`origin/main` SHA above, with no listed checks or reviews. This task adds
-offline landing-page and campaign-preparation changes to the same branch;
-the exact final head is reported in the PR and handoff, not presumed here.
+`4f3a4aaf09aba0a58bfcea3557cdf2f2b97a81a5`, 12 commits ahead and 0 behind
+the fetched `origin/main` SHA above, with no listed checks or reviews. This
+task adds offline landing-page and campaign-preparation changes to that same
+branch. This is a starting snapshot; the resulting pushed head and PR check
+status are reported in the PR and delivery handoff.
 The code flag
 `BOOKING_ATTRIBUTION_ENABLED` remains `false`. The Consultation event is
 `PREPARED`, not `CONFIGURED`, `LIVE-PROCESSED` or `PRIMARY`; no GA4/Ads
@@ -27,7 +31,9 @@ The GitHub Pages API reports source `main`/root, custom domain
 The latest successful Pages build observed was build `1449115117` for commit
 `eaa5562be897e11ccad71b162c891450d0ee6a3e` at 2026-12-09 21:42:32 UTC.
 This is the last observed publication/rollback reference, not a tested
-rollback procedure. Branch-protection API access returned 403; required
+rollback procedure. The public domain did not resolve through the session's
+network fetch; public DNS and direct HTTPS remain unverified.
+Branch-protection API access returned 403; required
 review/check rules could not be established. That API limitation is not
 evidence that protections are absent. Do not infer public-site availability
 from DNS behavior in an isolated environment. No SharePoint website source
@@ -44,7 +50,7 @@ invent SharePoint authority or publication state.
 | `HANDOVER.md` | Current checkpoint and owner-reported deployment; not independent live proof. Historical claims in it were not used. |
 | `book-online.html` | Paid Consultation details, actual consumer CTA, both other enquiry links, audience, footer privacy and consent defaults. |
 | `pricing.html` | Service prices, lengths, audience and beginners; candidate pricing sitelink. |
-| `lessons.html` | Individual work in music and lesson process; candidate How Coaching Works sitelink. |
+| `lessons.html` | Final selected Ads landing page: search-relevant Vocal Coaching title/canonical, individual coaching, testimonials, full pricing and a new first-screen paid Consultation CTA. This source is unpublished. |
 | `developing-singers.html` | Developing-singer focus and individual song work. |
 | `development-programme.html` | Programme structure, eligibility and candidate sitelink. |
 | `professional-services.html` | Separate confidential professional scope and rate. |
@@ -61,7 +67,7 @@ invent SharePoint authority or publication state.
 | `blog/Screenshot 2026-11-09 at 15.27.13.png`, `blog/Screenshot 2026-11-09 at 15.28.18.png` | Inspected only to classify screenshot-named files; neither is Keyword Planner evidence. Their contents are not used as business evidence. |
 | `assets/scripts/check-site.py` | Executed as repository validation; output is not evidence of live behaviour. |
 
-Tracked filenames and repository text were searched for planner/forecast exports and screenshot-derived data; no genuine dated relevant file was identified. Ordinary website image assets are not assumed to be Planner screenshots. The existing `docs/google-ads/` package is present; no PR template was found.
+Matt reports that completed commercial acquisition research and a December Keyword Planner forecast already exist. The underlying research report and forecast export are not present in the current repository evidence or available through this session; no quantitative values are repeated or invented. Repository keyword and negative-decision tables remain the reusable source of truth for the candidate set. Ordinary website image assets are not assumed to be Planner screenshots. No PR template was found.
 
 ## Conflicts and unresolved facts — earlier repository snapshot
 
@@ -144,7 +150,9 @@ The repository baseline recorded by that historical update was `main` at
 `7b688f62970fee12e36c494f61ebb52ba7ba9b0f`. The current campaign remains
 deleted and no replacement campaign, account access, GA4 dispatch, conversion
 action, billing change, or advertising spend occurred. The existing qualitative
-keyword research is reused; no Keyword Planner export or forecast was found.
+keyword research is reused. Matt reports a December Planner forecast; its
+export is not available in the repository or this session, so no metrics are
+repeated.
 
 Official first-party guidance rechecked 9 December 2026:
 
@@ -155,21 +163,23 @@ Official first-party guidance rechecked 9 December 2026:
 
 ## 10 December 2026 landing and acquisition update
 
-The current PR branch chooses
-`https://singtheeasyway.com/book-online.html#consultation` as the single
-existing paid-Consultation landing destination. It clearly gives the £25,
-30-minute, Teams assessment and a direct CTA to the owner-specified PCI form.
-The page's CTA metadata is not proof of Jotform preselection; no prefill value
-was invented. Direct links to the General and Professional enquiry forms were
-changed to their respective information pages; those forms remain separate
-elsewhere. PR #69 is not merged or published, so no live route, mobile journey,
-AdsBot access or form selection is established.
+The final selected destination is
+`https://singtheeasyway.com/lessons.html`. It preserves the existing Vocal
+Coaching title/canonical, useful coaching content and testimonials while its
+new hero CTA explicitly names the £25 paid Consultation and leads to the
+existing PCI form. Matt's reported deep commercial research recommended this
+page; the report itself was unavailable, so no unverified research figures
+are cited. `book-online.html#consultation` remains the dedicated Consultation
+information page and retains the PR's separate General and Professional
+enquiry routing. No Jotform preselection is claimed. PR #69 is not merged or
+published, so no live route, mobile journey, AdsBot access or form selection
+is established.
 
 The tracked `docs/google-ads/` package contains the existing qualitative
-keyword inputs, negative-decision table and RSA drafts. No separate completed
-deep commercial acquisition research or dated Keyword Planner export was
-found in this repository. Reuse the existing candidates; do not restart
-discovery or infer search volume/CPC.
+keyword inputs, negative-decision table and RSA drafts. Matt reports completed
+deep commercial research and a December Planner forecast, but the report and
+dated export are not available in this repository or session. Reuse the
+existing candidates; do not restart discovery or infer search volume/CPC.
 
 Current first-party Google guidance rechecked 2026-12-10:
 
@@ -180,12 +190,18 @@ Current first-party Google guidance rechecked 2026-12-10:
 | [Demographic targeting](https://support.google.com/google-ads/answer/2580383?hl=en) | Age bands include 18–24 through 65+ and Unknown; demographics are inferred and not known for all users. | Official guidance |
 | [Audience observation](https://support.google.com/google-ads/answer/7365594?hl=en) | Observation reports on audiences without narrowing Search reach. | Official guidance |
 | [Search language targeting](https://support.google.com/google-ads/answer/1722078?hl=en-GB) | From September 2026, Search campaign-level language targeting is removed; ads are matched based on ad language. | Official guidance |
+| [Keyword Planner keyword lists](https://support.google.com/google-ads/answer/12059261?hl=en) and [Use Keyword Planner](https://support.google.com/google-ads/answer/7337243?hl=en) | “Get search volume and forecasts” accepts a one-column CSV headed `Keyword`; a forecast can be prepared without creating a campaign. | Official Google Ads guidance; no account or current forecast accessed |
 | [Responsive search ad specifications](https://support.google.com/google-ads/answer/7684791?hl=en) | Up to 15 headlines at 30 characters and four descriptions at 90 characters. | Official specification |
 | [Campaign-specific conversion goals](https://support.google.com/google-ads/answer/9143218?hl=en) | Campaign-specific goals can isolate relevant actions; custom goals may also include secondary actions. | Official guidance |
 
-The initial £70/14-day and later £2,000/about-60-day campaign-total scenarios
-remain unapproved. No account controls, current budget setting, currency,
-billing scope, or spend were inspected. No campaign or spend was created.
+The initial proposal is £5 average daily for up to 14 days (about £70 nominal),
+with daily monitoring and a £35 pause trigger if no verified Consultation
+has processed. Average daily budget is not a hard £70 cap. The £2,000 amount
+is a later staged ceiling only, requiring separate approval; neither scenario
+is approved expenditure. The December forecast is owner-reported but its
+export and authenticated Planner access are unavailable here. No account
+controls, current budget setting, currency, billing scope, or spend were
+inspected. No campaign or spend was created.
 | [Campaign total budgets](https://support.google.com/google-ads/answer/10486938?hl=en) and [Search campaign total-budget FAQ](https://support.google.com/google-ads/answer/15137812?hl=en) | A new Search campaign may use a fixed campaign total budget over dates; account UI and billing scope still require verification. An average daily budget is not a hard total cap. | Official guidance |
 | [Maximize Clicks](https://support.google.com/google-ads/answer/6268626?hl=en) | A maximum CPC limit can control bids; bid adjustments may still apply and a low cap may restrict delivery. | Official guidance |
 | [Advanced location options](https://support.google.com/google-ads/answer/1722038?hl=en-GB) | Presence and presence-or-interest are distinct location choices. | Official guidance |
@@ -213,12 +229,12 @@ not used.
 | [Budgets overview](https://support.google.com/google-ads/answer/10486536?hl=en-ne) | Average daily spend may exceed the average on a day; a full-month example uses 30.4 times the average daily amount. | No daily budget is a hard 14-day total cap. |
 | [About demographic targeting](https://support.google.com/google-ads/answer/2580383?hl=en-GB&co=ADWORDS.IsAWNCustomer%3Dtrue) | Google age categories begin at 18–24; an `Unknown` category exists, and Google states advertisers cannot target ads to teens under 18. | Does not guarantee every served impression is known to be 18+; actual Search controls and excluded unknown reach remain unverified. |
 
-This confirms the offline recommendation to prefer an applicable campaign
-total-budget control for the £70/14-day scenario; if unavailable, the
-campaign remains uncreated. The £2,000/two-month scenario is also only
-arithmetic planning: £1,000 per month is approximately £32.89 average daily
-using 30.4 days and does not guarantee a £2,000 total ceiling. No forecast,
-account setting, campaign or spend was created.
+The recommendation is now an average daily budget of £5 for up to 14 days;
+that amounts to about £70 nominally, but is not a hard total cap. If Matt
+requires an enforceable £70 ceiling, verify a compatible campaign-total
+control before launch or do not launch. The £2,000 amount is a later staged
+ceiling requiring separate approval, not a 60-day commitment. No forecast
+data, account setting, campaign or spend was created here.
 
 ## Latest offline branch update — 10 December 2026
 
@@ -243,17 +259,15 @@ independent proof of informed consent.
 
 The campaign is owner-reported deleted, no replacement is approved or
 configured, and no spend is authorized; account spend is unverified. The
-selected destination is
-`https://singtheeasyway.com/book-online.html#consultation`, with the paid
-form CTA at `https://pci.jotform.com/form/262622799830063`. The branch adds
-the Consultation anchor and separates the General and Professional enquiry
-links; it is unpublished. Do not claim Jotform preselection or live mobile
-behavior. Recommend one GA4 import of `consultation_booking_complete` only
+final destination is `https://singtheeasyway.com/lessons.html`, with its
+paid Consultation hero CTA at `https://pci.jotform.com/form/262622799830063`.
+The page changes are unpublished. Do not claim Jotform preselection or live
+mobile behavior. Recommend one GA4 import of `consultation_booking_complete` only
 after a verified paid £25 GBP Consultation is correctly processed with consent,
 deduplication and refund exclusion. This remains unverified. The offline Ads
 import is blocked by unestablished click-ID consent/continuity, authoritative
-time and upload mapping. The two offline budget scenarios are £70/14 days and
-£2,000/about 60 days; neither is expenditure approval. Campaign-total budget
-availability and account billing still need separately authorized
-read-only verification. No live account, Worker or provider behavior is
+time and upload mapping. The first budget proposal is £5 average daily for up
+to 14 days; £70 is nominal only, not a cap. £2,000 is a later staged ceiling
+and is not approved. GBP billing, account controls and live conversion
+behavior remain unverified. No live account, Worker or provider behavior is
 proven by this source or by synthetic tests.

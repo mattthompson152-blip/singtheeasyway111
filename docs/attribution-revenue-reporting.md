@@ -133,6 +133,23 @@ activate before the decisions and release gates below are resolved.
 Owner/privacy review wording — proposed only; do not publish or activate
 until approved:
 
+The following supporting copy and control labels are also in the current
+unpublished branch and require the same review:
+
+- Analytics: “Analytics cookies are optional and help us understand how
+  visitors use this website. Accepting analytics does not enable
+  booking-source tracking.”
+- Essential storage: “Includes: the first-party consent preference cookie,
+  which remembers your choices.”
+- Advertising identifiers: “Google Ads click identifiers are a separate
+  optional choice in Cookie Settings and remain off unless selected. This
+  choice does not enable personalized advertising.”
+- Cookie Settings: “Choose analytics, booking-source analysis and advertising
+  identifiers separately. Each is optional; advertising identifiers are off
+  unless you select them.”
+- Controls: “Accept analytics”, “Cookie Settings”, “Reject All”, “Reject
+  optional”, “Cancel” and “Save selected preferences”.
+
 Optional booking source tracking
 
 This option is currently disabled. If it is separately enabled, and you
@@ -432,12 +449,14 @@ NEXT LEGITIMATE BOOKING`, not a failed code test.
    report does not prepare an Ads upload or establish that timestamp; this
    alternative remains blocked until its own approved implementation and
    evidence path are complete.
-8. Resolve the paid-form Consultation-selection and mobile-destination gates,
-   account linking, current campaign controls and final ads. Obtain explicit
-   budget approval and verify an enforceable total-spend control before
-   campaign creation. Matt's separate launch approval is required after all
-   gates pass. No campaign, spend or account change is authorized by this
-   document.
+8. Resolve paid-form Consultation selection, mobile/HTTPS destination,
+   account linking, current campaign controls and final ads. The proposed
+   first test is £5 average daily for up to 14 days, with daily monitoring and
+   a £35 pause trigger if no verified Consultation has processed. Obtain
+   explicit budget approval and either verify any required total-spend cap or
+   record that the daily budget is not a hard £70 limit. Matt's separate
+   launch approval is required after all gates pass. No campaign, spend or
+   account change is authorized by this document.
 
 ## Jotform field status and handoff contract
 
@@ -590,26 +609,31 @@ clicks, page views and thank-you visits remain secondary or excluded.
 
 No campaign, goal, budget, bidding or billing change is included.
 
+The selected ad destination is `https://singtheeasyway.com/lessons.html`;
+its new first-screen CTA names the paid £25 Consultation and links to the
+existing form. The source change is unpublished, and live/mobile behavior and
+Jotform service selection are not verified.
+
 | Scenario | Planning value | Status |
 |---|---|---|
-| Conservative test | £70 over 14 days; £5 average daily arithmetic | Not approved. Average daily budget can spend up to £10 on one day; official monthly spend limit is 30.4 × daily average (£152 for a full active month, subject to actual start/end dates). This arithmetic is not a £70 hard total cap. |
-| Proposed experiment | £1,000 intended per month for about two months; £2,000 nominal total. £32.89 average daily maps to £1,000 × 30.4-day month; £33.33/day is only £2,000/60 days arithmetic. | Not approved. At £32.89/day, daily spend may reach about £65.78; Google’s monthly limit is about £1,000 per active month. Actual dates and billing interface determine exposure; a daily budget is not a two-month total cap. |
+| Initial experiment | £5 average daily for up to 14 days; about £70 nominal spend | Not approved. Average daily budget can spend up to £10 on one day and has a monthly limit of 30.4 × average daily budget (£152 for a full active month). The £35 pause trigger if no verified Consultation has processed is operational, not a hard £70 cap. |
+| Later staged ceiling | Up to £2,000 only after the first experiment demonstrates verified economics and capacity | Not approved. This is not a 60-day commitment or automatic campaign; release only in separately owner-approved tranches with performance review. |
 
 Google may spend up to twice the average daily budget on a day; the monthly
 limit is 30.4 times that budget for most campaigns. Ad scheduling does not
-reduce the monthly limit. Prefer the documented Search campaign total-budget
-control only if it is available for this new campaign in the actual account
-and its terms and billing scope are verified. If unavailable, do not
-substitute alerts, manual pause or a daily average; keep the campaign
-uncreated. See [Google Ads spending limits](https://support.google.com/google-ads/answer/10486637?hl=en)
+reduce the monthly limit. If Matt requires a strict £70 cap, verify that a
+supported Search campaign-total control is available and confirm its terms
+and billing scope; otherwise, do not launch. Alerts and manual pauses are
+not equivalent to a hard cap. See [Google Ads spending limits](https://support.google.com/google-ads/answer/10486637?hl=en)
 and [Search campaign total budgets](https://support.google.com/google-ads/answer/15137812?hl=en).
 
 Existing RSA candidates use up to 15 headlines of 30 characters and 4
 descriptions of 90 characters. No CPC, search volume or conversion forecast
-is asserted. The paid booking destination is
-`https://pci.jotform.com/form/262622799830063`; final campaign URL approval
-remains blocked on Consultation preselection, consent, attribution, mobile and
-destination verification. If the Worker remains unavailable, the prepared
+is asserted; the owner-reported December export is not accessible here. The
+paid booking form is `https://pci.jotform.com/form/262622799830063`; the final
+campaign URL is `https://singtheeasyway.com/lessons.html`. Live route,
+Consultation selection, consent, attribution and mobile behavior remain
+unverified. If the Worker remains unavailable, the prepared
 principal method is one supported Google Ads offline conversion import from
 verified Stripe records and separately consented, independently verified
 click IDs. If a distinct Consultation-only GA4 event is released and
@@ -654,16 +678,59 @@ settings under this preparation.
    Keep unknowns distinct from zero and do not claim perfect cross-device
    attribution.
 8. Separately verify campaign billing, final URL and mobile experience,
-   network/location/bidding/negative/asset/policy settings, supported total
-   budget and stop rules. Obtain Matt's explicit spend and launch approval
+   network/location/bidding/negative/asset/policy settings, £5 average daily
+   setting, up-to-14-day end/review, £35 pause trigger and whether a hard
+   total cap is available. Obtain Matt's explicit spend and launch approval
    before any campaign or expenditure.
+
+## Approval boundary — owner decision is not legal clearance
+
+Matt's commercial approval can confirm the service offer and prices, selected
+landing page, intended measurement purposes, provider facts known to the
+business, and whether to keep attribution disabled. That approval does not
+establish legal compliance or replace an independent qualified privacy/legal
+review.
+
+Before publication or activation, a human reviewer must verify the applicable
+lawful basis and device-storage/consent requirements, sufficiency of the
+consent wording and withdrawal, controller/processor roles, and the actual
+provider contracts, retention/deletion controls, processing locations and
+international-transfer information. The cited provider documents and public
+search excerpts are general guidance, not evidence of this account's
+configuration.
+
+The existing 30-day local-storage timestamp used to suppress the optional
+mailing-list invitation is described separately in Privacy Policy section 11
+but is not controlled by the three optional choices. The reviewer must assess
+its purpose and applicable device-storage requirements; do not assume the
+current consent choices cover it. It is outside this attribution handoff and
+was not changed here.
+
+The current cookie and Jotform values are browser-reported, not independent
+submission-correlated consent evidence. No database, Worker, Durable Object,
+Jotform field or new tracking infrastructure is authorized to solve that
+gap. Keep `BOOKING_ATTRIBUTION_ENABLED=false` and source/revenue attribution
+fail-closed unless an independently approved and reviewable evidence basis is
+available. If it is indispensable and remains unavailable, do not activate
+source attribution; continue only those offline revenue reports supported by
+verified payment records, with source unknown.
+
+Exact activation gates: owner and privacy/legal review; provider-fact
+confirmation; PR review and separate merge approval; separate website
+publication approval; HTTPS, SEO and mobile verification; live consent
+accept/reject/withdrawal checks; Jotform persistence verified from existing
+legitimate records; existing legitimate Stripe reconciliation; correct GA4
+property/stream and processed deduplicated Consultation event; one
+non-duplicated Ads conversion method; and separate campaign, budget and
+advertising-launch approval. None of these approvals is implied by this
+offline package.
 
 ## Implementation delivery status
 
 - **Implemented:** Offline consent, attribution, reconciliation, Privacy Policy
-  draft and related launch-preparation documentation on
-  `copilot/jotform-attribution-handoff-20261209`.
-- **Tested:** 57 focused synthetic consent, attribution, reconciliation and
+  draft, final `/lessons.html` campaign destination, and related launch
+  preparation on `copilot/jotform-attribution-handoff-20261209`.
+- **Tested:** 56 focused synthetic consent, attribution, reconciliation and
   client tests passed. Site validation checked 83 pages and reported two
   existing case-sensitive logo filename exceptions; `git diff --check` passed.
 - **Committed and pushed:** Yes, on the existing branch and associated with

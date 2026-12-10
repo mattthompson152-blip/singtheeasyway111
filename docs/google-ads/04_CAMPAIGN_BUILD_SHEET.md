@@ -10,8 +10,8 @@ OWNER-SUPPLIED REPOSITORY CONTENT. **PREPARED only; NOT CONFIGURED and NOT READY
 | Location | United Kingdom; choose presence (people in or regularly in the UK), not presence-or-interest. Confirm current interface option. |
 | Language | Search campaign language targeting was removed in September 2026; do not specify a campaign-level language. Keep the ad copy and landing page in English. |
 | Ad group | One: `Online Vocal Coaching`. No broad-match positive keywords; exact and controlled phrase candidates only after evidence and review. Exact/phrase can match similar intent, not just literal terms. |
-| Audience | One UK Search campaign for serious adults aged 18+ seeking individual online coaching. Target inferred age bands 18–24 through 65+ and exclude `Unknown` only if the account offers it and Matt accepts the reach loss; age inference cannot guarantee every impression is 18+. Use interest audiences in Observation only. Do not require professional status or exclude committed beginners. The service remains available from age 16, with guardian purchase for 16–17-year-olds. |
-| Schedule and budget | First scenario only: 14 days, £70 campaign-total budget (£5/day arithmetic, not a daily setting). Google documents campaign-total budgets for new Search campaigns; there is no daily spending limit, and the campaign is not charged above its entered total. Confirm the option, dates, currency and billing implications in the account. This is not approved expenditure. |
+| Audience | One UK Search campaign for serious adults aged 18+ seeking individual online coaching. Target inferred age bands 18–24 through 65+ and exclude `Unknown` only if the account offers it and Matt accepts the reach loss; age inference cannot guarantee every impression is 18+. Use interest audiences in Observation only; no household-income targeting, remarketing or restrictive audience requirement. Do not require professional status or exclude committed beginners. The service remains available from age 16, with guardian purchase for 16–17-year-olds. |
+| Schedule and budget | Initial experiment proposal: £5 average daily budget, scheduled for up to 14 days (about £70 nominal spend). An average daily budget is not a £70 total cap; it may spend up to £10 on a day and up to £152 over a full month. Confirm GBP billing and any independent total-spend control before launch. Pause at £35 if no verified Consultation has processed. No spend is approved. |
 | Automation | No Performance Max, Display, Demand Gen, YouTube, remarketing, audience expansion, broad keywords or automatic keyword expansion. Verify AI Max/search term matching, text customisation/legacy automatically created assets and final URL expansion are off; verify account-level dynamic assets cannot serve. If unavailable, stop. Do not assume one switch disables all automated assets. |
 | Asset selection | Use the adult-focused existing RSA drafts selected below. Do not use the 16+ assets for this adult campaign. Keep sitelinks off until each destination is separately route- and device-reviewed. |
 | Billing | GBP account, billing status and any tax/fees outside the campaign media total require account verification. No billing changes were made. |
@@ -20,13 +20,15 @@ OWNER-SUPPLIED REPOSITORY CONTENT. **PREPARED only; NOT CONFIGURED and NOT READY
 
 ## Destination decision
 
-`book-online.html#consultation` is the strongest existing destination for this offer: it states the paid £25/30-minute Consultation, Teams delivery and assessment/recommendation, then gives a direct paid-form CTA. This PR adds the `#consultation` anchor and routes the separate General and Professional information links to their own website pages rather than directly to either enquiry form. Their exact forms remain available through their separate routes. The page still describes other paid consumer services; no form preselection, mobile production behavior or live destination is claimed. The change is unpublished until the PR is approved and released.
+**Final destination: `https://singtheeasyway.com/lessons.html`.** Matt's latest reported commercial research recommended this page; the underlying research report is not available in the repository or this session, so no unsupported figures or claims from it are repeated. The page has a search-relevant Vocal Coaching title and canonical, detailed owner-delivered coaching information, client testimonials, full price transparency and a new first-screen CTA for the £25 paid Consultation. The hero CTA leads directly to the existing paid Jotform form. This keeps the organic coaching page and avoids creating a duplicate landing page.
 
-Recommended final URL after publication and live route/device verification:
+The competing PR route, `book-online.html#consultation`, is more transactional and remains useful as the dedicated booking information page; the existing PR changes keep General and Professional enquiries on their separate routes. It is not the selected Ads destination because the `lessons.html` page better preserves search intent, trust and SEO while its hero now makes the paid offer and next action explicit. Neither page's real mobile rendering or Jotform Consultation preselection is verified. The change is unpublished until the PR is approved and released.
 
-`https://singtheeasyway.com/book-online.html#consultation`
+Final URL after website publication and live route/device verification:
 
-The page's CTA goes to `https://pci.jotform.com/form/262622799830063`. Repository `data-booking-option="consultation"` is click-observation metadata; it does not establish that Jotform preselects the Consultation. Do not add a guessed `bookingOptions` query value or send campaign data while the feature flag is disabled. Preserve the separate General and Professional Enquiry destinations. No campaign sitelinks are selected until their complete destination paths pass the same review.
+`https://singtheeasyway.com/lessons.html`
+
+The hero CTA goes directly to `https://pci.jotform.com/form/262622799830063`. Repository `data-booking-option="consultation"` is click-observation metadata; it does not establish that Jotform preselects the Consultation. Do not add a guessed `bookingOptions` query value or send campaign data while the feature flag is disabled. Preserve the separate General and Professional Enquiry destinations. No campaign sitelinks are selected until their complete destination paths pass the same review.
 
 Asset counts in `05_RSA_AND_ASSETS.csv` were checked programmatically as characters including spaces and punctuation; all supplied text uses single-width Latin characters or symbols, so Google’s two-count rule for double-width characters does not change those counts. The limits are 30 for headlines, 90 for descriptions and 25 for callout/sitelink text. Counts are not policy approval; responsive combinations can appear in different orders, so a separate contextual description cannot safely qualify a standalone medical-sounding headline.
 
@@ -98,7 +100,7 @@ outstanding.
 ## 10 December 2026 proposed build (offline only)
 
 **Status: draft; not created, configured, or approved to spend.** Current
-default branch is `main` at `0fa1b356c679d68b6dc2072f36f018e7e3b59722`. The original
+default branch is `main` at `eaa5562be897e11ccad71b162c891450d0ee6a3e`. The original
 campaign remains deleted. The historical £10/day is not a budget proposal or
 authorization.
 
@@ -107,11 +109,11 @@ authorization.
 | Campaign name/objective | `STEW_UK_Consultation_Search_14d`; Sales objective; one campaign-specific conversion goal containing only the verified paid Consultation action. |
 | Network | Google Search only; opt out of Search Partners and disable Display. Confirm both network controls in the actual account. |
 | Location and language | United Kingdom; choose presence (people in or regularly in the UK), not presence-or-interest. Search campaign-level language targeting was removed in September 2026; do not specify an English campaign-language control. Keep the ads and destination in English. |
-| Age and audience | Use 18–24, 25–34, 35–44, 45–54, 55–64 and 65+ age ranges; exclude `Unknown` if the account supports it to reduce under-18 reach, accepting that some eligible adults may also be excluded. Age is inferred and cannot guarantee every impression is 18+. Use any interest audiences in Observation only. |
+| Age and audience | Use 18–24, 25–34, 35–44, 45–54, 55–64 and 65+ age ranges; exclude `Unknown` if the account supports it to reduce under-18 reach, accepting that some eligible adults may also be excluded. Age is inferred and cannot guarantee every impression is 18+. Use any interest audiences in Observation only; do not use household-income targeting or remarketing. |
 | Keywords | Existing eight exact and two phrase primary candidates in `02_KEYWORD_PLANNER_INPUT.csv`; no broad match. The five existing secondary exact candidates are eligible for at most one documented refinement, only if Planner evidence justifies it. |
 | Bidding | Manual CPC first if genuinely available and suitable. Otherwise use Maximise Clicks only with an owner-reviewed CPC cap and active query controls; do not invent a bid or cap. Do not use Maximise Conversions or target CPA before reliable Consultation conversion volume. |
-| Budget/period | Preferred initial scenario: a new Search campaign total budget of £70 over 14 days. Google's current public guidance says Search supports campaign-total budgets for new campaigns, with no daily limit and no charge above the entered total; verify the option and billing scope in the actual account. No spend is approved. If the total-budget setting is unavailable, keep the campaign uncreated. |
-| Final URL | `https://singtheeasyway.com/book-online.html#consultation`. The page explains the paid Consultation and links its CTA to `https://pci.jotform.com/form/262622799830063`. Preselection is **not verified**; the website's `data-booking-option` is click-observation metadata, not proof of Jotform prefill. Do not guess URL values or change the form. |
+| Budget/period | Proposed initial test: £5 average daily budget for up to 14 days, about £70 nominal spend. Google Ads average daily budgets may spend up to 2× on a day and have a monthly limit of 30.4×; this is not a £70 cap. Pause at £35 if no independently verified Consultation has processed. If Matt requires a hard £70 ceiling, do not launch until a compatible total-spend control is verified. No spend is approved. |
+| Final URL | `https://singtheeasyway.com/lessons.html`. The page's hero clearly identifies the £25 paid, 30-minute Consultation on Microsoft Teams, individual assessment and next-step recommendation; its CTA leads to `https://pci.jotform.com/form/262622799830063`. Preselection is **not verified**; `data-booking-option` is click-observation metadata, not proof of Jotform prefill. |
 | Sitelinks/assets | Use the selected adult-focused RSA and callout copy above. Keep sitelinks off until each destination passes the consumer-route and device review; do not link to General or Professional enquiry forms. |
 | Automation controls | Keep Search Partners, Display, broad match, AI Max/search-term expansion, text customization/automatically created assets, final-URL expansion, and automated audience expansion off where controls exist. Inspect account-level assets separately. |
 
@@ -167,35 +169,61 @@ Official guidance consulted 10 December 2026: [campaign total budgets](https://s
 |---|---|
 | Objective / structure | `STEW_UK_Consultation_Search_14d`; Sales objective; one campaign-specific goal for one verified paid £25 Consultation, one `Online Vocal Coaching` ad group. Target serious adults seeking individual online contemporary/popular coaching. Reuse the existing exact/phrase candidate set and reviewed negatives; no broad match or new keyword discovery. |
 | Networks / location / language | Google Search only; Search Partners and Display excluded; UK presence targeting (not presence-or-interest). Use adult age bands and exclude Unknown only if the owner accepts the reach loss; inference cannot guarantee that every impression is 18+. Use any interests in Observation. Search campaign-level language targeting was removed in September 2026; no English language control is required. Keep ad and destination in English. |
-| Final URL | `https://singtheeasyway.com/book-online.html#consultation`. The Consultation CTA leads to `https://pci.jotform.com/form/262622799830063`. Consultation preselection remains unverified; no query value is guessed and no Jotform change is authorized. The page no longer links directly to the General or Professional enquiry forms in this PR branch; deployment and mobile journey remain unverified. |
+| Final URL | `https://singtheeasyway.com/lessons.html`. Its hero CTA leads directly to `https://pci.jotform.com/form/262622799830063`; no Jotform preselection is claimed. The separate General and Professional enquiry routes remain unchanged. The page is unpublished and its live/mobile journey remains unverified. |
 | Conversion | Recommended single method: import the distinct GA4 `consultation_booking_complete` key event only after it is released, correctly processed and independently reconciled as one captured £25 GBP Consultation with consent, unique transaction/submission correlation and refund exclusion. Keep Secondary while verifying; then it may be the sole Primary with campaign-specific goals. Do not use the unfiltered `booking_complete`, `generate_lead`, clicks or thank-you views, including in custom goals. The event is not production-verified. The offline Ads import is not a ready fallback: click-ID continuity, independent advertising consent, timestamp and upload mapping are not established. Never count one booking through both methods. |
 | Ads / bidding | Reuse the selected RSA assets above. The package uses 14 headlines (≤30 characters) and four descriptions (≤90). No CPC or volume forecast is claimed. Use Manual CPC if available and suitable; otherwise use Maximise Clicks only with an owner-reviewed CPC cap and active query controls. No conversion-based bidding until a reliable Consultation signal exists. |
 | Monitoring / stop | Daily spend, query, location/network and policy-status checks during any separately authorized test; structured day-7 and final day-14 review. Stop for wrong price/service, route leakage, consent mismatch, duplicate/refunded conversion, unsupported traffic or approaching the approved total. The existing £35 no-verified-Consultation pause threshold is a proposed guard, not approval. |
 
-### Budget scenarios (neither approved expenditure)
+### Budget recommendation (not approved expenditure)
 
 | Scenario | Period and daily equivalent | Exposure control and review |
 |---|---|---|
-| A. Initial test (recommended first) | £70 total over 14 days; £5/day arithmetic only | Use a new Search campaign's total-budget setting if present in the account. Google says campaign-total Search budgets have no daily limit and will not be charged above the entered total; delivery can be uneven and may use more on a given day. Check spend, search terms, network/location, policy and the landing route daily for 72 hours, then at day 7 and day 14. Pause at £35 if no independently verified Consultation has processed, while retaining the total cap. |
-| B. Later experiment (not a launch plan) | £2,000 total over about 60 days; £33.33/day arithmetic. A £1,000/30.4-day month is about £32.89/day. | Use a £2,000 Search campaign total budget only after the first test has verified economics, capacity and conversion quality and Matt separately approves it. Review daily, at day 7, day 14, and monthly; no automatic continuation or scaling. |
+| A. Initial controlled test (recommended first) | £5 average daily budget for up to 14 days; approximately £70 nominal spend. | Monitor daily; pause at £35 if no verified paid Consultation has processed; end after 14 days and review. A £5 average daily budget can spend up to £10 on a day and up to £152 over a full month. The 14-day end date and pause trigger are operational controls, not a hard £70 cap. If an enforceable total cap is essential, verify an available supported total-budget control before launch or do not launch. |
+| B. Later staged ceiling (not a launch plan) | Up to £2,000 only as a later owner-approved ceiling, released in separate evidence-based tranches. | No automatic 60-day campaign or single £2,000 commitment. Each tranche requires verified paid Consultation economics, capacity, measurement and separate owner approval; review actual spend and search terms before authorising another tranche. |
 
 If available, platform spend alerts are supplementary early warnings, not
-spending caps. Assign a human monitor before launch; the verified campaign
-total remains the required exposure control.
+spending caps. Assign a named human monitor before launch. A campaign-total
+budget may provide a separate control if its current availability, currency,
+dates and billing scope are verified in the live account; no such control was
+checked or configured here.
 
-Google's current public guidance states that Search campaign-total budgets
-are available for new campaigns with start/end dates, have no daily spending
-limit, and do not bill above the entered campaign total. Search duration may
-be up to 90 days (the help page recommends at least 3 days). Confirm the
-setting, currency, dates and billing scope in the actual account. These
-campaign-total scenarios are distinct from an average daily budget: with a
-£5/day average, the normal daily limit is £10 and the monthly limit is
-£152; with a £32.89/day average, those figures are about £65.78/day and
-£1,000/month. Ad scheduling does not reduce the 30.4× monthly limit. Do not
-replace a requested total cap with daily-budget arithmetic, alerts or manual
-pauses. Source: [campaign total budgets](https://support.google.com/google-ads/answer/10486938?hl=en),
+Google's current public guidance distinguishes campaign-total controls from
+average daily budgets. With a £5 average daily budget, the ordinary daily
+limit is £10 and the monthly limit is £152; ad scheduling does not reduce the
+30.4× monthly limit. The proposed £70 is only the nominal 14-day arithmetic,
+not a hard maximum. Sources: [campaign total budgets](https://support.google.com/google-ads/answer/10486938?hl=en),
 [Search total-budget FAQ](https://support.google.com/google-ads/answer/15137812?hl=en),
 and [spending limits](https://support.google.com/google-ads/answer/10486637?hl=en).
+
+### Keyword Planner forecast procedure (no campaign creation)
+
+Reuse `02_KEYWORD_PLANNER_INPUT.csv`; do not restart keyword discovery.
+Google's current Keyword Planner accepts a one-column CSV with the header
+`Keyword` through **Get search volume and forecasts**. Prepare that temporary
+one-column file from only the already selected primary keyword text; do not
+upload the multi-column repository CSV or the negative list. Select the UK
+market and Google Search where available, use the existing December forecast
+period/settings if the owner-accessible export provides them, and save the
+new run as a dated forecast rather than overwriting historical estimates.
+The Planner keyword list is demand evidence, not proof of exact/phrase-match
+campaign traffic; keep the campaign's actual keywords on the reviewed exact
+and controlled phrase list and broad match off. Capture forecast clicks,
+impressions, cost and average CPC for the proposed £5/day, up-to-14-day
+window. The source report/export and authenticated Planner access were not
+available here, so no numbers or CPC cap are supplied. Do not create a
+campaign to obtain a forecast. See Google's [Keyword Planner upload guidance](https://support.google.com/google-ads/answer/12059261?hl=en)
+and [Keyword Planner overview](https://support.google.com/google-ads/answer/7337243?hl=en).
+
+### First 60-day optimisation framework (staged, not authorised)
+
+| Period | Operating review |
+|---|---|
+| Before day 1 | Verify destination and mobile route, payment conversion, consent, billing and spend controls. Set £5 average daily for no more than 14 days only after explicit budget and launch approval; assign a named daily monitor. |
+| Days 1–3 | Check spend, search terms, UK presence, network, policy and page/form availability daily. Pause immediately for wrong offer, non-UK or excluded-network traffic, tracking/consent mismatch, duplicate conversion or suspected payment issue. |
+| Days 4–7 | Continue daily checks; review queries against the existing negative decision table individually. Do not apply provisional negatives wholesale or expand to broad match. |
+| Days 8–14 | Review verified paid Consultations, captured GBP value, refunds, source quality, cost per paid Consultation and capacity. Pause at £35 if none has processed. Stop the test at day 14 and decide from verified evidence; no automatic continuation. |
+| Days 15–30 | No further spend unless Matt approves a distinct tranche after verified contribution and service capacity. Reconcile refunds, fees and actual ad spend; treat unknown values as unknown. |
+| Days 31–60 | If separately approved, review queries and verified outcomes at least weekly and spend daily. Scale only through explicit incremental caps; stop on deteriorating paid-booking quality, unresolved conversion gaps, capacity limits or budget threshold. £2,000 remains a later ceiling, not automatic spend. |
 
 Gross-revenue arithmetic only: three £25 Consultations are £75, exceeding
 £70 media spend; 80 are £2,000, matching the second scenario. Neither is a

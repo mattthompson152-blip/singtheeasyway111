@@ -50,10 +50,10 @@ the Consultation campaign's primary goal.
 
 ## Other prelaunch checks
 
-- [ ] Use the selected final URL `https://singtheeasyway.com/book-online.html#consultation`. PR #69 separates direct General and Professional form links from that page, but it is unpublished; verify the deployed consumer journey, mobile behavior and visible price/CTA after the approved release. Keep sitelinks off until each destination is separately route- and device-reviewed.
-- [ ] Dated Keyword Planner export passes all internal thresholds, after at most one documented refinement; negative decisions and RSA combinations reviewed.
+- [ ] Use the selected final URL `https://singtheeasyway.com/lessons.html`. PR #69 adds a first-screen paid £25 Consultation CTA to the existing booking form while preserving its SEO page and service prices; the source is unpublished. Verify the deployed consumer journey, mobile behavior and HTTPS route after approved publication. Keep sitelinks off until each destination is separately route- and device-reviewed.
+- [ ] Reuse the owner-reported December forecast if available. The export is not accessible in this session; if it cannot be retrieved from the owner's existing files, prepare a dated Planner forecast using the existing keyword list and the documented one-column upload procedure, without creating a campaign. Review negatives and RSA combinations.
 - [ ] Google Ads policy and account settings verified: Search only, UK presence, Search Partners/Display off, automation off and proposed dates. Google removed campaign-level language targeting for Search in September 2026; do not require an English language control. Keep the ads and destination in English and verify the current interface.
-- [ ] Matt explicitly approves a total-spend maximum, and a compatible enforceable control is independently verified for the replacement campaign and billing circumstances. The historical £10/day planning figure, duration, alerts and end date alone are not caps.
+- [ ] Matt explicitly approves the £5 average daily, up-to-14-day experiment and accepts that it is not a hard £70 cap, or a compatible enforceable total-spend control is independently verified. Monitor daily and pause at £35 if no verified Consultation has processed. The historical £10/day, duration, alerts and end date alone are not caps.
 - [ ] After separate authorization to prepare it, Matt reviews the replacement campaign, approvals, settings, budget and goals and gives explicit launch authorization **after** every gate passes.
 
 If any check fails or is missing: **no launch and no spend is authorized**.
@@ -102,19 +102,21 @@ both methods.
 
 The exact owner-confirmed paid form route is
 `https://pci.jotform.com/form/262622799830063`. The selected ad landing
-destination is
-`https://singtheeasyway.com/book-online.html#consultation`, whose CTA links to
-that form. Jotform service preselection and live mobile behavior remain
-unverified; do not infer them from link metadata.
+destination is `https://singtheeasyway.com/lessons.html`, whose new hero CTA
+links to that form. Jotform service preselection and live mobile behavior
+remain unverified; do not infer them from link metadata. The PR's
+`book-online.html#consultation` anchor remains available as a separate
+booking-information page.
 
-Neither proposed budget is approved: £70 total over 14 days, or £2,000 total
-over approximately 60 days. Current public Google guidance documents Search
-campaign-total budgets for new campaigns, with no daily limit and no charge
-above the entered total; verify the actual account's setting, dates, currency
-and billing scope. An average daily budget is different: it may spend up to
-2× on a day and typically has a 30.4× monthly limit; scheduling does not
-reduce it. Do not replace an unavailable total-budget control with daily
-averages, alerts or manual pauses.
+Neither budget is approved. The first proposed experiment is £5 average daily
+for up to 14 days (about £70 nominal), with daily monitoring and a £35 pause
+trigger if no verified Consultation has processed. An average daily budget
+may spend up to 2× on a day and has a 30.4× monthly limit; the nominal 14-day
+amount, alerts and manual pauses do not create a hard £70 cap. If Matt
+requires an enforceable £70 maximum, verify a compatible total-spend control
+in the account before launch or do not launch. The £2,000 amount is only a
+later staged ceiling, requiring separate approval; it is not a 60-day
+commitment.
 
 No campaign or account operation is authorized by this checklist. Search
 campaign-level language targeting was removed in September 2026; verify

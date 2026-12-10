@@ -2,7 +2,7 @@
 
 OWNER-SUPPLIED REPOSITORY CONTENT. Updated 10 December 2026 against `main` at `eaa5562be897e11ccad71b162c891450d0ee6a3e`. This is a manual-review pack, not a launch authorisation.
 
-**NOT READY. The owner reports the original campaign was deleted and no replacement exists. No advertising spend is authorized; account spend is unverified.** Older statements in this pack that an existing campaign is paused are superseded by the owner's current instruction. The £5/day, 14-day basis is an unapproved planning scenario; the historical £10/day is not a current account setting or launch authority. Do not create a campaign or change any account, site or protected system under this preparation.
+**NOT READY. The owner reports the original campaign was deleted and no replacement exists. No advertising spend is authorized; account spend is unverified.** Older statements in this pack that an existing campaign is paused are superseded by the owner's current instruction. The proposed £5 average daily budget for up to 14 days is unapproved and is not a hard £70 cap; the £35 pause trigger if no verified Consultation has processed is also operational guidance, not approval. The £2,000 amount is a later staged ceiling only. The historical £10/day is not a current account setting or launch authority. Do not create a campaign or change any account, site or protected system under this preparation.
 
 | Document | Purpose |
 |---|---|

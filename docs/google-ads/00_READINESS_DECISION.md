@@ -39,12 +39,12 @@ PASS means the scoped evidence is sufficient, not permission to launch. FAIL mea
 | 1. Repository authority and freshness | PASS | Fetched default `main` at the SHA above; recheck it before any future decision. |
 | 2. Offer accuracy | PASS | Master context and current pages agree on £25/30-minute Consultation, £150/60-minute Private Vocal Coaching and £1,400 Programme; stale worker defaults conflict, see gate 13. |
 | 3. Audience definition | PASS | Age 16+, parent/guardian purchases for 16–17; contemporary/popular, online; beginners not excluded. Ad-platform age targeting must not be assumed to implement this precisely. |
-| 4. Landing-page message match | PARTIALLY VERIFIED | PR #69 now selects `book-online.html#consultation`: it states the paid £25/30-minute Consultation, Teams delivery and assessment/recommendation. It remains unpublished; live rendering and device behavior are unverified. |
-| 5. Booking-route correctness | PARTIALLY VERIFIED | The PR branch adds a Consultation anchor and changes General/Professional enquiry links on this page to separate information pages; exact form destinations remain on their own routes. It is not deployed, and cross-page navigation paths are not live-verified. |
+| 4. Landing-page message match | PARTIALLY VERIFIED | PR #69 now selects `https://singtheeasyway.com/lessons.html`: its existing Vocal Coaching SEO page has a new hero CTA for the £25 paid Consultation, 30-minute Microsoft Teams assessment, next-step recommendation and current £150/£1,400 prices. It remains unpublished; live rendering and device behavior are unverified. |
+| 5. Booking-route correctness | PARTIALLY VERIFIED | The selected hero CTA links to paid form `262622799830063`; no Jotform preselection is claimed. The PR's separate General and Professional enquiry routes remain intact, and `book-online.html#consultation` remains the booking information page. Live form selection and published paths are unverified. |
 | 6. Mobile and desktop destination requirements | BLOCKED | Local repository evidence/tests do not establish live layout, redirect, purchase selection or AdsBot accessibility. Validate the final page and booking CTA after the approved website release; do not make a test submission. |
 | 7. Privacy and consent evidence | BLOCKED | The unpublished branch prepares separate analytics, booking-source and default-off advertising choices, and draft changes to `privacy-policy.html`; neither is production evidence or legally approved. The owner confirms the optional `booking_source_consent` field is configured, but its URL-prefilled value alone is not independent proof of informed consent; submission persistence and independent consent evidence remain unverified. |
-| 8. Keyword research | PARTIALLY VERIFIED | Reuse the existing qualitative list of eight primary exact and two primary phrase terms; no separate deep commercial acquisition research or Planner export exists in the current repository. Do not restart discovery or invent volume, competition or CPC. |
-| 9. Keyword Planner forecast | BLOCKED | No dated forecast exists. Keep existing internal forecast screening guidance as a planning aid, not a Google requirement or permission to spend; don't repeat keyword discovery. A bid/cap still requires an evidence-based choice if the current account cannot use suitable Manual CPC. |
+| 8. Keyword research | PARTIALLY VERIFIED | Matt reports that completed commercial research and December keyword research exist. Reuse the repository's existing eight primary exact, two phrase and five secondary exact candidates plus its negative research; the underlying deep-research report is not available in the repository or this session. Do not restart discovery or invent volume, competition or CPC. |
+| 9. Keyword Planner forecast | BLOCKED | The December forecast is owner-reported but its export and authenticated Planner access are unavailable here. The exact no-campaign CSV import procedure is in the build sheet. Obtain/use the existing forecast where available; do not treat historical estimates as current or invent a CPC cap. |
 | 10. Negative-keyword review | REQUIRES OWNER EVIDENCE | Every candidate is reviewed in CSV; Matt must approve individual exclusions and check query impact. No bulk application. |
 | 11. Advert accuracy and character limits | REQUIRES OWNER EVIDENCE | Counted recommended draft in build sheet; final owner and Google review, combinations and live offer remain unverified. |
 | 12. Google Ads policy review | REQUIRES OWNER EVIDENCE | Official policy screened; Google account-level review, destination and final ads remain unverified. |
@@ -52,18 +52,19 @@ PASS means the scoped evidence is sufficient, not permission to launch. FAIL mea
 | 14. Live conversion verification | BLOCKED | No eligible post-release legitimate Consultation evidence is available in this review. This is a pending production observation, not a failed code test; do not create a booking or payment. |
 | 15. GA4 and Google Ads linkage | REQUIRES OWNER EVIDENCE | Correct property, linkage, import and primary/secondary settings are not established. |
 | 16. Attribution preservation | BLOCKED | The branch prepares latest-UTM handoff behind `BOOKING_ATTRIBUTION_ENABLED = false` and separate optional advertising identifiers. No proof of source/medium, source-consent retention, Jotform/payment continuity or Ads attribution. |
-| 17. Budget containment | BLOCKED | Current Google guidance describes a total-budget control for new Search campaigns, but no replacement campaign or account setting was inspected. Verify availability, currency, dates and billing scope for the £70 total cap; the £2,000/60-day option remains a later unapproved scenario. |
+| 17. Budget containment | BLOCKED | Recommended preparation is £5 average daily for up to 14 days (about £70 nominal), with daily monitoring and a £35 pause trigger if no verified Consultation has processed. Daily budgets are not a £70 total cap; verify GBP billing and any required total-spend control before launch. The £2,000 amount is only a later staged ceiling, requiring separate approval. |
 | 18. Billing review | REQUIRES OWNER EVIDENCE | Matt reports updating payment method; current account currency, billing status, tax and controls are not independently verified. Do not enter/change billing here. |
 | 19. Campaign settings | REQUIRES OWNER EVIDENCE | Live interface, networks, location presence, assets, bidding, dates and total-budget compatibility not verified. |
 | 20. Owner approval | REQUIRES OWNER EVIDENCE | No separate explicit launch authorisation. |
 
 ## Exact next action
 
-Complete the human/privacy review of the existing approval package and record
-whether the owner accepts the documented consent-evidence limitation. Keep
-PR #69 draft and attribution off pending that decision and required review;
-no account change, merge, publication, activation or spend is authorized by
-this pack.
+Complete the human/privacy review of the existing approval package, confirm
+provider facts, and record whether source attribution will remain disabled
+because independent consent evidence is unavailable. This owner decision is
+not legal or regulatory clearance. Keep PR #69 draft and attribution off
+pending the required reviews; no merge, publication, activation or spend is
+authorized by this pack.
 
 ## 9 December 2026 offline checkpoint
 
@@ -87,7 +88,7 @@ modify server-to-server Measurement Protocol events. A Measurement Protocol
 HTTP 2xx is receipt, not proof of processing; inspect processed GA4 reporting
 and Ads attribution independently.
 
-**Current campaign decision: BLOCKED; no spend is authorized and account spend is unverified.** Reuse the existing exact/phrase keyword candidates, reviewed negatives and RSA drafts; no separate deep commercial research or quantitative Planner forecast was found in the repository. The recommended page is `https://singtheeasyway.com/book-online.html#consultation`; its Consultation CTA leads to the exact paid Jotform form. PR #69 removes direct General and Professional enquiry form links from that page but is unpublished. Do not claim Consultation preselection or live mobile behavior. The first proposed scenario is £70 total for 14 days; the £2,000/approximately 60-day scenario is a later unapproved option. Current Google documentation supports Search campaign-total budgets for new campaigns, but the account's actual setting, currency and billing are not verified. No live account, Worker or provider behavior is proven.
+**Current campaign decision: BLOCKED; no spend is authorized and account spend is unverified.** Use the final destination `https://singtheeasyway.com/lessons.html`: the new first-screen CTA names the paid £25 Consultation and leads to the existing paid Jotform form while retaining Vocal Coaching SEO, fuller service information and testimonials. The owner-reported commercial research supports this selection, but its report is not accessible here. Reuse the existing keyword/negative/RSA materials; a December Planner forecast is owner-reported but unavailable for numerical use. The initial proposed experiment is £5 average daily for up to 14 days, about £70 nominal; this is not a hard cap. Pause at £35 if no verified Consultation has processed. The later £2,000 is a staged ceiling only, not authorized expenditure. Account currency, billing, budget controls, public destination and mobile behavior remain unverified. No live account, Worker or provider behavior is proven.
 
 The Consultation-specific event has 82 passing Worker tests on the draft
 branch, including payment/refund gating, consent, duplicate/concurrent
@@ -118,9 +119,9 @@ revenue attribution is established.
 
 **Campaign remains BLOCKED; account spend is unverified and no spend is authorized.** Reuse the eight existing keyword
 candidates, phrase/exact review, negative list and RSA draft; do not restart
-discovery. The selected destination is
-`https://singtheeasyway.com/book-online.html#consultation`, whose CTA links to
-the exact paid Jotform route `https://pci.jotform.com/form/262622799830063`.
+discovery. The final selected destination is
+`https://singtheeasyway.com/lessons.html`, whose new hero CTA links to the
+exact paid Jotform route `https://pci.jotform.com/form/262622799830063`.
 Consultation preselection, mobile production behavior and consent/attribution
 continuity remain unverified. The recommended single conversion method is
 importing the distinct GA4 `consultation_booking_complete` event only after it
@@ -131,14 +132,13 @@ primary, and never count one booking through multiple methods. The offline Ads
 import remains blocked because click-ID consent/continuity, authoritative
 time and upload mapping are not established.
 
-Budget scenarios are not approved: £70 over 14 days (£5/day arithmetic) or
-£1,000 per month for about two months (£32.89 average daily using 30.4
-days/month; £2,000 nominal total). Google Ads average daily budgets may spend
-up to 2× on a day and have a monthly limit of 30.4× average daily budget;
-ad scheduling does not reduce that limit. A daily average is not an
-enforceable campaign total. Use a Search campaign total-budget control only
-if available and verified in the live account; otherwise do not create the
-campaign.
+No budget is approved: the recommended first experiment is £5 average daily
+for up to 14 days (about £70 nominal), with a £35 pause trigger if no verified
+Consultation has processed. A daily budget is not a £70 cap; the monthly
+limit for £5/day is £152 and the ordinary daily limit is £10. The £2,000
+scenario is a later staged ceiling requiring separate approvals, not a
+60-day commitment. Do not launch until the owner accepts the daily-budget
+exposure or a compatible total-spend cap is verified.
 
 Offline checks do not prove consent legal sufficiency, Jotform field
 persistence, Worker deployment, Stripe revenue reconciliation, GA4 processing

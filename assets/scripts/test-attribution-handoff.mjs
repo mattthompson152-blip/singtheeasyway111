@@ -12,6 +12,7 @@ const main = mainSource
   .replace("import('/assets/js/attribution-source.mjs')", 'Promise.resolve(window.testAttributionModule)');
 const consentScript = readFileSync(new URL('../js/cookie-consent.js', import.meta.url), 'utf8');
 const privacyPolicy = readFileSync(new URL('../../privacy-policy.html', import.meta.url), 'utf8');
+const lessonsPage = readFileSync(new URL('../../lessons.html', import.meta.url), 'utf8');
 const booking = 'https://pci.jotform.com/form/262622799830063';
 const params = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'utm_id'];
 const ids = ['gclid', 'gbraid', 'wbraid'];
@@ -257,6 +258,8 @@ test('consent settings expose separate accessible analytics, attribution, and ad
   assert.ok(modal.querySelector('#advertising-toggle[aria-label]'));
   assert.equal(modal.querySelector('#advertising-toggle').checked, false);
   assert.match(modal.textContent, /Advertising identifiers/);
+  assert.match(modal.textContent, /first-party consent preference cookie/i);
+  assert.doesNotMatch(modal.textContent, /JotForm enquiry forms/i);
   assert.ok(p.w.document.querySelector('#cookie-banner button.cookie-btn-reject'));
   const opener = p.w.document.querySelector('#cookie-banner .cookie-btn-settings');
   opener.focus();
@@ -273,6 +276,23 @@ test('consent settings expose separate accessible analytics, attribution, and ad
   assert.equal(modal.classList.contains('active'), false);
   assert.equal(p.w.document.activeElement, opener);
   p.w.close();
+});
+
+test('selected campaign landing page leads with the paid Consultation without medical claims', () => {
+  const hero = lessonsPage.match(/<section class="hero">([\s\S]*?)<\/section>/)?.[1];
+  assert.ok(hero);
+  assert.ok(hero.includes('href="https://pci.jotform.com/form/262622799830063"'));
+  assert.ok(hero.includes('data-booking-option="consultation"'));
+  assert.ok(hero.includes('aria-label="Book the paid £25, 30-minute Consultation"'));
+  assert.ok(hero.includes('The paid Consultation is £25 for 30 minutes on Microsoft Teams'));
+  assert.ok(hero.includes('individual vocal assessment and a recommendation on next steps'));
+  assert.ok(hero.includes('Coaching is available from age 16; a parent or guardian books for 16- and 17-year-olds.'));
+  assert.doesNotMatch(hero, /form\/263014255269052|form\/263013855697062/);
+  assert.doesNotMatch(lessonsPage, /diagnos/i);
+  assert.match(lessonsPage, /<title>Vocal Coaching \| Matt Thompson<\/title>/);
+  assert.match(lessonsPage, /<meta name="robots" content="index, follow">/);
+  assert.match(lessonsPage, /<link rel="canonical" href="https:\/\/singtheeasyway\.com\/lessons\.html">/);
+  assert.match(lessonsPage, /<script type="application\/ld\+json">/);
 });
 
 test('proposed consent and privacy copy distinguish purposes and state data-flow limits', () => {
@@ -402,10 +422,25 @@ test('direct and missing source do not fabricate fields', async () => {
   p.w.close();
 });
 
-test('ambiguous Google and incomplete campaign tags are not classified as organic or direct', () => {
+test('source classification separates paid, organic, social, referral, direct, and unknown', () => {
+  assert.equal(attribution.classifySource({ gclid: 'SYNTHETICCLICK123' }).platform, 'google_ads');
+  assert.equal(attribution.classifySource({ utm_source: 'google', utm_medium: 'cpc' }).platform, 'google_ads');
+  assert.equal(attribution.classifySource({ utm_source: 'google', utm_medium: 'organic' }).platform, 'google_organic');
+  assert.equal(attribution.classifySource({ utm_source: 'tiktok', utm_medium: 'paid_social' }).platform, 'tiktok');
+  assert.equal(attribution.classifySource({ utm_source: 'instagram', utm_medium: 'social' }).platform, 'instagram');
+  assert.equal(attribution.classifySource({ utm_source: 'facebook', utm_medium: 'social' }).platform, 'facebook');
+  assert.equal(attribution.classifySource({ utm_source: 'youtube', utm_medium: 'video' }).platform, 'youtube');
+  assert.equal(attribution.classifySource({}, 'https://www.google.com/search').platform, 'google_organic');
+  assert.equal(attribution.classifySource({}, 'https://www.tiktok.com/').platform, 'tiktok');
+  assert.equal(attribution.classifySource({}, 'https://www.instagram.com/').platform, 'instagram');
+  assert.equal(attribution.classifySource({}, 'https://www.facebook.com/').platform, 'facebook');
+  assert.equal(attribution.classifySource({}, 'https://www.youtube.com/').platform, 'youtube');
+  assert.equal(attribution.classifySource({}, 'https://example.com/article').platform, 'referral');
+  assert.equal(attribution.classifySource({}).platform, 'direct');
   assert.equal(attribution.classifySource({ utm_source: 'google' }).platform, 'unknown');
   assert.equal(attribution.classifySource({ utm_source: 'google', utm_medium: 'display' }).platform, 'unknown');
   assert.equal(attribution.classifySource({ utm_campaign: 'campaign' }).platform, 'unknown');
+  assert.equal(attribution.classifySource({}, 'not a URL').platform, 'unknown');
   assert.equal(attribution.mergeBookingSource(null, {}, '', true).platform, 'unknown');
 });
 
