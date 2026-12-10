@@ -11,13 +11,38 @@ export const SOURCE_PARAMS = Object.freeze([
 ]);
 
 const MAX_VALUE_LENGTH = 500;
+const CONSENT_VERSION = 1;
+const EMAIL_PATTERN = /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/i;
+const UK_PHONE_PATTERN = /(?:\+44|^0)[\d(). -]{8,}/;
+
+function validConsentRecord(consent) {
+  if (!consent || consent.consentVersion !== CONSENT_VERSION
+    || typeof consent.timestamp !== 'string') return false;
+  const timestamp = new Date(consent.timestamp);
+  return Number.isFinite(timestamp.getTime()) && timestamp.toISOString() === consent.timestamp;
+}
+
+function containsLikelyPersonalData(value) {
+  const digits = value.replace(/\D/g, '');
+  return EMAIL_PATTERN.test(value)
+    || (digits.length >= 10 && digits.length <= 15 && UK_PHONE_PATTERN.test(value));
+}
 
 export function captureSourceParams(search) {
   const params = new URLSearchParams(search || '');
   const captured = {};
+  const suppliedUtmValues = SOURCE_PARAMS
+    .filter((name) => name.startsWith('utm_'))
+    .flatMap((name) => params.getAll(name));
+  if (suppliedUtmValues.some(containsLikelyPersonalData)) return captured;
+
   for (const name of SOURCE_PARAMS) {
-    const values = params.getAll(name).filter((value) => value !== '' && value.length <= MAX_VALUE_LENGTH);
-    if (values.length === 1) {
+    const values = params.getAll(name);
+    const value = values[0];
+    const validClickId = !['gclid', 'gbraid', 'wbraid'].includes(name)
+      || (typeof value === 'string' && /^[A-Za-z0-9_-]{10,200}$/.test(value));
+    if (values.length === 1 && values[0] !== '' && values[0].length <= MAX_VALUE_LENGTH
+      && !/[\u0000-\u001f\u007f]/.test(values[0]) && validClickId) {
       captured[name] = values[0];
     }
   }
@@ -25,12 +50,14 @@ export function captureSourceParams(search) {
 }
 
 export function classifySource(captured, referrer = '') {
-  if (captured.gclid || captured.gbraid || captured.wbraid) {
+  if ([captured.gclid, captured.gbraid, captured.wbraid]
+    .some((value) => typeof value === 'string' && /^[A-Za-z0-9_-]{10,200}$/.test(value))) {
     return { platform: 'google_ads', medium: captured.utm_medium || 'cpc', confidence: 'high' };
   }
   const source = String(captured.utm_source || '').trim().toLowerCase();
   const medium = String(captured.utm_medium || '').trim().toLowerCase();
   if (!source && !medium) {
+    if (Object.keys(captured).length) return { platform: 'unknown', medium: 'unknown', confidence: 'low' };
     if (!referrer) return { platform: 'direct', medium: 'none', confidence: 'medium' };
     try {
       const host = new URL(referrer).hostname.replace(/^www\./, '').toLowerCase();
@@ -47,7 +74,7 @@ export function classifySource(captured, referrer = '') {
   if (source === 'google' && ['cpc', 'ppc', 'paid'].includes(medium)) {
     return { platform: 'google_ads', medium, confidence: 'high' };
   }
-  if (source === 'google') return { platform: 'google_organic', medium: medium || 'organic', confidence: 'medium' };
+  if (source === 'google' && medium === 'organic') return { platform: 'google_organic', medium, confidence: 'medium' };
   if (source === 'tiktok') return { platform: 'tiktok', medium: medium || 'referral', confidence: 'medium' };
   if (source === 'instagram') return { platform: 'instagram', medium: medium || 'referral', confidence: 'medium' };
   if (source === 'facebook') return { platform: 'facebook', medium: medium || 'referral', confidence: 'medium' };
@@ -55,16 +82,19 @@ export function classifySource(captured, referrer = '') {
   if (['email', 'newsletter'].includes(source) || medium === 'email') {
     return { platform: 'email', medium: medium || 'email', confidence: 'medium' };
   }
+  if (source === 'google') return { platform: 'unknown', medium: medium || 'unknown', confidence: 'low' };
   return { platform: source, medium: medium || 'unknown', confidence: 'low' };
 }
 
-export function mergeBookingSource(existing, captured, referrer) {
-  const classification = classifySource(captured, referrer);
-  const latest = { ...existing?.latest, ...captured };
+export function mergeBookingSource(existing, captured, referrer, hasSourceParams = Object.keys(captured).length > 0) {
+  const classification = hasSourceParams && !Object.keys(captured).length
+    ? { platform: 'unknown', medium: 'unknown', confidence: 'low' }
+    : classifySource(captured, referrer);
+  const latest = hasSourceParams ? { ...captured } : { ...existing?.latest };
   const first = existing?.first && Object.keys(existing.first).length
     ? existing.first
     : { ...captured };
-  if (captured.gclid || captured.gbraid || captured.wbraid || captured.utm_source || captured.utm_campaign) {
+  if (hasSourceParams) {
     return {
       first,
       latest,
@@ -89,9 +119,6 @@ export function decorateBookingUrl(href, attribution, allowedBase = 'https://pci
   for (const name of SOURCE_PARAMS) {
     if (attribution?.captured?.[name]) url.searchParams.set(name, attribution.captured[name]);
   }
-  if (attribution?.booking_session_source) {
-    url.searchParams.set('booking_session_source', attribution.booking_session_source);
-  }
   return url.toString();
 }
 
@@ -101,17 +128,31 @@ export function initAttributionCapture(browser = {}) {
   const storage = browser.sessionStorage;
   if (!doc || !win || !storage) return { state: 'unknown', first: {}, latest: {}, captured: {} };
 
-  let consent = { analytics: false, marketing: false };
+  let consent = { bookingSourceAnalysis: false, advertising: false };
   try {
     const match = String(doc.cookie || '').match(/(?:^|;\s*)SingTheEasyWay_Consent=([^;]*)/);
     if (match) consent = JSON.parse(decodeURIComponent(match[1]));
   } catch {
-    consent = { analytics: false, marketing: false };
+    consent = { bookingSourceAnalysis: false, advertising: false };
   }
-  if (consent.analytics !== true) return { state: 'consent_denied', first: {}, latest: {}, captured: {} };
+  const currentConsent = validConsentRecord(consent);
+  if (!currentConsent || consent.bookingSourceAnalysis !== true
+    || consent.bookingSourceChoiceMade !== true) {
+    try {
+      storage.removeItem('singtheeasyway_attribution');
+    } catch {
+      console.warn('Booking-source attribution could not be cleared.');
+    }
+    return { state: 'consent_denied', first: {}, latest: {}, captured: {} };
+  }
 
   const supplied = captureSourceParams(win.location?.search || '');
-  if (consent.marketing !== true) {
+  const query = new URLSearchParams(win.location?.search || '');
+  const advertisingAllowed = currentConsent && consent.advertising === true
+    && consent.advertisingChoiceMade === true && win.singTheEasyWayMarketingDenied !== true;
+  const hasSourceParams = SOURCE_PARAMS.some((name) =>
+    query.has(name) && (name.startsWith('utm_') || advertisingAllowed));
+  if (!advertisingAllowed) {
     delete supplied.gclid;
     delete supplied.gbraid;
     delete supplied.wbraid;
@@ -119,10 +160,29 @@ export function initAttributionCapture(browser = {}) {
   let existing = {};
   try {
     existing = JSON.parse(storage.getItem('singtheeasyway_attribution') || '{}');
+    if (!existing || typeof existing !== 'object' || Array.isArray(existing)) existing = {};
   } catch {
+    console.warn('Saved attribution could not be read.');
     existing = {};
   }
-  const merged = mergeBookingSource(existing, supplied, doc.referrer || '');
+  if (!advertisingAllowed) {
+    let removedClickId = false;
+    for (const source of [existing.first, existing.latest]) {
+      if (source && typeof source === 'object') {
+        removedClickId ||= Boolean(source.gclid || source.gbraid || source.wbraid);
+        delete source.gclid;
+        delete source.gbraid;
+        delete source.wbraid;
+      }
+    }
+    if (removedClickId) {
+      const classification = Object.keys(existing.latest || {}).length
+        ? classifySource(existing.latest)
+        : { platform: 'unknown', medium: 'unknown', confidence: 'low' };
+      Object.assign(existing, classification);
+    }
+  }
+  const merged = mergeBookingSource(existing, supplied, doc.referrer || '', hasSourceParams);
   const state = {
     state: 'captured',
     first: merged.first,
@@ -141,6 +201,7 @@ export function initAttributionCapture(browser = {}) {
       confidence: state.confidence,
     }));
   } catch {
+    console.warn('Attribution could not be saved for later pages.');
     state.state = 'storage_unavailable';
   }
   return state;

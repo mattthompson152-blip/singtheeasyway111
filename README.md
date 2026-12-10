@@ -124,8 +124,8 @@ Update both templates when a shared header, footer, stylesheet list, form route 
 ## Approved assets
 
 - Primary logo: `assets/images/Logo/sing-the-easy-way-logo-transparent.png`
-- Preserved source logo: `assets/images/Logo/Logo No Background.png`
-- Preserved source logo: `assets/images/Logo/Logo black backgroud.png`
+- Preserved source logo: `assets/images/Logo/logo-no-background.png`
+- Preserved source logo: `assets/images/Logo/logo-black-background.png`
 - Approved owner image: `assets/images/matt/matt-thompson-studio-headshot.webp`
 - Rejected image: `assets/images/matt/matt-thompson-online-vocal-coaching.webp`
 
@@ -184,8 +184,8 @@ Review the full diff. Confirm positioning, exact prices and routes, enquiry sepa
 
 The only accepted filename-policy exceptions are:
 
-- `assets/images/Logo/Logo No Background.png`
-- `assets/images/Logo/Logo black backgroud.png`
+- `assets/images/Logo/logo-no-background.png`
+- `assets/images/Logo/logo-black-background.png`
 
 ## Bounded branch-to-pull-request practice
 

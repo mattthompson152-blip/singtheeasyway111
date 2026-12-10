@@ -1,15 +1,104 @@
 # Booking conversion tracking and Consultation-only conversion
 
-**Status: Consultation-only event implemented and tested on an unmerged branch; NOT merged, deployed, or verified in production.** The existing `booking_complete` behavior remains the all-service paid event. Production Worker state and GA4 processing/attribution remain unverified. This document is technical reference, not authorization to modify production.
+**Status: Consultation-only event is PREPARED in source; NOT CONFIGURED, LIVE-PROCESSED or PRIMARY in GA4/Google Ads, and NOT production-verified.** The existing `booking_complete` behavior remains the all-service paid event. Production Worker state and GA4 processing/attribution remain unverified. This document is technical reference, not authorization to modify production.
+
+## Release status and exact gated sequence
+
+`BOOKING_ATTRIBUTION_ENABLED=false` remains mandatory. Consent preference is
+versioned and timestamped in a client-editable browser cookie; the Jotform
+`booking_source_consent` value is also client supplied and its persistence is
+unverified. Neither item alone proves informed consent. The privacy decision
+record in `docs/attribution-revenue-reporting.md` states the exact evidence
+adequacy question and the minimum gap if the reviewer finds the existing model
+insufficient. ICO guidance does not prescribe a universal server-side receipt.
+Do not add an endpoint, database, Worker, Durable Object, Jotform field or
+identifier in a URL unless that review demonstrates a need and Matt separately
+authorizes it. Keep source attribution unavailable to the revenue report
+until the existing evidence model has been reviewed and the relevant
+submission evidence is available; report source as unknown rather than
+assuming consent.
+
+The website's normal publishing mechanism is GitHub Pages from `main`/root
+with custom domain `singtheeasyway.com`. The latest observed successful build
+was for `eaa5562be897e11ccad71b162c891450d0ee6a3e`; Pages currently reports
+HTTPS enforcement disabled. GitHub currently reports PR #69 `CLEAN`, with no
+review requests or status checks; the rulesets query returned no rules, while
+classic branch-protection details were inaccessible. The applicable mandatory
+review/check requirements are therefore not established; do not invent an
+independent reviewer requirement or bypass any rule that GitHub enforces at
+merge time. A merge/publication still requires Matt's separate authorization.
+The controller must document the privacy decisions relevant to the published
+consent/policy wording; independent legal advice is not presumed mandatory.
+HTTPS enforcement must be addressed through an authorized Pages settings
+change and verified before advertising launch. The build SHA is a last known
+publication reference, not proof that a rollback has been executed or tested.
+A future rollback must use the protected `main` process to revert the specific
+published change and verify the resulting Pages build; do not make a direct
+provider or branch-protection change as part of this offline work.
+
+1. **Controller decision:** Matt records lawful bases by purpose, determines
+   which storage/access operations require consent, decides whether the
+   browser and any persisted Jotform status provide proportionate evidence,
+   and approves the exact consent/policy wording. He confirms only material
+   provider facts used in that wording. Qualified advice may be obtained if
+   needed; no independent legal sign-off is presumed mandatory.
+2. **PR and publication authorization:** verify the current PR head and any
+   actual GitHub-enforced rules/checks. Request an eligible reviewer only if
+   a rule or owner asks for one. Matt separately authorizes merge/publication.
+   Keep attribution disabled. Do not merge under the current no-merge
+   authorization.
+3. **GitHub Pages release:** after authorization, merge through GitHub's
+   permitted process. Record the merge SHA as the rollback point, verify the
+   Pages build completed for that SHA, and check the custom-domain mapping,
+   public DNS, certificate/TLS and HTTP-to-HTTPS behavior from the public
+   hostname. If HTTPS enforcement is still off, obtain authorization to enable
+   it in Pages settings, then verify it; do not change production settings as
+   part of this offline work.
+4. **SEO and consumer journey:** verify robots directives, sitemap, canonical,
+   indexability, structured data and page metadata; check the published
+   `/lessons.html` Consultation offer, responsive/mobile layout, accessibility
+   and paid CTA. Confirm the paid Jotform route remains separate from General
+   and Professional Enquiries. Verify navigation to the form without
+   submitting a booking or payment. If the route, price, service or HTTPS
+   fails, stop Ads launch and use the recorded merge SHA for an authorized
+   protected-process revert.
+5. **Existing records and measurement:** using only authorized existing
+   records, verify Jotform field persistence and reconcile PaymentIntent,
+   £25 GBP Consultation, successful payment, timestamp, refunds/disputes and
+   duplicate exclusion with Stripe. If no eligible record exists, mark this
+   production proof pending; do not create a transaction. Confirm the correct
+   GA4 property/stream and processed events independently; event receipt is
+   not proof of processing.
+6. **Attribution and conversion:** keep `BOOKING_ATTRIBUTION_ENABLED=false`
+   until the controller's purpose/consent/evidence decision is documented and
+   separately authorizes activation. For the recommended Google Ads Data
+   Manager offline import, verify one supported click ID captured under the
+   separate permission, correct conversion time/value/currency, transaction
+   dedupe and exclusion of refunds/disputes. Import only the paid Consultation
+   and do not also import the same booking from GA4.
+7. **Campaign build and launch:** use the existing UK Search build, selected
+   final URL, reviewed exact/phrase keywords, negatives and adult-focused
+   RSA. Verify Search Partners/Display and automated expansion are off, UK
+   presence targeting, billing and supported spend controls. Obtain Matt's
+   explicit approval of the £5 average daily, up-to-14-day experiment and
+   accept that this is not a hard £70 cap, or verify an approved total-spend
+   limit. Create/configure only under separate authorization; keep paused
+   until the conversion, route, budget and policy gates pass. Obtain separate
+   launch approval, monitor spend/search terms/conversions daily, pause at
+   £35 if no verified Consultation has processed, and stop for review by day
+   14. The £2,000 scenario remains unapproved.
 
 ## Offline source-to-revenue implementation
 
-The repository now contains consent-aware, synthetic-only source capture and
+The repository contains consent-aware source capture and synthetic-tested
 payment reconciliation utilities:
 
-- `assets/js/attribution-source.mjs` is not loaded by current public HTML. It
-  captures supported UTM and click parameters only after analytics consent,
-  with click identifiers additionally gated by marketing consent.
+- `assets/js/attribution-source.mjs` is included by eligible pages, but the
+  new source capture and Jotform campaign handoff remain disabled by
+  `BOOKING_ATTRIBUTION_ENABLED = false`. When prepared code is enabled after
+  approval, UTM collection requires the separate booking-source choice;
+  advertising click IDs require the separate advertising choice. Deployment
+  and Jotform submission persistence are not verified.
 - `assets/scripts/revenue-reconciliation.mjs` is a repeatable offline importer.
 - `assets/scripts/test-revenue-reconciliation.mjs` uses synthetic identifiers.
 
@@ -17,7 +106,14 @@ No Jotform field, Jotform webhook, Stripe record, GA4 account or Google Ads
 account was modified. The utilities do not prove live source continuity,
 payment settlement or event processing.
 
-`booking_complete` is recorded server-side for every mapped service only after verified paid Jotform submission (form `262622799830063`), once per Jotform submission ID and only with analytics consent. For a verified £25 GBP Consultation only, the Worker additionally emits `consultation_booking_complete` through its own Durable Object dedupe key and the same payment/consent/delivery safeguards. Google Ads must import and optimize only against the verified Consultation-specific event; do not import the all-service `booking_complete` as a Consultation goal. `generate_lead` remains a separate observation and is not another paid booking. Page loads (including `/thank-you.html`) never count. `pricing_viewed`, `book_online_click`, `consultation_selection`, `single_lesson_selection` and `development_programme_selection` remain secondary funnel events, not conversions.
+The report command and schema are documented in
+`docs/attribution-revenue-reporting.md`. Production reconciliation remains
+pending authorized, legitimate post-activation records; there is no
+customer-level export in the repository. Source/campaign labels require a
+separate operator review for personal data in addition to independent
+consent-evidence review.
+
+`booking_complete` is recorded server-side for every mapped service only after verified paid Jotform submission (form `262622799830063`), once per Jotform submission ID and only with analytics consent. For a verified £25 GBP Consultation only, the Worker additionally emits `consultation_booking_complete` through its own Durable Object dedupe key and the same payment/consent/delivery safeguards. This Worker event is not production-verified and is not the selected Ads import dependency: the campaign pack recommends a single supported Google Ads offline conversion import via Data Manager after eligible click-ID consent/persistence and payment evidence are verified. Do not also import the same booking from GA4, and do not import all-service `booking_complete` as a Consultation goal. `generate_lead` remains a separate observation and is not another paid booking. Page loads (including `/thank-you.html`) never count. `pricing_viewed`, `book_online_click`, `consultation_selection`, `single_lesson_selection` and `development_programme_selection` remain secondary funnel events, not conversions.
 
 ## Hosting finding
 
@@ -26,10 +122,10 @@ The repo root has a `CNAME` (`singtheeasyway.com`) and no `wrangler.toml`, `netl
 ## Data flow
 
 1. Visitor clicks a booking link to `https://pci.jotform.com/form/262622799830063`. `assets/js/main.js` rewrites the link's `href` at `mousedown`/`touchstart`/`keydown`/`contextmenu`/`click` (capture) so new-tab and middle-click carry the parameters too.
-   - No analytics consent (cookie `SingTheEasyWay_Consent` `analytics:true` and gtag loaded): the link is left exactly as written.
-   - Analytics consent: `analytics_consent=1`, `ga_client_id`, `ga_session_id`, `ga_session_number` (official `gtag('get', 'G-72QBZSZZBP', ...)` API when available, else parsed from the `_ga` and `_ga_72QBZSZZBP` cookies, both `GS1.1.<sid>.<n>` and `GS2.1.s<sid>$o<n>` formats). Strict regexes (client id `^\d{5,12}\.\d{5,12}$`, others digits only); invalid values are dropped. Links are always built synchronously from a cache plus the cookies; the async `gtag` callbacks only refresh the cache, so navigation is never blocked.
-   - Advertising (marketing) consent additionally: `ads_consent=1`, and `gclid` / `gbraid` / `wbraid` only if valid. gclid comes from Google's own `_gcl_aw` cookie (`GCL.<ts>.<gclid>`) or the landing URL; gbraid from `_gcl_gb` or the URL; wbraid from the URL. Our code stores nothing of its own.
-   - Never any name, email, phone, appointment, singing information or IP.
+   - Booking-source permission is independent of analytics. Without it, no UTM capture or handoff occurs and previously decorated source fields are removed. A missing `bookingSourceAnalysis` property in an old consent record is false.
+   - UTM handoff remains disabled by the code feature flag. With analytics consent and gtag loaded, existing `analytics_consent=1`, `ga_client_id`, `ga_session_id`, `ga_session_number` use the official `gtag('get', 'G-72QBZSZZBP', ...)` API when available, otherwise validated `_ga` and `_ga_72QBZSZZBP` cookies. Links are built synchronously; async `gtag` callbacks only refresh the cache.
+   - A separate advertising choice, default off and not inferred from old `marketing` values, permits `ads_consent=1` and valid `gclid` / `gbraid` / `wbraid` from the URL, session attribution or eligible Google cookies. It does not enable UTM/source analysis.
+   - Campaign values come from the landing URL; do not include personal or appointment information in them.
 2. Jotform pre-fills hidden fields from the URL parameters. The visible form, payment flow and the parameter-free redirect to `/thank-you.html` are unchanged.
 3. Jotform webhook -> `POST https://<worker-name>.<ACCOUNT_SUBDOMAIN>.workers.dev/jotform?token=<WEBHOOK_SECRET>`.
 4. Worker: constant-time token check (401), POST only, takes only `submissionID` and `formID` from the payload, rejects a wrong form ID, never logs the payload.
@@ -126,27 +222,30 @@ Sources I could consult were limited (the sandbox could not open developers.goog
 - Google Measurement Protocol reference: <https://developers.google.com/analytics/devguides/collection/protocol/ga4/reference> and "Send events": <https://developers.google.com/analytics/devguides/collection/protocol/ga4/sending-events>.
 - Supported and used here: `client_id`, `consent.ad_user_data`, `consent.ad_personalization`, event params `session_id`, `session_number`, `engagement_time_msec`, `value`, `currency`, `transaction_id`. Genuine `client_id` and `session_id` may help GA4 associate the event with the originating session, but source/medium and advertising attribution must be verified in the live property.
 - **gclid / gbraid / wbraid in Measurement Protocol: not sent.** I could not confirm from official documentation that MP accepts them as event parameters, and the task rule is to send only what is officially supported. They are collected on the link and stored in Jotform only for the optional offline route below; the Worker ignores them and stores nothing extra.
-- For the Consultation campaign, use only `consultation_booking_complete` as the future GA4 **key event** and import only that event into Google Ads (Ads > Goals > Conversions > Import > Google Analytics 4) after correct processing is verified. Do not mark/import the multi-service `booking_complete` as a Consultation goal; keep `generate_lead` separate and out of campaign-primary goals. Imports depend on Ads/GA4 linking and consent signals; ad-attribution of MP events is not guaranteed.
-- **Optional alternative, not implemented:** Google Ads offline click conversion import (gclid + conversion time + value + currency), done manually from Jotform's hidden `gclid` field. It is a separate, non-GA4 route and needs the visitor's advertising consent, which is why `gclid` is only appended with marketing consent.
+- `consultation_booking_complete` may be verified as a GA4 key event after a separately authorized Worker release; it is not the selected Ads import dependency. Do not import the multi-service `booking_complete` as a Consultation goal; keep `generate_lead` separate and out of paid-Consultation goals. Measurement Protocol receipt does not prove processing or Ads attribution.
+- **Recommended Ads path, not configured:** one standard Google Ads offline conversion import via the current Data Manager route, independent of the Worker. Use only a verified captured £25 GBP Consultation with a supported separately permitted Google click identifier, authoritative conversion time and stable transaction/order identifier; do not upload enhanced-conversion personal data. The current supported import route and fields must be confirmed from Google's template. Click-ID handoff, consent-model adequacy, payment evidence and account mapping remain unverified. Do not also import the same booking via GA4.
 - **Timing limits:** MP `timestamp_micros` can backdate up to 72 hours (this Worker omits it, so events are stamped on receipt). MP events whose `session_id` is not in an active session window may not attribute to that session. Sending promptly on webhook receipt keeps the event as close to the session as possible. Hits for the real session may not appear in Realtime if the session has expired.
 
 ## Consent behaviour change (needs owner sign-off)
 
-`assets/js/cookie-consent.js` previously granted `ad_storage`, `ad_user_data` and `ad_personalization` whenever **analytics** was accepted. Now: analytics toggle -> `analytics_storage` only; marketing toggle -> `ad_storage`, `ad_user_data`, `ad_personalization` granted only when marketing is true, and denied otherwise including on withdrawal. Consent Mode default stays `denied`, there is no raw gtag loader, banner UI/copy and cookie names are unchanged, and `analytics-consent-granted` is still dispatched. `/privacy-policy.html` section 15 now describes the consented pseudonymous identifiers in Jotform, the webhook and server-side GA4 measurement; owner to review the wording.
+`assets/js/cookie-consent.js` now keeps three optional choices independent: analytics grants only `analytics_storage`; booking-source permission enables only the optional UTM purpose (currently feature-flagged off); advertising permission, default off, controls ad storage signals and click-ID handoff. Old records do not grant the new source or advertising permissions. A separate `bookingSourceChoiceMade` marker distinguishes an explicit source rejection from merely accepting analytics; records without this marker fail closed. Withdrawal denies the relevant signals, clears the corresponding session identifiers and cleans Jotform links. With activation separately approved, `booking_source_consent` is copied from the site's saved consent state as `granted` or an explicit `denied`; missing/legacy choices stay absent. The site removes any URL-supplied value before preparing the paid-form link. This field is metadata, not an authority to enable tracking or proof of informed consent. This is offline source only; `privacy-policy.html` contains draft amendments with human-review comments, and neither the consent interface nor policy changes have been deployed or legally approved.
 
 ## Jotform setup
 
-1. In the form builder add **hidden** fields (default empty) with these exact **Unique Names**: `analytics_consent`, `ads_consent`, `ga_client_id`, `ga_session_id`, `ga_session_number`, `gclid`, `gbraid`, `wbraid`. Jotform pre-fills a field from a URL parameter of the same name.
-2. Settings > Integrations > Webhooks > add `https://<worker-name>.<ACCOUNT_SUBDOMAIN>.workers.dev/jotform?token=<WEBHOOK_SECRET>`.
-3. Keep Thank You redirect `https://singtheeasyway.com/thank-you.html` with no parameters.
-4. Confirm the payment gateway's status semantics and the product field's unique name (see assumptions).
-5. Create a **read-only** API key (Account Settings > API) and confirm the API host.
-6. Make sure the webhook fires for the submission only when payment completes, if the gateway allows. The Worker also verifies payment itself.
+1. Owner-confirmed existing hidden fields are `utm_source`, `utm_medium`, `utm_campaign`, `utm_content`, `utm_term`, `utm_id`, `gclid`, `gbraid`, `wbraid`, `analytics_consent`, `ads_consent`, `ga_client_id`, `ga_session_id`, and `ga_session_number`; do not recreate or alter them. The owner also confirmed `booking_source_consent` now exists exactly once on paid form `262622799830063` as an optional Hidden Short Text field with an empty default and URL prepopulation enabled. No direct Jotform inspection or submission-persistence verification was performed in this repository task.
+2. The website's intended values are the exact strings `granted` and `denied`; because this is a Short Text field, treat missing, empty, malformed or any other value as no established permission. Do not change the field, its default, any existing unique name, payment logic, conditions, notifications or redirects.
+3. The website may populate the field only from its own saved consent choice after the feature flag is separately enabled: `granted` only when booking-source analysis is currently allowed; `denied` only after an explicit saved rejection; omit it for no choice, legacy consent or corrupt consent. It must remove any incoming URL value and must never read the field as permission. A URL-prefilled value alone is not proof of informed consent.
+4. For offline reconciliation, `booking_source_consent` must equal the exact string `granted`, and source attribution additionally requires a separate operator-supplied `booking_source_consent_verified: true` after the privacy-approved evidence model is applied to the available record. This verification flag is not a Jotform field and must not be copied from the URL or hidden field. Until the evidence model is approved and the record satisfies it, keep source/campaign attribution unknown. The configured status field does not itself establish that the choice was informed.
+5. Settings > Integrations > Webhooks > add `https://<worker-name>.<ACCOUNT_SUBDOMAIN>.workers.dev/jotform?token=<WEBHOOK_SECRET>`.
+6. Keep Thank You redirect `https://singtheeasyway.com/thank-you.html` with no parameters.
+7. Confirm the payment gateway's status semantics and the product field's unique name (see assumptions).
+8. Create a **read-only** API key (Account Settings > API) and confirm the API host.
+9. Make sure the webhook fires for the submission only when payment completes, if the gateway allows. The Worker also verifies payment itself.
 
 ## GA4 setup
 
 1. Admin > Data streams > the web stream > Measurement Protocol API secrets > create; use as `GA4_API_SECRET`.
-2. After the new Worker version is separately released and the event is observed in the correct property, mark `consultation_booking_complete` as the Consultation **key event**. Do not import `booking_complete` as an unrestricted Consultation conversion; keep `generate_lead` separate. Do not use any page-view or thank-you event as a conversion.
+2. After the new Worker version is separately released and the event is observed in the correct property, mark `consultation_booking_complete` as a GA4 key event for reporting if approved. The selected Ads method is a separate offline import; do not import the same booking through both methods. Do not use `booking_complete` as an unrestricted Consultation conversion, `generate_lead`, page views or thank-you events as paid conversions.
 3. Validate payloads against `https://www.google-analytics.com/debug/mp/collect?measurement_id=G-72QBZSZZBP&api_secret=...` (the production endpoint returns 2xx even for bad payloads).
 4. Verify in DebugView / Realtime.
 

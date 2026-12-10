@@ -176,8 +176,8 @@ Use `/templates/page-template.html` and `/templates/blog-post-template.html`. Do
 ## 15. Approved assets
 
 - Primary logo: `assets/images/Logo/sing-the-easy-way-logo-transparent.png`
-- Preserved source: `assets/images/Logo/Logo No Background.png`
-- Preserved source: `assets/images/Logo/Logo black backgroud.png`
+- Preserved source: `assets/images/Logo/logo-no-background.png`
+- Preserved source: `assets/images/Logo/logo-black-background.png`
 - Approved owner image: `assets/images/matt/matt-thompson-studio-headshot.webp`
 - Rejected image: `assets/images/matt/matt-thompson-online-vocal-coaching.webp`
 
@@ -268,8 +268,8 @@ Review the complete diff and confirm positioning, exact prices and routes, enqui
 
 The only accepted filename-policy exceptions are:
 
-- `assets/images/Logo/Logo No Background.png`
-- `assets/images/Logo/Logo black backgroud.png`
+- `assets/images/Logo/logo-no-background.png`
+- `assets/images/Logo/logo-black-background.png`
 
 Any other checker failure is a blocker.
 

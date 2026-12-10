@@ -143,8 +143,8 @@ Jotform configuration is external to the repository. Repository code does not pr
 ## 8. Approved assets and evidence
 
 - Primary logo: `assets/images/Logo/sing-the-easy-way-logo-transparent.png`
-- Preserved source logo: `assets/images/Logo/Logo No Background.png`
-- Preserved source logo: `assets/images/Logo/Logo black backgroud.png`
+- Preserved source logo: `assets/images/Logo/logo-no-background.png`
+- Preserved source logo: `assets/images/Logo/logo-black-background.png`
 - Approved owner image: `assets/images/matt/matt-thompson-studio-headshot.webp`
 - Rejected image: `assets/images/matt/matt-thompson-online-vocal-coaching.webp`
 

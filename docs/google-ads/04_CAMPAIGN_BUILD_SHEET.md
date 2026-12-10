@@ -1,36 +1,34 @@
 # Conditional manual build sheet
 
-OWNER-SUPPLIED REPOSITORY CONTENT. **Planning only; NOT READY.** The original campaign was deleted; no replacement campaign exists. No account evidence was accessed. Do not create, enable, publish or spend under this preparation.
+OWNER-SUPPLIED REPOSITORY CONTENT. **PREPARED only; NOT CONFIGURED and NOT READY TO SERVE.** The owner reports that the original campaign was deleted and no replacement exists. No Google Ads account evidence was accessed, so account-level campaign status and spend are not independently verified. No campaign, conversion action, budget, or spend was created by this preparation.
 
 | Field | Proposed value / required verification |
 |---|---|
-| Campaign | Search-only replacement campaign — not created; campaign name and settings remain for manual review and separate authorization. |
+| Campaign / objective | `STEW_UK_Consultation_Search_14d`; one UK Search campaign using a Sales objective, with one campaign-specific paid-Consultation goal only. Prepared offline; not created or configured. |
 | Type and network | Search; Google Search only; Search Partners off; Display Network off. Confirm actual switches in account. |
-| Goal | Verified completed paid Consultation only; verify service-specific primary action, not all-service `booking_complete`. |
-| Location | United Kingdom; presence: people in or regularly in targeted locations. Confirm current interface wording and selection. |
-| Language | English; verify account setting. |
+| Goal | Recommend one standard Google Ads offline-conversion action through the current Data Manager route, independent of Worker deployment. It remains blocked pending consent review, eligible click-ID persistence, verified payment/time and the current import template. Do not also import the same booking from GA4. Exclude all-service `booking_complete`, `generate_lead`, clicks and form starts from campaign goals, including custom goals. |
+| Location | United Kingdom; choose presence (people in or regularly in the UK), not presence-or-interest. Confirm current interface option. |
+| Language | Search campaign language targeting was removed in September 2026; do not specify a campaign-level language. Keep the ad copy and landing page in English. |
 | Ad group | One: `Online Vocal Coaching`. No broad-match positive keywords; exact and controlled phrase candidates only after evidence and review. Exact/phrase can match similar intent, not just literal terms. |
-| Schedule | Fourteen days was previously discussed as a planning scenario only; no schedule is set or approved. A daily average multiplied by days is not a guaranteed spend cap. |
-| Average daily budget | The previously discussed £10/day is historical planning context only, not a current setting or authorization. Daily average budgets are not hard daily limits; verify current Google terms and account behavior before any future decision. |
-| Total | No total maximum is currently approved or configured. Before a future launch, obtain an explicit owner decision on total financial exposure and verify a compatible enforceable control, its scope and billing/tax treatment. Manual pause/alerts are not guaranteed caps. |
+| Audience | One UK Search campaign for serious adults aged 18+ seeking individual online coaching. Target inferred age bands 18–24 through 65+ and exclude `Unknown` only if the account offers it and Matt accepts the reach loss; age inference cannot guarantee every impression is 18+. Use interest audiences in Observation only; no household-income targeting, remarketing or restrictive audience requirement. Do not require professional status or exclude committed beginners. The service remains available from age 16, with guardian purchase for 16–17-year-olds. |
+| Schedule and budget | Initial experiment proposal: £5 average daily budget, scheduled for up to 14 days (about £70 nominal spend). An average daily budget is not a £70 total cap; it may spend up to £10 on a day and up to £152 over a full month. Confirm GBP billing and any independent total-spend control before launch. Pause at £35 if no verified Consultation has processed. No spend is approved. |
 | Automation | No Performance Max, Display, Demand Gen, YouTube, remarketing, audience expansion, broad keywords or automatic keyword expansion. Verify AI Max/search term matching, text customisation/legacy automatically created assets and final URL expansion are off; verify account-level dynamic assets cannot serve. If unavailable, stop. Do not assume one switch disables all automated assets. |
-| Audience | No ADHD/autism or other sensitive targeting; no professional-industry or competitor keywords. Age 16+ service eligibility is communicated on destination; do not assume platform age categories perfectly enforce it. |
-| Asset selection | `05_RSA_AND_ASSETS.csv`: review candidate combinations and four inspected sitelink destinations, all held pending route and device gates. |
-| Billing | GBP account and tax/fees, valid billing status and £70 total financial exposure must be verified by Matt; no billing edits in this task. |
+| Asset selection | Use the adult-focused existing RSA drafts selected below. Do not use the 16+ assets for this adult campaign. Keep sitelinks off until each destination is separately route- and device-reviewed. |
+| Billing | GBP account, billing status and any tax/fees outside the campaign media total require account verification. No billing changes were made. |
 
-**Commercial assessment:** No forecast, attributable paid-Consultation history or economics establishes a suitable budget. A £25 first purchase does not automatically make an acquisition investment profitable; assess contribution margin, suitable subsequent coaching and capacity without inventing conversion rates or revenue. Existing internal forecast thresholds are screening rules only, not spending approval. Any daily-budget scenarios must be labeled as forecasts, not total-spend caps.
+**Commercial assessment:** No conversion forecast, attributable paid-Consultation history or contribution economics are established. On gross Consultation receipts alone, three £25 bookings produce £75 against £70 media spend; 80 produce £2,000 against a £2,000 spend. These are arithmetic thresholds, not forecasts or break-even proof: payment fees, refunds, tax, owner time and other costs are excluded. Do not assume progression into £150 or £1,400 services. Determine actual contribution and capacity before scaling.
 
 ## Destination decision
 
-`book-online.html` accurately gives the £25, 30-minute, Teams assessment, recommendation, audience, consumer booking CTA and privacy link. It positively states contemporary/popular, but does not expressly distinguish classical/operatic work. It also exposes **direct General Enquiry and Professional Enquiry links** alongside the correct paid consumer CTA. Since consumer traffic must not enter either excluded route, this destination **fails the strict route gate**. Copy is not itself proof of a functioning mobile or desktop route, consent or payment.
+**Final destination: `https://singtheeasyway.com/lessons.html`.** Matt's latest reported commercial research recommended this page; the underlying research report is not available in the repository or this session, so no unsupported figures or claims from it are repeated. The page has a search-relevant Vocal Coaching title and canonical, detailed owner-delivered coaching information, client testimonials, full price transparency and a new first-screen CTA for the £25 paid Consultation. The hero CTA leads directly to the existing paid Jotform form. This keeps the organic coaching page and avoids creating a duplicate landing page.
 
-All sitelinks remain on hold. In particular, `pricing.html` also directly links the professional enquiry form. The other inspected sitelink pages have matching topics and paid booking links, but no live route/device or policy verification. Mere presence of other links is not proof of actual misrouting or a Google policy violation; nevertheless, it does not satisfy the existing strict consumer-route requirement. A separately authorised Consultation-focused destination with one paid CTA, necessary privacy/terms/consent access and a scoped navigation review is the recommended remedy; verify all navigation paths and mobile/desktop behaviour before approval. Direct Jotform as an ad destination is not assumed to preserve pre-purchase information or attribution.
+The competing PR route, `book-online.html#consultation`, is more transactional and remains useful as the dedicated booking information page; the existing PR changes keep General and Professional enquiries on their separate routes. It is not the selected Ads destination because the `lessons.html` page better preserves search intent, trust and SEO while its hero now makes the paid offer and next action explicit. Neither page's real mobile rendering or Jotform Consultation preselection is verified. The change is unpublished until the PR is approved and released.
 
-If a separately authorised resolution and all destination gates pass, the supplied candidate URL would be:
+Final URL after website publication and live route/device verification:
 
-`https://singtheeasyway.com/book-online.html?utm_source=google&utm_medium=cpc&utm_campaign=uk_consultation_search_test&utm_content=rsa1`
+`https://singtheeasyway.com/lessons.html`
 
-It is **not an approved final URL now**. The UTM parameters are useful only as initial page labels; there is no evidence they survive the Jotform/payment journey. Do not use the professional or General Enquiry links as consumer destinations. Existing navigation, other pages and sitelinks also need route review; simply choosing another page is not proof of compliance.
+The hero CTA goes directly to `https://pci.jotform.com/form/262622799830063`. Repository `data-booking-option="consultation"` is click-observation metadata; it does not establish that Jotform preselects the Consultation. Do not add a guessed `bookingOptions` query value or send campaign data while the feature flag is disabled. Preserve the separate General and Professional Enquiry destinations. No campaign sitelinks are selected until their complete destination paths pass the same review.
 
 Asset counts in `05_RSA_AND_ASSETS.csv` were checked programmatically as characters including spaces and punctuation; all supplied text uses single-width Latin characters or symbols, so Google’s two-count rule for double-width characters does not change those counts. The limits are 30 for headlines, 90 for descriptions and 25 for callout/sitelink text. Counts are not policy approval; responsive combinations can appear in different orders, so a separate contextual description cannot safely qualify a standalone medical-sounding headline.
 
@@ -38,9 +36,9 @@ Asset counts in `05_RSA_AND_ASSETS.csv` were checked programmatically as charact
 
 | Option | Benefit | Risk and decision |
 |---|---|---|
-| Maximise Clicks with max CPC | Controls bid ceiling while optimising clicks; forecast can be compared at a specific bid. | Bid adjustments apply on top; low cap can restrict delivery. Verify availability and compatibility with any proposed enforceable control in the actual account. £4.50 is **provisional, not approved**; compare with real forecast and forecast gate. |
-| Manual CPC / controlled clicks | Direct max CPC control when offered. | Availability and compatibility with any enforceable control are account-specific; adjustments or enhanced features can change effective bids. No bid approved. |
-| Conversion-based Smart Bidding | Optimises against configured conversion goals. | Low volume and unverified, possibly all-service or duplicated conversion data make automation unsafe to trust blindly; no claim that Google requires a particular minimum. Do not select until service-specific tracking and sufficient account evidence are reviewed. |
+| Manual CPC | Preferred only if genuinely available and suitable for the campaign. | Availability and bid-adjustment behavior are account-specific; no bid is selected or configured. |
+| Maximise Clicks with a CPC cap | Fallback only if Manual CPC is unavailable or unsuitable, using a reviewed cap based on a dated forecast. | No CPC forecast or cap is available; do not invent one. Bid adjustments can affect effective costs and a cap is not a total-spend limit. |
+| Conversion-based Smart Bidding | Not recommended before reliable service-specific conversion volume. | Conversion status is PREPARED, not LIVE-PROCESSED or PRIMARY; do not optimize toward an unverified or mixed goal. |
 
 An internal decision gate, **not a Google benchmark or promise**: at least 15 forecast relevant clicks, total forecast cost at most £70, implied average CPC at most £4.67 (rounded from £70/15 = £4.666...), and predominantly paid private online vocal-coaching intent. Apply both cost and click conditions, not rounded CPC alone. A first failure permits **one** documented refinement with secondary candidates; a second failure means recommend **£0**.
 
@@ -48,28 +46,48 @@ An internal decision gate, **not a Google benchmark or promise**: at least 15 fo
 
 The eight primary exact and two primary phrase candidates in `02_KEYWORD_PLANNER_INPUT.csv` remain research inputs. Strongest semantic fit: `[private vocal coach online]`, `[private singing lessons online]`, `[online vocal coach]`, `[online vocal coaching]`; still no forecast or proof they are current campaign keywords. `[online singing teacher]`, `[online singing lessons]`, `[singing lessons online]`, `[vocal lessons online]` and the two phrases are broader in intent and can attract children, free resources or price-shopping; review actual queries. Five secondary exact candidates are reserved for one refinement. None of the included positive terms is inherently a problem-only or exercise-information query; such searches, professional/medical intent and competitors are not candidates.
 
-Use the reviewed negatives individually, not as a blanket list: `free trial`, `taster`, `vocal remover`, `medical treatment` and `in-person lessons` are higher-confidence proposals with documented false-positive risks. Review `free`, `cheap`, `app`, `choir`, `classical`, `kids`, `near me` and medical terms carefully; no automatic beginner or UK regional exclusion. Phrase/exact negatives do not cover every variant, and positive exact can match similar intent. The CSV remains provisional, not approved for application.
+Use the reviewed negatives individually, not as a blanket list: `free trial`, `taster`, `vocal remover`, `medical treatment` and `in-person lessons` are higher-confidence proposals with documented false-positive risks. Review `free`, `cheap`, `app`, `choir`, `classical`, `kids`, `near me` and medical terms carefully; do not blanket-exclude beginners, children/parents, or UK regions. Phrase/exact negatives do not cover every variant, and positive exact can match similar intent. Reuse the existing CSV; its candidates remain provisional, not approved for application.
 
 ## Recommended RSA for owner approval
 
-These are **selected from the existing draft asset file**, not previously owner-approved ad wording. The last two headlines and third description were already proposed as replacements in that file; the other selected items are retained existing drafts. Count includes spaces and punctuation; all use single-width text. Do not add them to the account now; review combinations, policy and the final destination. No pinning is assumed; each combination must remain accurate.
+These are the existing prepared assets selected for an adult Consultation
+campaign. Do not use the 16+ headline, description or callout in the
+adult-targeted ad. Counts include spaces and punctuation. This is draft
+campaign material, not account configuration or live policy approval. Check
+every possible combination against the final destination; no pinning is
+assumed.
 
-| Headline | Count | Headline | Count |
-|---|---:|---|---:|
-| Online Vocal Coaching | 21 | £25 Vocal Consultation | 22 |
-| Private Coaching On Teams | 25 | One-to-One With Matt | 20 |
-| Contemporary Singing Coach | 26 | Coaching For Singers 16+ | 24 |
-| Feel Stuck With Your Voice? | 27 | Private Online Vocal Coach | 26 |
-| Book Your Vocal Assessment | 26 | Individual Vocal Assessment | 27 |
-| Coaching Around Your Voice | 26 |  |  |
+| Selected RSA headline | Characters |
+|---|---:|
+| Online Vocal Coaching | 21 |
+| £25 Vocal Consultation | 22 |
+| 30-Minute Consultation | 22 |
+| Individual Vocal Assessment | 27 |
+| Assessment-Led Coaching | 23 |
+| One-to-One With Matt | 20 |
+| Owner-Delivered Coaching | 24 |
+| Contemporary Singing Coach | 26 |
+| Popular Singing Coaching | 24 |
+| Online Sessions On Teams | 24 |
+| Private Vocal Coach Online | 26 |
+| Your Voice, Your Assessment | 27 |
+| Book A Paid Consultation | 24 |
+| Begin With An Assessment | 24 |
 
-| Description | Count | Status |
-|---|---:|---|
-| £25 for a private 30-minute vocal assessment and recommendation with Matt Thompson. | 83 | Existing draft; offer verified in repository, live booking unverified. |
-| Book a paid Consultation online. Private coaching and longer development are available. | 87 | Existing draft; destination/route gate outstanding. |
-| Explore private vocal coaching. An individual assessment and recommendation on Teams. | 85 | Existing revised proposal; avoid implying a guaranteed outcome. |
+| Description | Characters |
+|---|---:|
+| £25 for a paid 30-minute online Consultation with an individual vocal assessment. | 81 |
+| Owner-delivered one-to-one coaching for contemporary and popular singers. | 73 |
+| Sessions are online on Microsoft Teams. Start with an assessment and recommendation. | 84 |
+| Explore private vocal coaching. An individual assessment and recommendation on Teams. | 85 |
 
-Callouts retained for review: `Live On Microsoft Teams` (23), `Owner-Delivered Coaching` (24), `Contemporary & Popular` (22), `For Singers Aged 16+` (20), `One-To-One Online` (17). Guardian purchase requirement must be visible at destination. `No Generic Curriculum` is not generally applicable without Programme context. No ad uses medical diagnosis; contextual combinations, actual ad status and editorial approval remain unverified.
+Callouts retained for review: `Live On Microsoft Teams` (23),
+`Owner-Delivered Coaching` (24), `Contemporary & Popular` (22), and
+`One-To-One Online` (17). Do not use `For Singers Aged 16+` in the
+adult-targeted campaign. `No Generic Curriculum` is not generally applicable
+without Programme context. No selected ad uses a medical-diagnosis,
+guaranteed-result or comparative-superiority claim. Account review remains
+outstanding.
 
 ## Manual interface order (future only)
 
@@ -79,36 +97,35 @@ Callouts retained for review: `Live On Microsoft Teams` (23), `Owner-Delivered C
 4. Only after explicit permission, align its goal, ad group, reviewed exact/phrase keywords, negatives and approved RSA and destination. Review paused status and all policy warnings.
 5. Stop before enabling or publishing anything; launch requires a later separate explicit instruction after all gates pass.
 
-## 9 December 2026 proposed build (offline only)
+## 10 December 2026 proposed build (offline only)
 
 **Status: draft; not created, configured, or approved to spend.** Current
-default branch is `main` at `0fa1b356c679d68b6dc2072f36f018e7e3b59722`. The original
+default branch is `main` at `eaa5562be897e11ccad71b162c891450d0ee6a3e`. The original
 campaign remains deleted. The historical £10/day is not a budget proposal or
 authorization.
 
 | Setting | Proposed value |
 |---|---|
-| Campaign name/objective | `STEW_UK_Consultation_Search_14d`; Search campaign for completed paid Consultation bookings only. |
+| Campaign name/objective | `STEW_UK_Consultation_Search_14d`; Sales objective; one campaign-specific conversion goal containing only the verified paid Consultation action. |
 | Network | Google Search only; opt out of Search Partners and disable Display. Confirm both network controls in the actual account. |
-| Location/language | United Kingdom; English; location option set to people in or regularly in the UK (presence), not presence-or-interest. |
-| Audience | Observation only if used; no sensitive-category targeting, age inference, or audience expansion. |
+| Location and language | United Kingdom; choose presence (people in or regularly in the UK), not presence-or-interest. Search campaign-level language targeting was removed in September 2026; do not specify an English campaign-language control. Keep the ads and destination in English. |
+| Age and audience | Use 18–24, 25–34, 35–44, 45–54, 55–64 and 65+ age ranges; exclude `Unknown` if the account supports it to reduce under-18 reach, accepting that some eligible adults may also be excluded. Age is inferred and cannot guarantee every impression is 18+. Use any interest audiences in Observation only; do not use household-income targeting or remarketing. |
 | Keywords | Existing eight exact and two phrase primary candidates in `02_KEYWORD_PLANNER_INPUT.csv`; no broad match. The five existing secondary exact candidates are eligible for at most one documented refinement, only if Planner evidence justifies it. |
-| Bidding | Maximize Clicks with an initial maximum CPC limit of £2 as a conservative test setting, subject to the live account offering it. This controls bids, not total spend; it is not based on invented CPC forecasts. Do not use conversion-based Smart Bidding without verified Consultation-only history. |
-| Budget/period | New Search campaign total budget: £70 over 14 days (a £5/day arithmetic average, not a daily cap), only if the account supports the documented total-budget feature. This is a proposed media-spend ceiling, not approval. Confirm any tax/fees and obtain owner approval for the all-in charge. If a hard total control is unavailable, do not substitute a daily average budget or manual pause; keep the campaign uncreated. |
-| Final URL | `https://pci.jotform.com/form/262622799830063` is the owner-specified booking candidate. Confirm it presents the £25 Consultation route and preserves consent/attribution. Do not assume form preselection or live destination quality. |
-| Sitelinks/assets | Candidate copy is in `05_RSA_AND_ASSETS.csv`. Hold all non-form destination links until navigation is checked: `book-online.html` and `pricing.html` expose the separate professional route; `book-online.html` also exposes General Enquiry. |
+| Bidding | Manual CPC first if genuinely available and suitable. Otherwise use Maximise Clicks only with an owner-reviewed CPC cap and active query controls; do not invent a bid or cap. Do not use Maximise Conversions or target CPA before reliable Consultation conversion volume. |
+| Budget/period | Proposed initial test: £5 average daily budget for up to 14 days, about £70 nominal spend. Google Ads average daily budgets may spend up to 2× on a day and have a monthly limit of 30.4×; this is not a £70 cap. Pause at £35 if no independently verified Consultation has processed. If Matt requires a hard £70 ceiling, do not launch until a compatible total-spend control is verified. No spend is approved. |
+| Final URL | `https://singtheeasyway.com/lessons.html`. The page's hero clearly identifies the £25 paid, 30-minute Consultation on Microsoft Teams, individual assessment and next-step recommendation; its CTA leads to `https://pci.jotform.com/form/262622799830063`. Preselection is **not verified**; `data-booking-option` is click-observation metadata, not proof of Jotform prefill. |
+| Sitelinks/assets | Use the selected adult-focused RSA and callout copy above. Keep sitelinks off until each destination passes the consumer-route and device review; do not link to General or Professional enquiry forms. |
 | Automation controls | Keep Search Partners, Display, broad match, AI Max/search-term expansion, text customization/automatically created assets, final-URL expansion, and automated audience expansion off where controls exist. Inspect account-level assets separately. |
 
 ### Draft responsive-search-ad assets
 
-`05_RSA_AND_ASSETS.csv` contains the proposed 15 headlines (each at most 30
-characters), four descriptions (each at most 90), callouts (each at most 25),
-and sitelink text (each at most 25). Current Google specifications permit up
-to 15 RSA headlines and four descriptions. Draft combinations are not policy
-approval. “Diagnosis-led” was translated to assessment-led, and “elite” was
-not used as a comparative claim: copy avoids medical diagnosis, guaranteed
-results, testimonials, and unsupported superiority. Verify every combination
-and landing page before any future account entry.
+`05_RSA_AND_ASSETS.csv` contains the prepared asset set; the selected pack
+above uses 14 headlines (maximum 30 characters each) and four descriptions
+(maximum 90 each). Google currently supports up to 15 headlines and four
+descriptions. Callout and sitelink text limits are 25 characters. Existing
+16+ audience assets are not selected for an adults-only campaign. Draft status
+does not establish ad policy approval. Copy avoids medical diagnosis,
+guaranteed results, testimonials and unsupported superiority.
 
 ### Review and stop rules
 
@@ -134,8 +151,90 @@ enforceable, keep the replacement campaign uncreated/unlaunched until a
 supported total-budget control is verified; do not treat alerts or a daily
 budget as equivalent.
 
-Official guidance consulted 9 December 2026: [campaign total budgets](https://support.google.com/google-ads/answer/10486938?hl=en),
+Official guidance consulted 10 December 2026: [campaign total budgets](https://support.google.com/google-ads/answer/10486938?hl=en),
 [Search total-budget FAQ](https://support.google.com/google-ads/answer/15137812?hl=en),
+[spending limits](https://support.google.com/google-ads/answer/10486637?hl=en),
 [Maximize Clicks](https://support.google.com/google-ads/answer/6268626?hl=en),
-[location options](https://support.google.com/google-ads/answer/1722038?hl=en-GB),
-and [Search Network settings](https://support.google.com/google-ads/answer/1722047?hl=en-GB).
+ [location options](https://support.google.com/google-ads/answer/1722038?hl=en-GB),
+ [Search Network settings](https://support.google.com/google-ads/answer/1722047?hl=en-GB),
+ [Search language targeting](https://support.google.com/google-ads/answer/1722078?hl=en-GB),
+ [demographic targeting](https://support.google.com/google-ads/answer/2580383?hl=en),
+ [audience observation](https://support.google.com/google-ads/answer/7365594?hl=en),
+ [responsive search ads](https://support.google.com/google-ads/answer/7684791?hl=en),
+ [campaign-specific conversion goals](https://support.google.com/google-ads/answer/9143218?hl=en).
+
+## Consolidated campaign recommendation — offline, not approved
+
+| Item | Proposed, subject to all gates |
+|---|---|
+| Objective / structure | `STEW_UK_Consultation_Search_14d`; Sales objective; one campaign-specific goal for one verified paid £25 Consultation, one `Online Vocal Coaching` ad group. Target serious adults seeking individual online contemporary/popular coaching. Reuse the existing exact/phrase candidate set and reviewed negatives; no broad match or new keyword discovery. |
+| Networks / location / language | Google Search only; Search Partners and Display excluded; UK presence targeting (not presence-or-interest). Use adult age bands and exclude Unknown only if the owner accepts the reach loss; inference cannot guarantee that every impression is 18+. Use any interests in Observation. Search campaign-level language targeting was removed in September 2026; no English language control is required. Keep ad and destination in English. |
+| Final URL | `https://singtheeasyway.com/lessons.html`. Its hero CTA leads directly to `https://pci.jotform.com/form/262622799830063`; no Jotform preselection is claimed. The separate General and Professional enquiry routes remain unchanged. The page is unpublished and its live/mobile journey remains unverified. |
+| Conversion | Recommended single method: standard Google Ads offline conversion import via the current Data Manager route, using one supported, separately permitted click ID plus an authoritative conversion time, verified captured £25 GBP Consultation, and stable transaction/order identifier. Do not include enhanced-conversion personal data. This does not depend on the Worker, but is currently BLOCKED: click-ID persistence and consent-model adequacy are unverified, and there is no eligible payment/import mapping in evidence. Exclude refunded/disputed/unpaid transactions. Do not also import `consultation_booking_complete`; never count one booking twice. |
+| Ads / bidding | Reuse the selected RSA assets above. The package uses 14 headlines (≤30 characters) and four descriptions (≤90). No CPC or volume forecast is claimed. Use Manual CPC if available and suitable; otherwise use Maximise Clicks only with an owner-reviewed CPC cap and active query controls. No conversion-based bidding until a reliable Consultation signal exists. |
+| Monitoring / stop | Daily spend, query, location/network and policy-status checks during any separately authorized test; structured day-7 and final day-14 review. Stop for wrong price/service, route leakage, consent mismatch, duplicate/refunded conversion, unsupported traffic or approaching the approved total. The existing £35 no-verified-Consultation pause threshold is a proposed guard, not approval. |
+
+### Budget recommendation (not approved expenditure)
+
+| Scenario | Period and daily equivalent | Exposure control and review |
+|---|---|---|
+| A. Initial controlled test (recommended first) | £5 average daily budget for up to 14 days; approximately £70 nominal spend. | Monitor daily; pause at £35 if no verified paid Consultation has processed; end after 14 days and review. A £5 average daily budget can spend up to £10 on a day and up to £152 over a full month. The 14-day end date and pause trigger are operational controls, not a hard £70 cap. If an enforceable total cap is essential, verify an available supported total-budget control before launch or do not launch. |
+| B. Later staged ceiling (not a launch plan) | Up to £2,000 only as a later owner-approved ceiling, released in separate evidence-based tranches. | No automatic 60-day campaign or single £2,000 commitment. Each tranche requires verified paid Consultation economics, capacity, measurement and separate owner approval; review actual spend and search terms before authorising another tranche. |
+
+If available, platform spend alerts are supplementary early warnings, not
+spending caps. Assign a named human monitor before launch. A campaign-total
+budget may provide a separate control if its current availability, currency,
+dates and billing scope are verified in the live account; no such control was
+checked or configured here.
+
+Google's current public guidance distinguishes campaign-total controls from
+average daily budgets. With a £5 average daily budget, the ordinary daily
+limit is £10 and the monthly limit is £152; ad scheduling does not reduce the
+30.4× monthly limit. The proposed £70 is only the nominal 14-day arithmetic,
+not a hard maximum. Sources: [campaign total budgets](https://support.google.com/google-ads/answer/10486938?hl=en),
+[Search total-budget FAQ](https://support.google.com/google-ads/answer/15137812?hl=en),
+and [spending limits](https://support.google.com/google-ads/answer/10486637?hl=en).
+
+### Keyword Planner forecast procedure (no campaign creation)
+
+Reuse `02_KEYWORD_PLANNER_INPUT.csv`; do not restart keyword discovery.
+Google's current Keyword Planner accepts a one-column CSV with the header
+`Keyword` through **Get search volume and forecasts**. Prepare that temporary
+one-column file from only the already selected primary keyword text; do not
+upload the multi-column repository CSV or the negative list. Select the UK
+market and Google Search where available, use the existing December forecast
+period/settings if the owner-accessible export provides them, and save the
+new run as a dated forecast rather than overwriting historical estimates.
+The Planner keyword list is demand evidence, not proof of exact/phrase-match
+campaign traffic; keep the campaign's actual keywords on the reviewed exact
+and controlled phrase list and broad match off. Capture forecast clicks,
+impressions, cost and average CPC for the proposed £5/day, up-to-14-day
+window. The source report/export and authenticated Planner access were not
+available here, so no numbers or CPC cap are supplied. Do not create a
+campaign to obtain a forecast. See Google's [Keyword Planner upload guidance](https://support.google.com/google-ads/answer/12059261?hl=en)
+and [Keyword Planner overview](https://support.google.com/google-ads/answer/7337243?hl=en).
+
+### First 60-day optimisation framework (staged, not authorised)
+
+| Period | Operating review |
+|---|---|
+| Before day 1 | Verify destination and mobile route, payment conversion, consent, billing and spend controls. Set £5 average daily for no more than 14 days only after explicit budget and launch approval; assign a named daily monitor. |
+| Days 1–3 | Check spend, search terms, UK presence, network, policy and page/form availability daily. Pause immediately for wrong offer, non-UK or excluded-network traffic, tracking/consent mismatch, duplicate conversion or suspected payment issue. |
+| Days 4–7 | Continue daily checks; review queries against the existing negative decision table individually. Do not apply provisional negatives wholesale or expand to broad match. |
+| Days 8–14 | Review verified paid Consultations, captured GBP value, refunds, source quality, cost per paid Consultation and capacity. Pause at £35 if none has processed. Stop the test at day 14 and decide from verified evidence; no automatic continuation. |
+| Days 15–30 | No further spend unless Matt approves a distinct tranche after verified contribution and service capacity. Reconcile refunds, fees and actual ad spend; treat unknown values as unknown. |
+| Days 31–60 | If separately approved, review queries and verified outcomes at least weekly and spend daily. Scale only through explicit incremental caps; stop on deteriorating paid-booking quality, unresolved conversion gaps, capacity limits or budget threshold. £2,000 remains a later ceiling, not automatic spend. |
+
+Gross-revenue arithmetic only: three £25 Consultations are £75, exceeding
+£70 media spend; 80 are £2,000, matching the second scenario. Neither is a
+forecast or true contribution break-even: fees, refunds, tax, owner time and
+other costs remain excluded. £150 coaching or £1,400 Programme revenue may
+only be included when separately evidenced, not assumed as progression.
+
+Both scenarios require Matt's explicit spend and total-exposure approval,
+verified GBP billing and any tax/fee treatment, processed Consultation
+conversion, consent and source continuity, the published destination and
+mobile journey, the reviewed exact/phrase and negative lists, final RSA,
+location/network/bidding controls, policy checks, named monitoring owner and
+stop conditions. No campaign, conversion action, account setting or
+expenditure is authorized here.
