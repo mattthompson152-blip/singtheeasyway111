@@ -78,6 +78,50 @@ payment to satisfy it.
   material inaccuracies in the draft, and approve publication separately.
   Neither decision is inferred here, and this package is not legal
   certification.
+- **Exact lawful-basis and storage/access decisions:** the controller, with
+  privacy advice, must record the applicable UK GDPR lawful basis for (a)
+  GA4 website measurement, including page URLs and UTMs; (b) optional
+  booking-source capture, Jotform submission association and source-to-
+  revenue reporting; (c) optional Google Ads click-identifier handling and
+  any later conversion import; and (d) processing required to take and
+  reconcile a paid booking, separately from optional attribution. The
+  reviewer must also determine which browser storage/access operations
+  require consent under applicable e-privacy rules, including analytics
+  cookies, the first-party preference cookie and session storage. Do not
+  assume one lawful basis covers every purpose or infer that consent to one
+  purpose authorizes another.
+- **Exact data-sharing decisions:** approve the described recipients and
+  fields for each purpose: GA4 may receive consented website events, page
+  URLs and UTMs, with `gclid`, `gbraid` and `wbraid` removed from its
+  configured `page_location`; the paid Jotform route may receive latest
+  permitted UTMs and the browser-reported booking-source status only after
+  its separate choice and feature approval; supported Google Ads click IDs
+  may be passed to that paid form only after the separate advertising
+  choice; Stripe receives payment/transaction information but no campaign
+  values; offline reconciliation joins authorized Jotform submission and
+  Stripe payment metadata; any later Ads import must be limited to the
+  approved conversion fields and must not also import the same booking
+  through GA4. Confirm whether those disclosures, provider roles and
+  purposes are accurate.
+- **Exact provider-retention and transfer decisions:** before publication,
+  confirm the actual Jotform submission retention, deletion/trash and
+  backup behavior; Stripe payment-record retention and deletion limits;
+  configured GA4 property retention and cookie behavior; applicable Google
+  Ads conversion-data retention; and GitHub Pages access-log contents and
+  retention. Confirm each provider's controller/processor or other role,
+  relevant subprocessors, processing locations and transfer safeguards from
+  the applicable account settings and contracts. These values are
+  **unverified**; do not state a duration, location or deletion guarantee
+  until confirmed. The first-party consent cookie's 365-day expiry is
+  established by code, while browser session-storage lifetime is
+  browser-controlled.
+- **Exact approval record:** the independent privacy reviewer must record
+  approval or requested changes against the proposed consent interface and
+  the exact draft wording in Privacy Policy sections 11, 12 and 15, plus
+  their lawful-basis, evidence, data-sharing and provider-fact decisions.
+  Matt must separately confirm controller-side facts and authorize
+  publication. Neither this record nor commercial approval is independent
+  legal certification.
 - **Activation conditions:** document the privacy review's decision and any
   required lawful-basis/notice changes; confirm material provider facts;
   verify the consent controls and, when available, Jotform persistence using
