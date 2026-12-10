@@ -46,6 +46,14 @@ The new adult-focused RSA and asset candidates are prepared for this instruction
 
 ## Conversion measurement
 
+**10 December 2026 diagnosis of Matt's own £25 Consultation test (not an advertising-acquired customer; excluded from genuine revenue and Ads conversions).** Evidence read from authenticated Jotform, Stripe, Cloudflare and GA4 sessions; limits stated.
+
+- **Confirmed:** Jotform submission 23 (10 Dec 2026, Consultation, 25.00 GBP, `analytics_consent=1`, GA client and session identifiers captured). The matching Stripe PaymentIntent is £25.00 GBP and shows **Reversed**, with a full refund at 19:10 UK on 10 December; net retained £0. GA4 (`G-72QBZSZZBP`, "Arpeggio Music - GA4") holds no `booking_complete`, `consultation_booking_complete` or `generate_lead` for 1 Nov to 10 Dec.
+- **Confirmed:** the Jotform webhook is configured to the Worker `/jotform` route. Retained Cloudflare Worker request logs show a POST to `/jotform` at 19:10:28 GMT on 10 December. The Worker ran (`outcome: ok`, no exception) and returned **HTTP 500**. Earlier POSTs on 8 and 9 December were also logged as errors.
+- **Inference, not proven:** in the repository source, 500 is returned only for `not_configured` (missing Jotform API key, GA4 API secret or product-field name value) or `invalid_product_map`, both checked before payment verification. Secret and variable names exist in the dashboard, but values were not read, and the deployed version may differ from `main`. So the Worker most likely never reached Stripe verification, and the refund is **not** shown to be the reason no event was sent. Application-level log lines were not retained, so the specific 500 reason is unverified.
+- **Refund exclusion:** the refund would independently exclude this transaction under the documented Stripe verifier, but that was not demonstrated for this event. Exclusion from genuine revenue and Ads conversions is by policy and is not dependent on the Worker.
+- **Code correction:** none justified yet; the cause is a probable deployed-configuration problem, not an established repository defect. Nothing was replayed, created or changed.
+
 **Prepared, not configured or production-verified.** The recommended offline Ads import is blocked until consent-model adequacy, eligible click-ID persistence, authoritative paid-booking/time evidence, and import mapping are established. A distinct `consultation_booking_complete` GA4 event is a separate prepared path, not production-verified, imported, or an Ads primary; do not double-count it with an offline import. Clicks, form starts, page views, thank-you visits, `generate_lead`, and unfiltered multi-service `booking_complete` are not paid Consultation conversions.
 
 ## Outstanding work and genuine blockers
@@ -60,9 +68,19 @@ The new adult-focused RSA and asset candidates are prepared for this instruction
 
 The missing research report, Planner export, account evidence and production observations are evidence gaps—not permission to recreate research, infer values, or bypass a gate. The controller publication decision is recorded; advertising-purpose consent evidence and Jotform persistence for any attribution remain unverified.
 
+## Deployed Worker finding (read-only Cloudflare check, 10 December 2026)
+
+- The 19:10:28 GMT HTTP 500 ran Worker version `bd76b7ee` (Dashboard secret change, 9 Dec 18:20 UTC). Its code is the last Wrangler deployment of 13 Oct 2026, which predates every December repository change (Stripe verifier, Consultation-only event, price corrections, diagnostics). Those changes are merged but not deployed.
+- The 13 Oct code has only one explicit 500: `not_configured` (empty `JOTFORM_API_KEY`, `GA4_API_SECRET` or `PRODUCT_FIELD_NAME`). It has no `invalid_product_map` path. So `not_configured` is the **probable** cause (inference, not verified: retained logs carry no app-level detail).
+- Bindings present: `GA4_API_SECRET` and `JOTFORM_API_KEY` (secrets, values hidden, so emptiness cannot be tested), `PRODUCT_FIELD_NAME` = `bookingOptions` (non-empty). Therefore the empty value, if any, is one of the two secrets; the Jotform field's unique name matching `bookingOptions` is unconfirmed.
+- Stripe verification and the refund exclusion never ran in production because that code is not deployed. The refund is therefore not shown to be the cause.
+- No code defect is established; no code change is justified.
+
 ## Next executable action
 
-**Expose the authenticated Google Ads tab to Copilot Browser Use, then identify campaigns and complete the authorized Search setup in paused/non-serving state only. Do not activate ads or spend.**
+**Matt re-enters the `JOTFORM_API_KEY` and `GA4_API_SECRET` secrets in Cloudflare (values are not recoverable from the dashboard) and confirms the Jotform field unique name is `bookingOptions`. Then separately authorise a deployment of current `main` (rollback target: version `bd76b7ee`) and one genuine, non-refunded Consultation to verify the event. Keep the Google Ads campaign `STEW | UK | Consultation | Search` (ID 24625725595) Paused; no activation or spend.**
+
+Google Ads conversion goal, business name/logo and advertiser verification were not progressed in this pass: the campaign still inherits the default lead goal, the conversions list did not render, and branding shows "Get access" (verification, a step for Matt). Last verified spend £0.
 
 ## Source documents
 
