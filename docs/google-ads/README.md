@@ -2,9 +2,9 @@
 
 **Current marketing status:** [docs/marketing-project-status.md](../marketing-project-status.md) is the single current status record. Read it before using this preparation pack; this README and the linked documents provide supporting evidence, not a second status register.
 
-OWNER-SUPPLIED REPOSITORY CONTENT. Updated 10 December 2026 against `main` at `eaa5562be897e11ccad71b162c891450d0ee6a3e`. This is a manual-review pack, not a launch authorisation.
+OWNER-SUPPLIED REPOSITORY CONTENT. Updated 10 December 2026 from `main` at `a6ba80e3d87bb86ae6c67d4284624c65a80c167f`. This is an offline preparation pack, not a launch authorisation.
 
-**NOT READY. The owner reports the original campaign was deleted and no replacement exists. No advertising spend is authorized; account spend is unverified.** Older statements in this pack that an existing campaign is paused are superseded by the owner's current instruction. The proposed £5 average daily budget for up to 14 days is unapproved and is not a hard £70 cap; the £35 pause trigger if no verified Consultation has processed is also operational guidance, not approval. The £2,000 amount is a later staged ceiling only. The historical £10/day is not a current account setting or launch authority. Do not create a campaign or change any account, site or protected system under this preparation.
+**NOT READY TO SERVE.** Matt's current instruction authorizes one adult-focused Search campaign to be configured and saved paused/non-serving if account access permits. It does not authorize activation or expenditure. No account changes were made: authenticated browser access and DNS resolution were unavailable. Account status, budget, billing and spend remain unverified. The proposed £5 average daily budget for up to 14 days is not a hard £70 cap; the £35 pause trigger if no verified Consultation has processed is operational guidance, not spend approval. The £2,000 amount is a later staged ceiling only. The historical £10/day is not a current account setting or launch authority.
 
 | Document | Purpose |
 |---|---|

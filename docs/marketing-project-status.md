@@ -1,12 +1,14 @@
 # Current Marketing Project Status
 
 **Status date:** 10 December 2026
-**Repository evidence checked:** `main` at `ce4f8e1592ee019532179727d2a98b4ff0a73320`
+**Repository evidence checked:** `main` at `a6ba80e3d87bb86ae6c67d4284624c65a80c167f`
 **Use:** This is the single current marketing-status record. Read it before marketing or advertising work, then consult the linked evidence for detail. It summarizes repository evidence and owner-reported information; it is not authorization to change an account, publish, or spend.
 
 ## Overall status
 
 **Google Ads: NOT READY. No advertising spend is authorized.** Matt reports that the original campaign was deleted and no replacement exists. The Ads account and spend have not been independently checked, so do not present either as verified account state.
+
+Matt's 10 December instruction authorizes preparation of one adult-focused Search campaign and, if account access permits, saving it paused and non-serving. It explicitly does not authorize activation or expenditure. No Google Ads account change was made: the available browser had no authenticated tabs, and live DNS lookup failed for both Google Ads and the landing page. Campaign existence, settings, billing and spend remain unverified.
 
 ## Completed work
 
@@ -14,6 +16,7 @@
 - The Google Ads preparation pack already records the candidate keywords, reviewed negative-keyword decisions, draft RSA assets, proposed campaign settings, evidence limits, and prelaunch gates. These are preparation materials, not an approved campaign or approved advertising assets.
 - PR #69 is merged to `main` (merge commit `ce4f8e1`). The selected landing-page changes are in repository source. The latest successful Pages build recorded in the evidence pack is for `eaa5562be897e11ccad71b162c891450d0ee6a3e`, before the merge; no later publication or live-route verification is recorded. Treat deployment and live behavior as unverified.
 - Offline conversion and attribution preparation is documented. No Google Ads or GA4 account configuration, production conversion processing, or attributable paid Consultation is established by the available evidence.
+- The adult-focused campaign copy, controlled keyword/negative candidates and asset instructions are prepared in the latest section of `docs/google-ads/04_CAMPAIGN_BUILD_SHEET.md` and in `docs/google-ads/05_RSA_AND_ASSETS.csv`. They remain offline drafts; the account and live landing page could not be checked.
 
 ## Current decisions
 
@@ -31,7 +34,7 @@
 |---|---|
 | Campaign | `STEW_UK_Consultation_Search_14d`; one UK Search campaign |
 | Network and location | Google Search only; Search Partners and Display off; UK presence targeting |
-| Audience | Adult-focused targeting, with its reach limitations and age-inference caveat documented in `docs/google-ads/04_CAMPAIGN_BUILD_SHEET.md` |
+| Audience | Target supported 18+ age bands; do not exclude age-unknown or other suitable adult groups without evidence. Platform age is inferred, not a guarantee. |
 | Keywords | Existing exact/controlled-phrase candidates only; no broad match; all candidates remain provisional |
 | Destination | `https://singtheeasyway.com/lessons.html`; live route/device behavior unverified |
 | Conversion | One verified paid Consultation via the recommended offline-import route; currently blocked |
@@ -39,7 +42,7 @@
 
 ## Approved advertising assets
 
-**None are approved for account use.** `KEEP` and “draft” in `docs/google-ads/05_RSA_AND_ASSETS.csv` mean retain for review, not owner approval, Google policy approval, publication, or account configuration. The adult-focused RSA selected in `docs/google-ads/04_CAMPAIGN_BUILD_SHEET.md` is draft copy. Sitelinks are held pending destination and device review. Do not use client reviews as ad endorsements.
+The new adult-focused RSA and asset candidates are prepared for this instruction but were not entered in an Ads account or policy-reviewed in Google's interface. Sitelinks remain held pending live destination and device review. Do not use client reviews as ad endorsements.
 
 ## Conversion measurement
 
@@ -47,17 +50,17 @@
 
 ## Outstanding work and genuine blockers
 
-- Complete the human/privacy decision on whether the current versioned-choice, timestamp, and form records are adequate evidence for source attribution, and document any specific evidence gap. Keep source attribution disabled until then.
+- Preserve the controller publication decision recorded in `docs/attribution-revenue-reporting.md`; it does not itself authorize source-attribution activation or an Ads import. Keep attribution disabled until permitted click-ID persistence, paid-booking evidence and import mapping are verified for the distinct advertising purpose.
 - Establish permitted click-ID persistence through the paid form, authoritative paid Consultation/time evidence, and the exact offline-import mapping using appropriate existing records; do not create a test booking, payment, or production event.
 - Verify destination publication and desktop/mobile journey after an authorized release; confirm actual Jotform behavior without submitting a form.
 - Obtain current account-side evidence for billing, campaign settings, currency, spend controls, conversion configuration, and any dated Keyword Planner export before considering setup.
 - Obtain separate owner authorization for any website release, Ads account change, budget, or launch. None is granted by this status record.
 
-The missing research report, Planner export, account evidence, production observations, and privacy decision are evidence gaps—not permission to recreate research, infer values, or bypass a gate.
+The missing research report, Planner export, account evidence and production observations are evidence gaps—not permission to recreate research, infer values, or bypass a gate. The controller publication decision is recorded; advertising-purpose consent evidence and Jotform persistence for any attribution remain unverified.
 
 ## Next executable action
 
-**Matt: complete and record the human/privacy decision on whether the existing consent evidence is adequate for source attribution, including any precise gap that must be resolved. Keep attribution disabled pending that decision.**
+**Restore an authenticated browser session with working access to the Google Ads account and live landing page, then perform the already-authorized campaign setup in paused, non-serving state only. Do not activate ads or spend.**
 
 ## Source documents
 

@@ -1,6 +1,6 @@
 # Conversion and prelaunch gate
 
-OWNER-SUPPLIED REPOSITORY CONTENT. **Conversion status: PREPARED, not CONFIGURED, LIVE-PROCESSED or PRIMARY. Campaign status: PREPARED offline only; not configured.** The owner reports the original campaign was deleted and no replacement exists. No campaign may be created or launched unless every gate passes and Matt separately explicitly authorises that work. No Google Ads account state or spend was independently inspected. A named event or code file is not proof of live measurement. A `thank-you.html` view is only a receipt-page view, not payment or confirmed appointment.
+OWNER-SUPPLIED REPOSITORY CONTENT. **Conversion status: PREPARED, not CONFIGURED, LIVE-PROCESSED or PRIMARY. Campaign status: PREPARED offline only; not configured.** The owner reports the original campaign was deleted and no replacement exists. Matt's 10 December instruction authorizes one campaign configuration saved paused/non-serving if account access permits; it does not authorize launch or spend. No Google Ads account state or spend was independently inspected, and no account changes were made because authenticated browser access and DNS resolution were unavailable. A named event or code file is not proof of live measurement. A `thank-you.html` view is only a receipt-page view, not payment or confirmed appointment.
 
 ## Measurement hierarchy
 
@@ -94,12 +94,12 @@ The current Worker event is multi-service. Google Ads must not import or optimiz
 - [ ] Correct GBP value, consent behavior, source/medium, GA4 processing and Ads attribution independently verified.
 - [ ] Search campaign only; Search Partners and Display disabled for the initial test.
 - [ ] United Kingdom location targeting uses presence (people in or regularly in included locations), not presence-or-interest, if the control is available; confirm exclusions. Do not set Search campaign language targeting, which Google removed in September 2026.
-- [ ] Aim at adults aged 18+ using current supported adult age ranges; exclude age-unknown only if the owner accepts the reach loss and the interface permits. Do not claim every impression is verified 18+. The service remains available to ages 16–17 with parent/guardian purchase.
+- [ ] Aim at adults aged 18+ using current supported adult age ranges. Do not exclude age-unknown or other suitable adult groups without evidence. Do not claim every impression is verified 18+. The service remains available to ages 16–17 with parent/guardian purchase.
 - [ ] Keyword match types, search terms and negative keywords reviewed; don't enable broad expansion or automated query matching without separate evidence and approval.
 - [ ] Bidding method is suitable for the verified conversion volume; do not optimize toward an unverified or mixed goal.
 - [ ] Daily and total spend controls, account billing, taxes/fees, campaign dates, end/review condition and spend reporting independently checked. The historical £10/day is planning context only; it is not launch authority or a hard cap. Do not assume a daily budget or campaign end date enforces a total ceiling.
 - [ ] Mobile and desktop destination, prices, Consultation description, privacy/policy links, booking route and consumer/professional enquiry separation verified.
-- [ ] Campaign is not created until separately authorized; it must remain paused until every gate passes and Matt separately authorizes launch. No automatic activation.
+- [ ] A paused/non-serving campaign configuration is authorized by Matt's 10 December instruction if account access permits. It must remain paused until every gate passes and Matt separately authorizes launch. No automatic activation or spend.
 
 Use the current Google Ads Data Manager offline-conversion import route,
 not the retired/unsupported legacy upload route. The standard click-ID import
