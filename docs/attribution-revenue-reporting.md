@@ -14,6 +14,50 @@ payment to satisfy it.
 
 ## Privacy decision record — 10 December 2026
 
+- **Owner controller publication decision — Matt Thompson:** Matt, as the
+  data controller and business owner, approves the commercial purpose and
+  publication of PR #69 on the stated basis that the existing GA4 processing
+  and published privacy wording have an appropriately documented lawful basis
+  and comply with applicable UK privacy requirements. This is a controller
+  decision recorded in the repository, not independent legal advice or a
+  certification that each provider's account configuration has been verified.
+- **Lawful-basis decision:** the controller records consent as the basis for
+  (a) consent-gated GA4 website measurement, including consented page URLs
+  and UTMs, and (b) the separate optional booking-source and advertising-
+  identifier purposes. Contractual necessity is the basis for taking and
+  performing a paid booking, while legal obligations cover applicable tax
+  and accounting records. Payment reconciliation is kept separate from
+  optional attribution. A single analytics choice does not authorize the
+  separate booking-source or advertising purposes.
+- **Storage and access decision:** the existing analytics and preference
+  cookies are addressed through the consent notice and withdrawal controls;
+  the consent-preference cookie supports recording browser choices and is
+  treated separately from analytics. Optional booking-source session storage
+  and advertising identifiers are disabled and require separate affirmative
+  choices before any future activation. No booking-source or advertising
+  identifier collection is activated by this publication decision.
+- **Disclosure and evidence decision:** the published wording accurately
+  distinguishes analytics from independent Jotform and Stripe data flows,
+  explains that a link click is not a booking or payment, preserves the
+  optional and withdrawable choices, and states that the browser preference
+  record is not an independent audit log or proof. The non-specific provider
+  retention and transfer wording is considered adequate for publication,
+  without a claim of fixed retention, UK-only processing or immediate
+  erasure. Specific provider durations or deletion guarantees must not be
+  added until account-specific evidence is obtained.
+- **Data-sharing decision:** existing GA4 measurement may receive the
+  consented page URL and UTMs, with `gclid`, `gbraid` and `wbraid` removed
+  from the configured `page_location`. Stripe may receive payment and
+  transaction information, but no campaign values. Jotform may receive
+  submitted booking fields and only separately approved permitted values
+  after activation. An Ads import will remain separately blocked unless
+  its purpose, conversion fields and de-duplication are expressly approved.
+- **Publication scope:** merge and publication are approved for PR #69.
+  The published Privacy Policy may describe these purposes; it must not
+  claim activation or verified provider-account facts. The feature flag
+  remains `BOOKING_ATTRIBUTION_ENABLED=false`; no advertising identifiers,
+  booking-source handoff or source-to-revenue association is activated.
+
 - **Commercial requirement approved by Matt:** optional booking-source
   attribution may be prepared to measure paid bookings and revenue. It must
   remain optional, separate from analytics and advertising identifiers, and
@@ -588,9 +632,9 @@ NEXT LEGITIMATE BOOKING`, not a failed code test.
    change it. After separately approved website publication, verify the
    existing saved form behavior and submission persistence using authorized
    existing records where available. Do not create a test booking or payment.
-3. Matt separately approves merging PR #69 and publishing the website changes.
-   Keep `BOOKING_ATTRIBUTION_ENABLED` false during publication unless
-   activation is separately approved after Step 1.
+3. Matt approved merging PR #69 and publishing the website changes on
+   10 December 2026. Keep `BOOKING_ATTRIBUTION_ENABLED` false during
+   publication unless activation is separately approved after Step 1.
 4. After separate activation approval, enable the feature in an authorized
    change and verify live consent acceptance, rejection and withdrawal,
    URL-tamper resistance, permitted UTM handoff, and no optional data when
@@ -903,9 +947,11 @@ offline package.
   client tests passed; the site checker passed 83 pages; JavaScript syntax
   checks and `git diff --check` passed. Both renamed logo files have unchanged
   bytes.
-- **Committed and pushed:** Latest PR head is
-  `7a84a69f3125fab08237a5b761764e07f09942cd` on
-  `copilot/jotform-attribution-handoff-20261209`.
+- **Committed and pushed:** The original PR head was
+  `27a1dc5290564abc7e3f5eba4c17c76ac3940127` on
+  `copilot/jotform-attribution-handoff-20261209`. The current PR head after
+  the controller-record correction will be reported after the update is
+  committed and pushed.
 - **PR state:** Open and Ready for review; GitHub reports `CLEAN`, no checks,
   no review requests and no submitted review. The rulesets query returned no
   rules; classic branch-protection details are inaccessible, so the exact
@@ -914,8 +960,7 @@ offline package.
 - **Merged, deployed, production verified:** No. No live form, payment,
   Worker, GA4 or Ads settings were changed. `BOOKING_ATTRIBUTION_ENABLED`
   remains `false`.
-- **Outstanding:** the controller's documented privacy/evidence decision,
-  material account-specific provider facts, and existing-record verification
+- **Outstanding:** existing-record verification
   of Jotform field persistence before attribution or offline Ads import.
   Campaign configuration, measurement, budget and launch approvals remain
   unconfigured and unauthorized. Do not recreate the Jotform field; preserve

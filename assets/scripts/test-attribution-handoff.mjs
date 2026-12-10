@@ -347,7 +347,7 @@ test('proposed consent and privacy copy distinguish purposes and state data-flow
   assert.match(privacyPolicy, /does not send campaign values to Stripe/);
   assert.match(privacyPolicy, /do not delete information already sent to Google, submitted to Jotform or held by Stripe/);
   assert.match(privacyPolicy, /international transfers may vary/);
-  assert.match(privacyPolicy, /PRIVACY REVIEW REQUIRED:/);
+  assert.match(privacyPolicy, /CONTROLLER DECISION RECORDED: 10 December 2026/);
 });
 
 test('advertising identifier choice grants ad storage only, not user-data or personalization', async () => {
