@@ -65,6 +65,19 @@ payment to satisfy it.
   verified. If the reviewer finds the model inadequate, keep the feature off
   and identify the specific evidence gap; do not presume a server-side system
   is legally mandatory or build one without a demonstrated need.
+- **Human decisions required before privacy approval:** the privacy reviewer
+  must decide whether the disclosure accurately and clearly describes GA4's
+  page-URL/UTM collection (with Google Ads click identifiers removed from
+  `page_location`), the independent Jotform attribution and advertising
+  choices, and withdrawal; whether the separate choices and booking-without-
+  tracking path are sufficiently clear; and whether the existing consent
+  evidence is adequate for this use. If evidence is insufficient, specify
+  the minimum missing submission-linked facts before any infrastructure is
+  proposed. Matt, as controller, must confirm the account-specific provider
+  facts listed above from available contracts/settings, resolve any
+  material inaccuracies in the draft, and approve publication separately.
+  Neither decision is inferred here, and this package is not legal
+  certification.
 - **Activation conditions:** document the privacy review's decision and any
   required lawful-basis/notice changes; confirm material provider facts;
   verify the consent controls and, when available, Jotform persistence using
