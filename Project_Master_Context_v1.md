@@ -3,7 +3,7 @@
 **Project:** Sing The Easy Way website and commercial implementation  
 **Owner:** Matt Thompson  
 **Status:** Active authority  
-**Updated:** 2 November 2026
+**Updated:** 10 December 2026
 
 ## 1. Purpose and current state
 
@@ -200,6 +200,8 @@ Use `student lesson transcription system.docx` as the specialist authority.
 - Retargeting should be considered only when consent, tracking and audience volume are suitable.
 
 Do not use discounts, free assessments, cheap-entry framing, invented case studies, confidential clients as proof, artificial scarcity, guaranteed outcomes or unapproved new service categories. Measure qualified enquiries, attended Consultations, suitable paying clients and professional enquiries rather than views or followers alone.
+
+For the current marketing and Google Ads execution status, use `docs/marketing-project-status.md` together with its linked evidence documents. It records the current campaign decision, approved-asset state, measurement gates and next action; it supplements this positioning authority and does not authorize account changes or spend.
 
 ## 12. Current next priorities
 
