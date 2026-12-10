@@ -6,9 +6,9 @@
 
 ## Overall status
 
-**Google Ads: NOT READY. No advertising spend is authorized.** Matt reports that the original campaign was deleted and no replacement exists. The Ads account and spend have not been independently checked, so do not present either as verified account state.
+**Google Ads: NOT READY TO SERVE. No advertising spend is authorized.** Matt reports that the original Search campaign was deleted. This session could not inspect the Ads account, so whether any replacement Search campaign exists is unknown.
 
-Matt's 10 December instruction authorizes preparation of one adult-focused Search campaign and, if account access permits, saving it paused and non-serving. It explicitly does not authorize activation or expenditure. No Google Ads account change was made: the available browser had no authenticated tabs, and live DNS lookup failed for both Google Ads and the landing page. Campaign existence, settings, billing and spend remain unverified.
+Matt's 10 December instruction authorizes one replacement Search campaign saved paused/non-serving, but not activation or expenditure. The browser connection exposed only a blank `about:blank` tab, not Matt's authenticated Google Ads session. No account inspection or change was possible. Campaign inventory, billing, spend, settings, and policy warnings remain unknown. Matt reports an unfinished Performance Max draft with an asset group named `UK Consultation Search`; that is not evidence of a Search campaign and must not be continued, activated, or deleted.
 
 ## Completed work
 
@@ -24,7 +24,7 @@ Matt's 10 December instruction authorizes preparation of one adult-focused Searc
 - The selected proposed landing destination is `https://singtheeasyway.com/lessons.html`; its hero CTA points to the existing paid form at `https://pci.jotform.com/form/262622799830063`. Live publication, mobile behavior, and Consultation preselection remain unverified.
 - If separately authorized after all gates pass, use one UK Google Search campaign, Search-only, with controlled exact/phrase candidates and one paid-Consultation primary conversion. Reuse the existing research rather than broaden or restart it.
 - The recommended Ads measurement route is one standard Google Ads offline-conversion import through the current Data Manager route, using a supported permitted click identifier, verified paid Consultation, authoritative conversion time, GBP value, and stable transaction identifier. Do not also import the same booking from GA4.
-- The proposed £5 average daily budget for up to 14 days is not approved and is not a hard £70 cap. The £35 pause threshold and later £2,000 staged ceiling are planning recommendations only, not approvals or account settings.
+- Prepare an intended £70 media budget over up to 14 days, preferring a supported Campaign Total Budget. If unavailable, £5 average daily plus monitoring/pause controls is not a guaranteed £70 cap. No expenditure or £2,000 scenario is authorized.
 
 ## Current campaign configuration
 
@@ -32,13 +32,13 @@ Matt's 10 December instruction authorizes preparation of one adult-focused Searc
 
 | Setting | Prepared proposal |
 |---|---|
-| Campaign | `STEW_UK_Consultation_Search_14d`; one UK Search campaign |
+| Campaign | `STEW | UK | Consultation | Search`; reuse a suitable paused Search campaign if found, otherwise create one only |
 | Network and location | Google Search only; Search Partners and Display off; UK presence targeting |
 | Audience | Target supported 18+ age bands; do not exclude age-unknown or other suitable adult groups without evidence. Platform age is inferred, not a guarantee. |
 | Keywords | Existing exact/controlled-phrase candidates only; no broad match; all candidates remain provisional |
 | Destination | `https://singtheeasyway.com/lessons.html`; live route/device behavior unverified |
 | Conversion | One verified paid Consultation via the recommended offline-import route; currently blocked |
-| Budget | Proposed £5 average daily for up to 14 days only; no spend approved and no hard total cap verified |
+| Budget | Prefer a supported £70 Campaign Total Budget over no more than 14 days; if unavailable, £5 average daily plus daily monitor/pause controls, which is not a guaranteed £70 cap. No spend authorized. |
 
 ## Approved advertising assets
 
@@ -54,13 +54,15 @@ The new adult-focused RSA and asset candidates are prepared for this instruction
 - Establish permitted click-ID persistence through the paid form, authoritative paid Consultation/time evidence, and the exact offline-import mapping using appropriate existing records; do not create a test booking, payment, or production event.
 - Verify destination publication and desktop/mobile journey after an authorized release; confirm actual Jotform behavior without submitting a form.
 - Obtain current account-side evidence for billing, campaign settings, currency, spend controls, conversion configuration, and any dated Keyword Planner export before considering setup.
-- Obtain separate owner authorization for any website release, Ads account change, budget, or launch. None is granted by this status record.
+- Verify the actual account, campaign inventory, billing, policy, budget controls and paused/non-serving status through the authenticated browser. No campaign was created or saved by this session.
+- Verify the supported Campaign Total Budget option and GBP billing before saving a £70/14-day budget. No expenditure or activation is authorized.
+- Conversion evidence/import, live destination/device behavior and account policy review remain required before any later launch.
 
 The missing research report, Planner export, account evidence and production observations are evidence gaps—not permission to recreate research, infer values, or bypass a gate. The controller publication decision is recorded; advertising-purpose consent evidence and Jotform persistence for any attribution remain unverified.
 
 ## Next executable action
 
-**Restore an authenticated browser session with working access to the Google Ads account and live landing page, then perform the already-authorized campaign setup in paused, non-serving state only. Do not activate ads or spend.**
+**Expose the authenticated Google Ads tab to Copilot Browser Use, then identify campaigns and complete the authorized Search setup in paused/non-serving state only. Do not activate ads or spend.**
 
 ## Source documents
 

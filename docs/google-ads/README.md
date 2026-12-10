@@ -4,7 +4,7 @@
 
 OWNER-SUPPLIED REPOSITORY CONTENT. Updated 10 December 2026 from `main` at `a6ba80e3d87bb86ae6c67d4284624c65a80c167f`. This is an offline preparation pack, not a launch authorisation.
 
-**NOT READY TO SERVE.** Matt's current instruction authorizes one adult-focused Search campaign to be configured and saved paused/non-serving if account access permits. It does not authorize activation or expenditure. No account changes were made: authenticated browser access and DNS resolution were unavailable. Account status, budget, billing and spend remain unverified. The proposed £5 average daily budget for up to 14 days is not a hard £70 cap; the £35 pause trigger if no verified Consultation has processed is operational guidance, not spend approval. The £2,000 amount is a later staged ceiling only. The historical £10/day is not a current account setting or launch authority.
+**NOT READY TO SERVE.** Matt authorizes one replacement Search campaign saved paused/non-serving, not activation or expenditure. The browser connection exposed only a blank tab, not the authenticated Google Ads session, so no account inventory or settings were checked or changed. Campaign status, billing and spend are unknown. The preferred budget is a supported £70 Campaign Total Budget for no more than 14 days; if unavailable, £5 average daily with daily monitoring and manual pause controls is not a guaranteed £70 cap. The £2,000 scenario is not authorized. The historical £10/day is not a current account setting or launch authority.
 
 | Document | Purpose |
 |---|---|

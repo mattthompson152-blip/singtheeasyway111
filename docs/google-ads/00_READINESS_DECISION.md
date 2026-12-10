@@ -1,6 +1,6 @@
 # Readiness decision
 
-OWNER-SUPPLIED REPOSITORY CONTENT. **NOT READY TO SERVE; the owner reports the original campaign was deleted and no replacement exists. No advertising spend is authorized, and account spend is unverified.** Current repository `main` was checked at `a6ba80e3d87bb86ae6c67d4284624c65a80c167f`; repository code does not prove live website or account state. Matt's 10 December instruction authorizes one adult-focused campaign configuration saved paused/non-serving if account access permits, but does not authorize activation or spend. The available browser had no authenticated tabs and DNS lookup failed for Google Ads and the live landing page, so no account changes were made. The historical £10/day is not a current setting or launch authority.
+OWNER-SUPPLIED REPOSITORY CONTENT. **NOT READY TO SERVE; no campaign state or spend was verified. No advertising spend is authorized.** Current repository `main` was checked at `a6ba80e3d87bb86ae6c67d4284624c65a80c167f`; repository code does not prove live website or account state. Matt authorizes one replacement Search campaign saved paused/non-serving, but not activation or expenditure. Browser connection exposed only a blank `about:blank` tab rather than the authenticated Ads session, so no account inspection or change was possible. Matt reports an unfinished Performance Max draft with an asset group named `UK Consultation Search`; it was not inspected and must not be continued, activated, or deleted. The historical £10/day is not a current setting or launch authority.
 
 ## Current status — 10 December 2026
 
@@ -14,8 +14,9 @@ OWNER-SUPPLIED REPOSITORY CONTENT. **NOT READY TO SERVE; the owner reports the o
   event, not production-verified or imported to Ads. It is not a prerequisite
   for offline paid-revenue reporting or the recommended Ads import.
 - **Replacement campaign:** `PREPARED` offline; not configured or created.
-  The current browser/network access did not permit account inspection or
-  setup. Account status and historical spend remain unverified; advertising
+  The current browser connection exposed only a blank tab and did not permit
+  account inspection or setup. Campaign inventory, account status and spend
+  remain unknown; advertising
   launch and spend are explicitly unapproved.
 - **Privacy and attribution:** Matt's controller publication decision is
   recorded in `docs/attribution-revenue-reporting.md`; it is not legal
@@ -27,10 +28,11 @@ OWNER-SUPPLIED REPOSITORY CONTENT. **NOT READY TO SERVE; the owner reports the o
 ## Offline implementation checkpoint
 
 The current repository has no live tracking activation, Jotform field,
-payment, GA4 or Google Ads account change from this preparation. `assets/js/attribution-source.mjs`
-is a source-capture component connected in website source but disabled pending
-privacy review and an appropriate consent decision; this change is not evidence
-of deployment or production verification.
+payment, GA4 or Google Ads account change from this preparation.
+`assets/js/attribution-source.mjs` is a source-capture component connected in
+website source but its feature flag remains disabled pending permitted-data
+verification and separate activation authority; this is not evidence of
+deployment or production verification.
 `assets/scripts/revenue-reconciliation.mjs` is an offline, synthetic-fixture
 tested reconciliation utility. It does not establish live Jotform field
 continuity, Stripe settlement, GA4 processing or Google Ads attribution.
@@ -59,17 +61,16 @@ PASS means the scoped evidence is sufficient, not permission to launch. FAIL mea
 | 14. Live conversion verification | BLOCKED | No eligible post-release legitimate Consultation evidence is available in this review. This is a pending production observation, not a failed code test; do not create a booking or payment. |
 | 15. GA4 and Google Ads linkage | REQUIRES OWNER EVIDENCE | Correct property, linkage, import and primary/secondary settings are not established. |
 | 16. Attribution preservation | BLOCKED | The branch prepares latest-UTM handoff behind `BOOKING_ATTRIBUTION_ENABLED = false` and separate optional advertising identifiers. No proof of source/medium, consent-record adequacy, Jotform/payment continuity or Ads attribution. |
-| 17. Budget containment | BLOCKED | Recommended preparation is £5 average daily for up to 14 days (about £70 nominal), with daily monitoring and a £35 pause trigger if no verified Consultation has processed. Daily budgets are not a £70 total cap; verify GBP billing and any required total-spend control before launch. The £2,000 amount is only a later staged ceiling, requiring separate approval. |
+| 17. Budget containment | BLOCKED | Prefer a supported £70 Campaign Total Budget with defined dates and a maximum 14-day period. Its availability, GBP billing and account fit were not checked. If unavailable, the £5 average daily fallback plus daily monitoring and manual pause controls is not a guaranteed £70 cap. The £2,000 scenario is not authorized. |
 | 18. Billing review | REQUIRES OWNER EVIDENCE | Matt reports updating payment method; current account currency, billing status, tax and controls are not independently verified. Do not enter/change billing here. |
-| 19. Campaign settings | REQUIRES OWNER EVIDENCE | Live interface, networks, location presence, assets, bidding, dates and total-budget compatibility not verified. |
+| 19. Campaign settings | BLOCKED | No account inventory or settings were accessible. Exact proposed name is `STEW | UK | Consultation | Search`; reuse an eligible paused Search campaign or create one only if absent. Account network/location, assets, bidding and dates remain unverified. |
 | 20. Owner approval | PARTIALLY VERIFIED | Matt authorizes one paused/non-serving campaign configuration only. No activation or expenditure is authorized. |
 
 ## Exact next action
 
-Restore authenticated browser access and working DNS for the Ads account and
-live destination, then perform only the already-authorized paused/non-serving
-campaign setup. Do not activate ads or spend; the conversion and launch gates
-remain in force.
+Expose the authenticated Google Ads tab to Copilot Browser Use; then inspect
+campaign inventory and complete only the authorized paused/non-serving Search
+setup. Do not activate ads or spend; conversion and launch gates remain.
 
 ## 9 December 2026 offline checkpoint
 
@@ -93,7 +94,7 @@ modify server-to-server Measurement Protocol events. A Measurement Protocol
 HTTP 2xx is receipt, not proof of processing; inspect processed GA4 reporting
 and Ads attribution independently.
 
-**Current campaign decision: BLOCKED; no spend is authorized and account spend is unverified.** Use the final destination `https://singtheeasyway.com/lessons.html`: the new first-screen CTA names the paid £25 Consultation and leads to the existing paid Jotform form while retaining Vocal Coaching SEO, fuller service information and testimonials. The owner-reported commercial research supports this selection, but its report is not accessible here. Reuse the existing keyword/negative/RSA materials; a December Planner forecast is owner-reported but unavailable for numerical use. The initial proposed experiment is £5 average daily for up to 14 days, about £70 nominal; this is not a hard cap. Pause at £35 if no verified Consultation has processed. The later £2,000 is a staged ceiling only, not authorized expenditure. Account currency, billing, budget controls, public destination and mobile behavior remain unverified. No live account, Worker or provider behavior is proven.
+**Historical 10 December checkpoint, superseded by the current owner instruction above and the latest campaign-preparation section below.** The selected destination remains `https://singtheeasyway.com/lessons.html`; reuse existing keyword/negative/RSA materials and do not restart research. No live account, Worker or provider behavior is established.
 
 The Consultation-specific event has 82 passing Worker tests on the draft
 branch, including payment/refund gating, consent, duplicate/concurrent
@@ -122,7 +123,7 @@ evidence before attributing sources, preserves unknown fee/spend values, and
 reports CPA only for matching verified spend and paid bookings. No live
 revenue attribution is established.
 
-**Campaign remains BLOCKED; account spend is unverified and no spend is authorized.** Reuse the eight existing keyword
+**Historical offline campaign checkpoint; account spend was unverified and no spend was authorized.** Reuse the eight existing keyword
 candidates, phrase/exact review, negative list and RSA draft; do not restart
 discovery. The final selected destination is
 `https://singtheeasyway.com/lessons.html`, whose new hero CTA links to the
@@ -138,13 +139,10 @@ must not also be imported for the same booking. Do not use the all-service
 event, `generate_lead` or click signals as a paid Consultation primary.
 Never count one booking through multiple methods.
 
-No budget is approved: the recommended first experiment is £5 average daily
-for up to 14 days (about £70 nominal), with a £35 pause trigger if no verified
-Consultation has processed. A daily budget is not a £70 cap; the monthly
-limit for £5/day is £152 and the ordinary daily limit is £10. The £2,000
-scenario is a later staged ceiling requiring separate approvals, not a
-60-day commitment. Do not launch until the owner accepts the daily-budget
-exposure or a compatible total-spend cap is verified.
+The earlier £5/day wording is superseded by Matt's later preference for a
+supported £70 Campaign Total Budget over no more than 14 days. If unavailable,
+the £5 average-daily fallback with manual monitoring is not a hard cap. The
+£2,000 scenario is not authorized.
 
 Offline checks do not prove consent legal sufficiency, Jotform field
 persistence, Worker deployment, Stripe revenue reconciliation, GA4 processing
