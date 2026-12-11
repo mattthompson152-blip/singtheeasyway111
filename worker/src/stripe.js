@@ -129,7 +129,7 @@ async function stripeGet(path, apiKey, fetchImpl, endpoint, timeoutMs) {
     const response = await fetchImpl(`${STRIPE_API_BASE}${path}`, {
       method: 'GET',
       headers: { authorization: `Bearer ${apiKey}` },
-      redirect: 'error',
+      redirect: 'manual',
       signal: controller.signal,
     });
     if (!response.ok) return { ok: false, category: requestFailure(response, endpoint) };
@@ -149,9 +149,17 @@ function idOf(value) {
   return typeof value === 'string' ? value : value && typeof value.id === 'string' ? value.id : null;
 }
 
-function hasUnexpectedConnectContext(value) {
-  return ['application', 'on_behalf_of', 'transfer_data', 'application_fee_amount']
-    .some((key) => value[key] !== undefined && value[key] !== null);
+const CONNECT_FIELDS = ['application', 'on_behalf_of', 'transfer_data', 'application_fee_amount'];
+
+function hasUnexpectedConnectContext(value, source) {
+  const field = CONNECT_FIELDS.find((key) => value[key] !== undefined && value[key] !== null);
+  if (field) logScopeField(field, source);
+  return Boolean(field);
+}
+
+// Diagnostic: field name and source only, never values.
+function logScopeField(field, source) {
+  console.log(JSON.stringify({ stripe_scope_field: field, source }));
 }
 
 function validatePaymentIntent(intent, request, config) {
@@ -160,7 +168,7 @@ function validatePaymentIntent(intent, request, config) {
     return STRIPE_FAILURE.UNEXPECTED_RESPONSE;
   }
   if (intent.livemode !== config.expectedLiveMode) return STRIPE_FAILURE.ENVIRONMENT_MISMATCH;
-  if (hasUnexpectedConnectContext(intent)) return STRIPE_FAILURE.ACCOUNT_SCOPE_MISMATCH;
+  if (hasUnexpectedConnectContext(intent, 'payment_intent')) return STRIPE_FAILURE.ACCOUNT_SCOPE_MISMATCH;
 
   if (intent.status !== 'succeeded') {
     if (intent.status === 'requires_action') return STRIPE_FAILURE.PAYMENT_REQUIRES_ACTION;
@@ -186,7 +194,7 @@ function validatePaymentIntent(intent, request, config) {
       !charge.id.startsWith('ch_')) {
     return STRIPE_FAILURE.UNEXPECTED_RESPONSE;
   }
-  if (hasUnexpectedConnectContext(charge)) return STRIPE_FAILURE.ACCOUNT_SCOPE_MISMATCH;
+  if (hasUnexpectedConnectContext(charge, 'charge')) return STRIPE_FAILURE.ACCOUNT_SCOPE_MISMATCH;
   if (idOf(charge.payment_intent) !== request.paymentIntentId) {
     return STRIPE_FAILURE.PAYMENT_IDENTITY_CONFLICT;
   }
@@ -204,6 +212,7 @@ function validatePaymentIntent(intent, request, config) {
           hasExactPaymentIntentSubmissionId = true;
         }
       } else if (normalizedKey === 'accountid' && value !== config.expectedAccountId) {
+        logScopeField('metadata.accountID', source);
         return STRIPE_FAILURE.ACCOUNT_SCOPE_MISMATCH;
       }
     }
