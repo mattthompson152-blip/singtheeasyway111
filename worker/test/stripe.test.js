@@ -98,7 +98,7 @@ test('independently verifies the three approved services using integer GBP minor
     assert.equal(calls.length, 2);
     assert.ok(calls.every(({ init }) => init.method === 'GET'));
     assert.ok(calls.every(({ init }) => !Object.hasOwn(init, 'body')));
-    assert.ok(calls.every(({ init }) => init.redirect === 'error'));
+    assert.ok(calls.every(({ init }) => init.redirect === 'manual'));
   }
 });
 
@@ -133,6 +133,20 @@ test('requires a valid PaymentIntent and exact Jotform submission metadata match
     const { result } = await verify({ intent });
     assert.equal(result, expected);
   }
+});
+
+test('scope mismatch logs only the triggering field name and source, never values', async () => {
+  const logs = [];
+  const original = console.log;
+  console.log = (line) => logs.push(line);
+  try {
+    const charge = { ...paymentIntent().latest_charge, application: 'ca_secretvalue123' };
+    const { result } = await verify({ intent: paymentIntent(request, { latest_charge: charge }) });
+    assert.equal(result, STRIPE_FAILURE.ACCOUNT_SCOPE_MISMATCH);
+  } finally {
+    console.log = original;
+  }
+  assert.deepEqual(logs, ['{"stripe_scope_field":"application","source":"charge"}']);
 });
 
 test('requires canonical PaymentIntent metadata and rejects Charge-only or conflicting identifiers', async () => {

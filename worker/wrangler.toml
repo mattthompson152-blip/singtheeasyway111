@@ -22,6 +22,9 @@ STRIPE_ACCOUNT_SCOPE_CONFIRMED = "true"
 # STRIPE_EXPECTED_ACCOUNT_ID is account-specific and remains dashboard-managed.
 # Preserve it with --keep-vars; do not replace it with a guessed repository value.
 
+[observability]
+enabled = true
+
 [[durable_objects.bindings]]
 name = "SUBMISSION_DEDUPE"
 class_name = "SubmissionDedupe"
