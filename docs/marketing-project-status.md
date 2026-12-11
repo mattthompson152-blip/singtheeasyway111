@@ -76,6 +76,14 @@ The missing research report, Planner export, account evidence and production obs
 - Stripe verification and the refund exclusion never ran in production because that code is not deployed. The refund is therefore not shown to be the cause.
 - No code defect is established; no code change is justified.
 
+### Update, 11 December 2026 (supersedes the inferences above where they conflict)
+
+- **Verified:** `JOTFORM_API_KEY` was empty (diagnostic showed `jotform_api_key_present:false`); after it was re-entered the Worker returned 200. Consent and GA4 identifiers on the 22:02 booking were present.
+- **Verified via live `wrangler tail`:** a first Stripe-enabled booking returned `stripe_configuration_invalid` (stored restricted key malformed; re-entered). The next returned `stripe_unavailable`; cause was `redirect: 'error'` in `worker/src/stripe.js`, fixed to `'manual'` and deployed as version `81749ceb` (04:00 UTC). The next booking then returned `stripe_account_scope_mismatch` (HTTP 200, no GA4 event).
+- **Triggering field: UNKNOWN.** The Stripe dashboard does not expose `application`, `on_behalf_of`, `transfer_data`, `application_fee_amount` or metadata `accountID` for the 04:02 payment; the metadata shows `host: submit.jotform.com` and no `accountID`. Whether Jotform's Stripe integration legitimately sets a Connect field is unproven. The guard is unchanged.
+- **PR #73 merged (04:10 UTC)** with a field-name-only diagnostic (no values). Latest deployed version `81749ceb` was created before the merge, so the diagnostic is **not deployed**. It can only report on a new transaction; historical payments cannot be inspected by it.
+- No `consultation_booking_complete` event has been produced in production. Google Ads remains Paused.
+
 ## Next executable action
 
 **Matt re-enters the `JOTFORM_API_KEY` and `GA4_API_SECRET` secrets in Cloudflare (values are not recoverable from the dashboard) and confirms the Jotform field unique name is `bookingOptions`. Then separately authorise a deployment of current `main` (rollback target: version `bd76b7ee`) and one genuine, non-refunded Consultation to verify the event. Keep the Google Ads campaign `STEW | UK | Consultation | Search` (ID 24625725595) Paused; no activation or spend.**
