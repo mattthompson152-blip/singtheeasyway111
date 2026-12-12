@@ -135,6 +135,44 @@ test('requires a valid PaymentIntent and exact Jotform submission metadata match
   }
 });
 
+test('accepts a non-null application only when it exactly matches a valid expected application ID', async () => {
+  const withApp = (application) => {
+    const charge = { ...paymentIntent().latest_charge, application };
+    return paymentIntent(request, { application, latest_charge: charge });
+  };
+  const expected = { ...env, STRIPE_EXPECTED_APPLICATION_ID: 'ca_synthetic123' };
+
+  assert.equal((await verify({ intent: withApp('ca_synthetic123'), env: expected })).result, true);
+  assert.equal((await verify({ intent: withApp({ id: 'ca_synthetic123' }), env: expected })).result, true);
+  assert.equal((await verify({ intent: withApp(null), env: expected })).result, true);
+
+  const rejected = [
+    [withApp('ca_other456'), expected],
+    [withApp('ca_synthetic123'), env],
+    [withApp('ca_synthetic123'), { ...env, STRIPE_EXPECTED_APPLICATION_ID: '' }],
+    [withApp('ca_synthetic123'), { ...env, STRIPE_EXPECTED_APPLICATION_ID: 'ca_bad-id!' }],
+    [withApp('ca_synthetic123'), { ...env, STRIPE_EXPECTED_APPLICATION_ID: 'acct_synthetic123' }],
+  ];
+  for (const [intent, testEnv] of rejected) {
+    assert.equal((await verify({ intent, env: testEnv })).result, STRIPE_FAILURE.ACCOUNT_SCOPE_MISMATCH);
+  }
+});
+
+test('a matching application never bypasses the other Connect fields or a mismatched Charge', async () => {
+  const expected = { ...env, STRIPE_EXPECTED_APPLICATION_ID: 'ca_synthetic123' };
+  const charge = (extra) => ({ ...paymentIntent().latest_charge, application: 'ca_synthetic123', ...extra });
+  const cases = [
+    paymentIntent(request, { application: 'ca_synthetic123', on_behalf_of: 'acct_x', latest_charge: charge() }),
+    paymentIntent(request, { application: 'ca_synthetic123', transfer_data: { destination: 'acct_x' }, latest_charge: charge() }),
+    paymentIntent(request, { application: 'ca_synthetic123', application_fee_amount: 1, latest_charge: charge() }),
+    paymentIntent(request, { application: 'ca_synthetic123', latest_charge: charge({ application_fee_amount: 1 }) }),
+    paymentIntent(request, { application: 'ca_synthetic123', latest_charge: charge({ application: 'ca_other456' }) }),
+  ];
+  for (const intent of cases) {
+    assert.equal((await verify({ intent, env: expected })).result, STRIPE_FAILURE.ACCOUNT_SCOPE_MISMATCH);
+  }
+});
+
 test('scope mismatch logs only the triggering field name and source, never values', async () => {
   const logs = [];
   const original = console.log;

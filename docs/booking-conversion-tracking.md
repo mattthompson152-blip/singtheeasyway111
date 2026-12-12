@@ -171,9 +171,10 @@ The adapter is disabled unless the following Cloudflare Worker bindings are pres
 | `STRIPE_VERIFIER_ENABLED` | Plain-text var | `true` |
 | `STRIPE_EXPECTED_LIVEMODE` | Plain-text var | `true` |
 | `STRIPE_EXPECTED_ACCOUNT_ID` | Plain-text var | Exact `acct_...` account ID verified privately against the key and Jotform Stripe account |
+| `STRIPE_EXPECTED_APPLICATION_ID` | Plain-text var (optional) | Exact `ca_...` Stripe application ID the owner privately confirms Jotform's Stripe integration sets on genuine payments. Must match `^ca_[A-Za-z0-9]+$`; never commit the value. If unset or invalid, every non-null `application` is rejected |
 | `STRIPE_ACCOUNT_SCOPE_CONFIRMED` | Plain-text var | `true`, only after owner verifies the account binding |
 
-The owner confirms the existing Cloudflare secret binding is named `STRIPE_RESTRICTED_API_KEY`; do not recreate or overwrite it. Never put its value in source, Wrangler vars, logs, Actions inputs or chat. The four plain-text variables still require private runtime confirmation. Production must use an `rk_live_` key whose mode matches `STRIPE_EXPECTED_LIVEMODE`; unrestricted `sk_` keys are rejected. The adapter sends no `Stripe-Account` header and does not support Connect or unexpected transfer/application context. It rejects conflicting Stripe account metadata when present.
+The owner confirms the existing Cloudflare secret binding is named `STRIPE_RESTRICTED_API_KEY`; do not recreate or overwrite it. Never put its value in source, Wrangler vars, logs, Actions inputs or chat. The four plain-text variables still require private runtime confirmation. Production must use an `rk_live_` key whose mode matches `STRIPE_EXPECTED_LIVEMODE`; unrestricted `sk_` keys are rejected. The adapter sends no `Stripe-Account` header and does not support Connect routing. `on_behalf_of`, `transfer_data` and `application_fee_amount` are always rejected on the PaymentIntent and the latest Charge. `application` is accepted only when null or exactly equal (string or expanded object ID) to `STRIPE_EXPECTED_APPLICATION_ID` on both objects; any other value, or an unset/invalid variable, returns `stripe_account_scope_mismatch`. A genuine Jotform payment on 11 December 2026 was rejected solely because `application` was non-null. The allowlist does not prove account ownership, which still rests on the restricted key and the `STRIPE_EXPECTED_ACCOUNT_ID` attestation, and the application ID is never logged. It rejects conflicting Stripe account metadata when present.
 
 Grant the key read access only to PaymentIntents, Charges (the expanded latest Charge), and Refunds; grant no write access or other resource access. The API calls are GET PaymentIntent retrieval with `expand[]=latest_charge`, plus `GET /v1/refunds` filtered by PaymentIntent with cursor pagination. Stripe's permissions reference is current but did not expose endpoint-to-dashboard permission labels in the available evidence; verify the exact labels privately in the key-creation UI before granting. Do not guess or broaden permissions.
 
@@ -265,6 +266,7 @@ Sources I could consult were limited (the sandbox could not open developers.goog
 | `STRIPE_VERIFIER_ENABLED` | var | Must be explicitly `true`; absent/false keeps all paid dispatch blocked |
 | `STRIPE_EXPECTED_LIVEMODE` | var | Explicit `true` for live or `false` for test; must match key prefix and PaymentIntent |
 | `STRIPE_EXPECTED_ACCOUNT_ID` | var | Expected `acct_...` identity; owner must confirm key/account binding |
+| `STRIPE_EXPECTED_APPLICATION_ID` | var (optional) | Expected `ca_...` Jotform application; dashboard-managed, not committed |
 | `STRIPE_ACCOUNT_SCOPE_CONFIRMED` | var | Must be explicitly `true` only after private owner verification of the account binding |
 
 Secrets are set with `wrangler secret put` and never committed. `.dev.vars` is git-ignored.
