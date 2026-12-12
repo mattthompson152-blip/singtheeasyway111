@@ -158,6 +158,24 @@ test('accepts a non-null application only when it exactly matches a valid expect
   }
 });
 
+test('rejects malformed application values and never logs the expected or received application ID', async () => {
+  const expected = { ...env, STRIPE_EXPECTED_APPLICATION_ID: 'ca_synthetic123' };
+  const logs = [];
+  const original = console.log;
+  console.log = (line) => logs.push(line);
+  try {
+    for (const application of ['', 0, {}, { id: 123 }, ['ca_synthetic123'], { id: 'ca_other456' }]) {
+      const charge = { ...paymentIntent().latest_charge, application };
+      const intent = paymentIntent(request, { application, latest_charge: charge });
+      assert.equal((await verify({ intent, env: expected })).result, STRIPE_FAILURE.ACCOUNT_SCOPE_MISMATCH);
+    }
+  } finally {
+    console.log = original;
+  }
+  assert.ok(logs.length > 0);
+  assert.ok(logs.every((line) => !line.includes('ca_')));
+});
+
 test('a matching application never bypasses the other Connect fields or a mismatched Charge', async () => {
   const expected = { ...env, STRIPE_EXPECTED_APPLICATION_ID: 'ca_synthetic123' };
   const charge = (extra) => ({ ...paymentIntent().latest_charge, application: 'ca_synthetic123', ...extra });

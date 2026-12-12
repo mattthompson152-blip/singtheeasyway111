@@ -265,7 +265,11 @@ prefer a two-stage, version-based release over an immediate `wrangler deploy`:
    settings, binding names/types and safe variable values, Durable Object
    binding and migration tag against the approved baseline. Confirm the
    dashboard-managed `STRIPE_EXPECTED_ACCOUNT_ID` survived and has `acct_...`
-   format. Never read or print secret values. Stop if anything is missing,
+   format. If the optional dashboard-managed `STRIPE_EXPECTED_APPLICATION_ID`
+   is in use, confirm it also survived and has `ca_...` format; if it is
+   absent or invalid, genuine Jotform payments with a non-null `application`
+   fail closed with `stripe_account_scope_mismatch`. Never read or print secret
+   values. Stop if anything is missing,
    changed unexpectedly, ambiguous or cannot be verified.
 5. Before any traffic shift, confirm the prior active full version ID is
    retained and restorable, and privately record its current route/settings/
@@ -285,7 +289,8 @@ prefer a two-stage, version-based release over an immediate `wrangler deploy`:
    processing from a Worker `sent` status or HTTP 2xx.
 
 `--keep-vars` is required to preserve dashboard variables during the staged
-release, including the dashboard-managed `STRIPE_EXPECTED_ACCOUNT_ID`, but
+release, including the dashboard-managed `STRIPE_EXPECTED_ACCOUNT_ID` and optional
+`STRIPE_EXPECTED_APPLICATION_ID` (not checked by the preflight script), but
 conflicts and secret-name collisions need review. The three fixed boolean
 Stripe vars are in `wrangler.toml`; verify all four runtime variables and
 `STRIPE_RESTRICTED_API_KEY` are present on the candidate version. Preflight
