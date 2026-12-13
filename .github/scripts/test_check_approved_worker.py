@@ -54,7 +54,16 @@ consultation = {
     "worker/src/index.js": "d52c018f13ff3856deba16d938d0a90c6906f8c2",
     "worker/test/worker.test.js": "3773562317eb655e99fd2b36c4bbc476c6dd9d03",
 }
-files = dict(verifier if scenario.startswith("verifier") else
+application = {
+    **consultation,
+    "worker/package.json": "b8439e672d571a42e9699b06f2fa779234dc36dd",
+    "worker/src/stripe.js": "b6d7afbc5fb6d76e1be6c2392d49105474ab2e7d",
+    "worker/test/client.test.js": "97569555804a2dfb7785090dcef8ce7de1a7851c",
+    "worker/test/stripe.test.js": "885f2cd289775d450fa0884b95fecc53dd1159fb",
+    "worker/wrangler.toml": "af5ef7d533209641190faf5f76c527f891018381",
+}
+files = dict(application if scenario.startswith("application") else
+             verifier if scenario.startswith("verifier") else
              consultation if scenario.startswith("consultation") else
              mapping if scenario in ("mapping", "wrong-config", "wrong-tests", "mapping-wrong-mode") else
              baseline if scenario in ("original", "missing-baseline") else diagnostic)
@@ -88,6 +97,22 @@ elif scenario == "consultation-wrong-tests":
     files["worker/test/worker.test.js"] = "wrong"
 elif scenario == "consultation-extra-change":
     files["worker/extra.js"] = "unreviewed"
+elif scenario == "application-wrong-stripe":
+    files["worker/src/stripe.js"] = "wrong"
+elif scenario == "application-wrong-index":
+    files["worker/src/index.js"] = "wrong"
+elif scenario == "application-wrong-wrangler":
+    files["worker/wrangler.toml"] = "wrong"
+elif scenario == "application-wrong-package":
+    files["worker/package.json"] = "wrong"
+elif scenario == "application-wrong-tests":
+    files["worker/test/stripe.test.js"] = "wrong"
+elif scenario == "application-empty-blob":
+    files["worker/src/stripe.js"] = ""
+elif scenario == "application-extra-change":
+    files["worker/extra.js"] = "unreviewed"
+elif scenario == "application-missing-package":
+    del files["worker/package.json"]
 if args[0] == "merge-base":
     sys.exit(1 if scenario == "missing-baseline" else 0)
 if args[0] == "diff":
@@ -107,7 +132,8 @@ elif args[0] == "ls-tree":
             (scenario == "mapping-wrong-mode" and path == "worker/src/config.js") or
             (scenario == "wrong-diagnostic-mode" and path == "worker/src/index.js") or
             (scenario == "verifier-wrong-mode" and path == "worker/src/stripe.js") or
-            (scenario == "consultation-wrong-mode" and path == "worker/src/index.js")
+            (scenario == "consultation-wrong-mode" and path == "worker/src/index.js") or
+            (scenario == "application-wrong-mode" and path == "worker/src/stripe.js")
         ) else "100644"
         print(f"{mode} blob {files[path]}\t{path}")
 else:
@@ -125,7 +151,7 @@ class ApprovedWorkerTests(unittest.TestCase):
             return subprocess.run(["bash", str(SCRIPT)], env=env, capture_output=True).returncode
 
     def test_accepts_original_exact_mapping_and_exact_diagnostic(self):
-        for scenario in ("original", "mapping", "diagnostic", "verifier", "consultation"):
+        for scenario in ("original", "mapping", "diagnostic", "verifier", "consultation", "application"):
             with self.subTest(scenario=scenario):
                 self.assertEqual(self.check_scenario(scenario), 0)
 
@@ -140,9 +166,20 @@ class ApprovedWorkerTests(unittest.TestCase):
             "consultation-wrong-index", "consultation-wrong-dedupe",
             "consultation-wrong-tests", "consultation-extra-change",
             "consultation-wrong-mode",
+            "application-wrong-stripe", "application-wrong-index",
+            "application-wrong-wrangler", "application-wrong-package",
+            "application-wrong-tests", "application-empty-blob",
+            "application-extra-change", "application-missing-package",
+            "application-wrong-mode",
         ):
             with self.subTest(scenario=scenario):
                 self.assertNotEqual(self.check_scenario(scenario), 0)
+
+    def test_malformed_ref_cannot_bypass_guard(self):
+        for ref in ("not-a-ref", "--help", "HEAD~9999"):
+            with self.subTest(ref=ref):
+                result = subprocess.run(["bash", str(SCRIPT), ref], cwd=REPO, capture_output=True)
+                self.assertNotEqual(result.returncode, 0)
 
     def test_real_approved_tree_and_unreviewed_mutations(self):
         with tempfile.TemporaryDirectory() as directory:

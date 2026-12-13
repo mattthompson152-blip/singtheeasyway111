@@ -815,3 +815,5 @@ Synthetic tests use an independently retained fake Jotform record to exercise
 restored processing and duplicate fencing. They prove neither real Jotform
 booking retention nor production retry behavior. No production recovery
 operation, webhook replay, submission, or account change was performed.
+
+The exact-source guard (`.github/scripts/check_approved_worker.sh`) pins every changed `worker/` path by blob and mode for the PR #73 diagnostic plus PR #77 application-allowlist source set. Any later `worker/` change fails the guard until a separate review adds new exact pins. The read-only `worker-ci.yml` workflow runs the guard and the Worker/guard tests on pull requests that touch `worker/` or `.github/scripts/`.
