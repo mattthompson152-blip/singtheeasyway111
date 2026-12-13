@@ -6,7 +6,7 @@
   "description": "Cloudflare Worker: verified, paid Jotform booking -> GA4 booking_complete (server-side, deduplicated).",
   "scripts": {
     "test": "node --test \"test/*.test.js\"",
-    "upload-version": "wrangler versions upload --keep-vars --strict --no-upload-source-maps"
+    "upload-version": "wrangler versions upload --keep-vars --no-upload-source-maps"
   },
   "devDependencies": {
     "jsdom": "^26.1.0",

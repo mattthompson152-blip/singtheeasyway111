@@ -248,7 +248,7 @@ prefer a two-stage, version-based release over an immediate `wrangler deploy`:
    deployment permission.
 2. At the exact reviewed `main` commit, run the exact-source guard and focused
    preservation tests. With pinned dependencies, run
-   `wrangler versions upload --dry-run --keep-vars --strict
+   `wrangler versions upload --dry-run --keep-vars
    --no-upload-source-maps` and compare the bundle to the reviewed candidate.
    This is a local build, not a preservation proof. The source guard pins the
    mapping/verifier/diagnostic source set and, after this configuration PR is
@@ -256,8 +256,14 @@ prefer a two-stage, version-based release over an immediate `wrangler deploy`:
    change remains blocked. Passing the guard is not approval to upload or
    deploy.
 3. Only with explicit authority for an upload, use
-   `wrangler versions upload --keep-vars --strict --no-upload-source-maps`
-   to create an inactive version. Upload itself is a Cloudflare write, even
+   `wrangler versions upload --keep-vars --no-upload-source-maps`
+   to create an inactive version. Do not add `--strict`: it treats
+   dashboard-only variables as configuration drift and aborts (and it prints
+   their values), as observed on 13 December 2026. After the upload, compare
+   the new version's bindings with the live version using
+   `wrangler versions view <id> --json` (filter variable values from any
+   output) and require identical secret, Durable Object and variable bindings
+   before any traffic change. Upload itself is a Cloudflare write, even
    though it does not shift traffic. Do not invoke its version URL or send
    requests to it: version URLs can access production resources.
 4. Privately compare the inactive version's complete code, compatibility
@@ -295,8 +301,11 @@ so only `--keep-vars` keeps them; never add them to `wrangler.toml` or run
 plain `wrangler deploy` (no `--keep-vars`), which can remove dashboard-only
 variables. The unsafe `deploy` script was removed from `worker/package.json`;
 the only packaged release command is `npm run upload-version`, which runs
-`wrangler versions upload --keep-vars --strict --no-upload-source-maps` and
-creates an inactive version without moving traffic. Do not re-enter, rotate or overwrite
+`wrangler versions upload --keep-vars --no-upload-source-maps` and
+creates an inactive version without moving traffic (`--strict` is deliberately
+omitted because dashboard-only variables count as drift; compare bindings with
+`wrangler versions view` instead, and activate traffic only as a separate,
+authorised `wrangler versions deploy` step). Do not re-enter, rotate or overwrite
 `STRIPE_RESTRICTED_API_KEY`, `JOTFORM_API_KEY` or `GA4_API_SECRET` as part of
 this change; secrets are inherited by version upload but that is not
 independently proven, so confirm on the inactive version, without printing

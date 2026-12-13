@@ -273,7 +273,7 @@ Secrets are set with `wrangler secret put` and never committed. `.dev.vars` is g
 
 ## Deployment (not authorized)
 
-Do not run `wrangler deploy` (the `deploy` npm script has been removed; use `npm run upload-version` for an inactive version only) or configure credentials from this document. There is no Worker deployment workflow; the existing Cloudflare workflow is read-only. For any future separately authorized staged release, use the existing PR #50 preservation and rollback procedure in `.github/cloudflare-worker-deployment-preparation.md`. Preserve current routes, settings, bindings, Durable Object namespace/data and rollback capability; do not apply a Durable Object migration or change the Jotform webhook as a shortcut.
+Do not run `wrangler deploy` (the `deploy` npm script has been removed; use `npm run upload-version` for an inactive version only; it uses `--keep-vars` and deliberately omits `--strict`, which fails on dashboard-only variables; compare bindings with `wrangler versions view` before any traffic change) or configure credentials from this document. There is no Worker deployment workflow; the existing Cloudflare workflow is read-only. For any future separately authorized staged release, use the existing PR #50 preservation and rollback procedure in `.github/cloudflare-worker-deployment-preparation.md`. Preserve current routes, settings, bindings, Durable Object namespace/data and rollback capability; do not apply a Durable Object migration or change the Jotform webhook as a shortcut.
 
 ## Rollback (not authorized)
 
