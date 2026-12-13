@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { handleRequest } from '../src/index.js';
 import { dedupeClient, PENDING_TTL_MS } from '../src/dedupe.js';
-import { getPaymentIntentId, isPaymentVerified } from '../src/payment.js';
+import { getPaymentIntentId, hasNoJotformPaymentContradiction, isPaymentVerified } from '../src/payment.js';
 import { createStripeVerifier, STRIPE_FAILURE } from '../src/stripe.js';
 import { EVENT_PARAM_WHITELIST, PAYLOAD_KEY_WHITELIST } from '../src/ga4.js';
 import { ENV, PAYMENT_INTENT_ID, SECRET, SID, fakeNamespace, payment, submission, webhook, mocks } from './helpers.js';
@@ -139,6 +139,33 @@ test('isPaymentVerified: paid true; missing payment block false', () => {
   delete sub.answers[4];
   assert.equal(isPaymentVerified(sub), false);
   assert.equal(isPaymentVerified({}), false);
+});
+
+test('Jotform control with no status is accepted only after Stripe verification passes', async () => {
+  const noStatus = submission({ answers: { 4: payment(undefined) } });
+  assert.equal(hasNoJotformPaymentContradiction(noStatus), true);
+  assert.equal(isPaymentVerified(noStatus), false);
+  const ok = await run(noStatus);
+  assert.equal(ok.body.status, 'sent');
+  assert.equal(ok.calls.ga.length, 3);
+  const failed = await run(noStatus, {}, fakeNamespace(), undefined, async () => STRIPE_FAILURE.PAYMENT_INVALID);
+  assert.notEqual(failed.body.status, 'sent');
+  assert.equal(failed.calls.ga.length, 0);
+});
+
+test('hasNoJotformPaymentContradiction still rejects contradictions and unmapped payments', () => {
+  const cases = {
+    missingControl: (() => { const sub = submission(); delete sub.answers[4]; return sub; })(),
+    pending: submission({ answers: { 4: payment('PENDING') } }),
+    failed: submission({ answers: { 4: payment('FAILED') } }),
+    cancelled: submission({ answers: { 4: payment('CANCELLED') } }),
+    refundedStatus: submission({ answers: { 4: payment('REFUNDED') } }),
+    refundFlag: submission({ answers: { 4: payment(undefined, { refunded: true }) } }),
+    emptyOuterExplicitInner: submission({ answers: { 4: payment('', { paymentStatus: 'PENDING' }) } }),
+    malformedStatus: submission({ answers: { 4: payment(undefined, { status: { nested: 'PAID' } }) } }),
+    invalidIntent: submission({ answers: { 4: { type: 'control_stripe', answer: { paymentArray: JSON.stringify({ transactionid: 'pi_bad' }) } } } }),
+  };
+  for (const [name, sub] of Object.entries(cases)) assert.equal(hasNoJotformPaymentContradiction(sub), false, name);
 });
 
 test('verified PaymentIntent mapping is read from paymentArray.transactionid only', () => {

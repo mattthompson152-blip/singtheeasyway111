@@ -6,7 +6,7 @@
 // Nothing from the payload or the submission is ever logged.
 
 import { loadConfig, HIDDEN_FIELDS, CURRENCY } from './config.js';
-import { getPaymentIntentId, isPaymentVerified, getPaymentDetails } from './payment.js';
+import { getPaymentIntentId, hasNoJotformPaymentContradiction, getPaymentDetails } from './payment.js';
 import { buildPayload, sendEvent } from './ga4.js';
 import { dedupeClient, SubmissionDedupe } from './dedupe.js';
 import { createStripeVerifier, isStripeFailureCategory, STRIPE_FAILURE } from './stripe.js';
@@ -294,7 +294,8 @@ export async function handleRequest(request, env, deps = {}) {
     log(initialFailure, submissionId);
     return json(200, { status: initialFailure });
   }
-  if (!isPaymentVerified(submission)) {
+  // Stripe has just verified settlement; Jotform may only contradict it.
+  if (!hasNoJotformPaymentContradiction(submission)) {
     log(STRIPE_FAILURE.JOTFORM_EVIDENCE_CONFLICT, submissionId);
     return json(200, { status: STRIPE_FAILURE.JOTFORM_EVIDENCE_CONFLICT });
   }
