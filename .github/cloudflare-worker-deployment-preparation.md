@@ -292,8 +292,11 @@ Preservation checklist for the Stripe application allowlist (PR #77). The
 dashboard-only variables `STRIPE_EXPECTED_ACCOUNT_ID` and optional
 `STRIPE_EXPECTED_APPLICATION_ID` are deliberately absent from `wrangler.toml`,
 so only `--keep-vars` keeps them; never add them to `wrangler.toml` or run
-plain `wrangler deploy` or `npm run deploy` (no `--keep-vars`), which can
-remove dashboard-only variables. Do not re-enter, rotate or overwrite
+plain `wrangler deploy` (no `--keep-vars`), which can remove dashboard-only
+variables. The unsafe `deploy` script was removed from `worker/package.json`;
+the only packaged release command is `npm run upload-version`, which runs
+`wrangler versions upload --keep-vars --strict --no-upload-source-maps` and
+creates an inactive version without moving traffic. Do not re-enter, rotate or overwrite
 `STRIPE_RESTRICTED_API_KEY`, `JOTFORM_API_KEY` or `GA4_API_SECRET` as part of
 this change; secrets are inherited by version upload but that is not
 independently proven, so confirm on the inactive version, without printing
