@@ -62,7 +62,13 @@ application = {
     "worker/test/stripe.test.js": "885f2cd289775d450fa0884b95fecc53dd1159fb",
     "worker/wrangler.toml": "af5ef7d533209641190faf5f76c527f891018381",
 }
-files = dict(application if scenario.startswith("application") else
+jotform = {
+    **application,
+    "worker/src/index.js": "17d1df93cd5ea5af56e9a862786bd2dfe19d495b",
+    "worker/src/payment.js": "0042a611c5e66fea0645574627fa87cf842adbf2",
+    "worker/test/worker.test.js": "a2520b5100536c351974e9b6880d52a1fda9c1ce",
+}
+files = dict(jotform if scenario.startswith("jotform") else application if scenario.startswith("application") else
              verifier if scenario.startswith("verifier") else
              consultation if scenario.startswith("consultation") else
              mapping if scenario in ("mapping", "wrong-config", "wrong-tests", "mapping-wrong-mode") else
@@ -96,6 +102,14 @@ elif scenario == "consultation-wrong-dedupe":
 elif scenario == "consultation-wrong-tests":
     files["worker/test/worker.test.js"] = "wrong"
 elif scenario == "consultation-extra-change":
+    files["worker/extra.js"] = "unreviewed"
+elif scenario == "jotform-wrong-payment":
+    files["worker/src/payment.js"] = "wrong"
+elif scenario == "jotform-wrong-index":
+    files["worker/src/index.js"] = "wrong"
+elif scenario == "jotform-wrong-tests":
+    files["worker/test/worker.test.js"] = "wrong"
+elif scenario == "jotform-extra-change":
     files["worker/extra.js"] = "unreviewed"
 elif scenario == "application-wrong-stripe":
     files["worker/src/stripe.js"] = "wrong"
@@ -151,7 +165,7 @@ class ApprovedWorkerTests(unittest.TestCase):
             return subprocess.run(["bash", str(SCRIPT)], env=env, capture_output=True).returncode
 
     def test_accepts_original_exact_mapping_and_exact_diagnostic(self):
-        for scenario in ("original", "mapping", "diagnostic", "verifier", "consultation", "application"):
+        for scenario in ("original", "mapping", "diagnostic", "verifier", "consultation", "application", "jotform"):
             with self.subTest(scenario=scenario):
                 self.assertEqual(self.check_scenario(scenario), 0)
 
@@ -171,6 +185,8 @@ class ApprovedWorkerTests(unittest.TestCase):
             "application-wrong-tests", "application-empty-blob",
             "application-extra-change", "application-missing-package",
             "application-wrong-mode",
+            "jotform-wrong-payment", "jotform-wrong-index", "jotform-wrong-tests",
+            "jotform-extra-change",
         ):
             with self.subTest(scenario=scenario):
                 self.assertNotEqual(self.check_scenario(scenario), 0)

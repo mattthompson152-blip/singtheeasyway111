@@ -73,6 +73,37 @@ if git diff --quiet "$baseline" "$ref" -- worker \
   exit 0
 fi
 
+# This is the application-allowlist source set plus the Jotform optional-
+# payment-status correction (payment.js, index.js, worker.test.js), with the unsafe npm deploy script removed. Every changed
+# Worker path is pinned by blob and mode; any other change is rejected.
+if git diff --quiet "$baseline" "$ref" -- worker \
+    ':(exclude)worker/CONFIG_PRESENCE_DIAGNOSTIC.md' \
+    ':(exclude)worker/package.json' \
+    ':(exclude)worker/src/config.js' \
+    ':(exclude)worker/src/dedupe.js' \
+    ':(exclude)worker/src/index.js' \
+    ':(exclude)worker/src/payment.js' \
+    ':(exclude)worker/src/stripe.js' \
+    ':(exclude)worker/test/client.test.js' \
+    ':(exclude)worker/test/helpers.js' \
+    ':(exclude)worker/test/stripe.test.js' \
+    ':(exclude)worker/test/worker.test.js' \
+    ':(exclude)worker/wrangler.toml' &&
+  approved_verifier_file worker/CONFIG_PRESENCE_DIAGNOSTIC.md efb24a0df53d96709c2a5b2ffb58c2d97352a965 &&
+  approved_verifier_file worker/package.json 81347979d764ad2fdc3a3690c2727adbc41cc1eb &&
+  approved_verifier_file worker/src/config.js b01b9e96b18ea5531349fa7a2ff2eaee710b3a04 &&
+  approved_verifier_file worker/src/dedupe.js 482ad3629dbcc7784aeb178553f1b0fb6357db70 &&
+  approved_verifier_file worker/src/index.js 17d1df93cd5ea5af56e9a862786bd2dfe19d495b &&
+  approved_verifier_file worker/src/payment.js 0042a611c5e66fea0645574627fa87cf842adbf2 &&
+  approved_verifier_file worker/src/stripe.js b6d7afbc5fb6d76e1be6c2392d49105474ab2e7d &&
+  approved_verifier_file worker/test/client.test.js 97569555804a2dfb7785090dcef8ce7de1a7851c &&
+  approved_verifier_file worker/test/helpers.js 4324ab6ad59f5d079138f33c60c847a8fef59734 &&
+  approved_verifier_file worker/test/stripe.test.js 885f2cd289775d450fa0884b95fecc53dd1159fb &&
+  approved_verifier_file worker/test/worker.test.js a2520b5100536c351974e9b6880d52a1fda9c1ce &&
+  approved_verifier_file worker/wrangler.toml af5ef7d533209641190faf5f76c527f891018381; then
+  exit 0
+fi
+
 # This is the exact PR #73 diagnostic plus PR #77 Stripe application
 # allowlist source set, with the unsafe npm deploy script removed. Every changed
 # Worker path is pinned by blob and mode; any other change is rejected.
