@@ -21,6 +21,7 @@ STRIPE_EXPECTED_LIVEMODE = "true"
 STRIPE_ACCOUNT_SCOPE_CONFIRMED = "true"
 # STRIPE_EXPECTED_ACCOUNT_ID is account-specific and remains dashboard-managed.
 # Preserve it with --keep-vars; do not replace it with a guessed repository value.
+# Optional STRIPE_EXPECTED_APPLICATION_ID (ca_...) is likewise dashboard-managed; never commit it.
 
 [observability]
 enabled = true

@@ -2,6 +2,7 @@ const STRIPE_API_BASE = 'https://api.stripe.com/v1';
 const PAYMENT_INTENT_ID = /^pi_[A-Za-z0-9]{8,120}$/;
 const SUBMISSION_ID = /^\d{6,25}$/;
 const ACCOUNT_ID = /^acct_[A-Za-z0-9]+$/;
+const APPLICATION_ID = /^ca_[A-Za-z0-9]+$/;
 const RESTRICTED_KEY = /^rk_(live|test)_[A-Za-z0-9]+$/;
 const AMOUNTS_MINOR = Object.freeze({
   consultation: 2500,
@@ -149,12 +150,19 @@ function idOf(value) {
   return typeof value === 'string' ? value : value && typeof value.id === 'string' ? value.id : null;
 }
 
-const CONNECT_FIELDS = ['application', 'on_behalf_of', 'transfer_data', 'application_fee_amount'];
+const CONNECT_FIELDS = ['on_behalf_of', 'transfer_data', 'application_fee_amount'];
 
-function hasUnexpectedConnectContext(value, source) {
+function hasUnexpectedConnectContext(value, source, expectedApplicationId) {
   const field = CONNECT_FIELDS.find((key) => value[key] !== undefined && value[key] !== null);
-  if (field) logScopeField(field, source);
-  return Boolean(field);
+  if (field) {
+    logScopeField(field, source);
+    return true;
+  }
+  const application = value.application;
+  if (application === undefined || application === null) return false;
+  if (expectedApplicationId && idOf(application) === expectedApplicationId) return false;
+  logScopeField('application', source);
+  return true;
 }
 
 // Diagnostic: field name and source only, never values.
@@ -168,7 +176,7 @@ function validatePaymentIntent(intent, request, config) {
     return STRIPE_FAILURE.UNEXPECTED_RESPONSE;
   }
   if (intent.livemode !== config.expectedLiveMode) return STRIPE_FAILURE.ENVIRONMENT_MISMATCH;
-  if (hasUnexpectedConnectContext(intent, 'payment_intent')) return STRIPE_FAILURE.ACCOUNT_SCOPE_MISMATCH;
+  if (hasUnexpectedConnectContext(intent, 'payment_intent', config.expectedApplicationId)) return STRIPE_FAILURE.ACCOUNT_SCOPE_MISMATCH;
 
   if (intent.status !== 'succeeded') {
     if (intent.status === 'requires_action') return STRIPE_FAILURE.PAYMENT_REQUIRES_ACTION;
@@ -194,7 +202,7 @@ function validatePaymentIntent(intent, request, config) {
       !charge.id.startsWith('ch_')) {
     return STRIPE_FAILURE.UNEXPECTED_RESPONSE;
   }
-  if (hasUnexpectedConnectContext(charge, 'charge')) return STRIPE_FAILURE.ACCOUNT_SCOPE_MISMATCH;
+  if (hasUnexpectedConnectContext(charge, 'charge', config.expectedApplicationId)) return STRIPE_FAILURE.ACCOUNT_SCOPE_MISMATCH;
   if (idOf(charge.payment_intent) !== request.paymentIntentId) {
     return STRIPE_FAILURE.PAYMENT_IDENTITY_CONFLICT;
   }
@@ -331,6 +339,10 @@ export function createStripeVerifier(
     const config = {
       expectedLiveMode: env.STRIPE_EXPECTED_LIVEMODE === 'true',
       expectedAccountId: env.STRIPE_EXPECTED_ACCOUNT_ID,
+      expectedApplicationId: typeof env.STRIPE_EXPECTED_APPLICATION_ID === 'string' &&
+        APPLICATION_ID.test(env.STRIPE_EXPECTED_APPLICATION_ID)
+        ? env.STRIPE_EXPECTED_APPLICATION_ID
+        : null,
     };
     const paymentIntent = await stripeGet(
       `/payment_intents/${encodeURIComponent(request.paymentIntentId)}?expand%5B%5D=latest_charge`,

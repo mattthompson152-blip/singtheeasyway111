@@ -265,7 +265,11 @@ prefer a two-stage, version-based release over an immediate `wrangler deploy`:
    settings, binding names/types and safe variable values, Durable Object
    binding and migration tag against the approved baseline. Confirm the
    dashboard-managed `STRIPE_EXPECTED_ACCOUNT_ID` survived and has `acct_...`
-   format. Never read or print secret values. Stop if anything is missing,
+   format. If the optional dashboard-managed `STRIPE_EXPECTED_APPLICATION_ID`
+   is in use, confirm it also survived and has `ca_...` format; if it is
+   absent or invalid, genuine Jotform payments with a non-null `application`
+   fail closed with `stripe_account_scope_mismatch`. Never read or print secret
+   values. Stop if anything is missing,
    changed unexpectedly, ambiguous or cannot be verified.
 5. Before any traffic shift, confirm the prior active full version ID is
    retained and restorable, and privately record its current route/settings/
@@ -284,8 +288,24 @@ prefer a two-stage, version-based release over an immediate `wrangler deploy`:
    sustained release-attributable Worker/Stripe failure. Do not claim GA4
    processing from a Worker `sent` status or HTTP 2xx.
 
+Preservation checklist for the Stripe application allowlist (PR #77). The
+dashboard-only variables `STRIPE_EXPECTED_ACCOUNT_ID` and optional
+`STRIPE_EXPECTED_APPLICATION_ID` are deliberately absent from `wrangler.toml`,
+so only `--keep-vars` keeps them; never add them to `wrangler.toml` or run
+plain `wrangler deploy` (no `--keep-vars`), which can remove dashboard-only
+variables. The unsafe `deploy` script was removed from `worker/package.json`;
+the only packaged release command is `npm run upload-version`, which runs
+`wrangler versions upload --keep-vars --strict --no-upload-source-maps` and
+creates an inactive version without moving traffic. Do not re-enter, rotate or overwrite
+`STRIPE_RESTRICTED_API_KEY`, `JOTFORM_API_KEY` or `GA4_API_SECRET` as part of
+this change; secrets are inherited by version upload but that is not
+independently proven, so confirm on the inactive version, without printing
+values, that all three secret names are present and both dashboard variables
+retain their `acct_...` and `ca_...` formats before any traffic shift.
+
 `--keep-vars` is required to preserve dashboard variables during the staged
-release, including the dashboard-managed `STRIPE_EXPECTED_ACCOUNT_ID`, but
+release, including the dashboard-managed `STRIPE_EXPECTED_ACCOUNT_ID` and optional
+`STRIPE_EXPECTED_APPLICATION_ID` (not checked by the preflight script), but
 conflicts and secret-name collisions need review. The three fixed boolean
 Stripe vars are in `wrangler.toml`; verify all four runtime variables and
 `STRIPE_RESTRICTED_API_KEY` are present on the candidate version. Preflight
@@ -795,3 +815,5 @@ Synthetic tests use an independently retained fake Jotform record to exercise
 restored processing and duplicate fencing. They prove neither real Jotform
 booking retention nor production retry behavior. No production recovery
 operation, webhook replay, submission, or account change was performed.
+
+The exact-source guard (`.github/scripts/check_approved_worker.sh`) pins every changed `worker/` path by blob and mode for the PR #73 diagnostic plus PR #77 application-allowlist source set. Any later `worker/` change fails the guard until a separate review adds new exact pins. The read-only `worker-ci.yml` workflow runs the guard and the Worker/guard tests on pull requests that touch `worker/` or `.github/scripts/`.
