@@ -56,7 +56,7 @@ consultation = {
 }
 application = {
     **consultation,
-    "worker/package.json": "b8439e672d571a42e9699b06f2fa779234dc36dd",
+    "worker/package.json": "81347979d764ad2fdc3a3690c2727adbc41cc1eb",
     "worker/src/stripe.js": "b6d7afbc5fb6d76e1be6c2392d49105474ab2e7d",
     "worker/test/client.test.js": "97569555804a2dfb7785090dcef8ce7de1a7851c",
     "worker/test/stripe.test.js": "885f2cd289775d450fa0884b95fecc53dd1159fb",

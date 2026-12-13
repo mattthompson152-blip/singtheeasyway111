@@ -32,6 +32,7 @@ jobs:
           npm ci --no-audit --no-fund
           npm test
           python3 ../.github/scripts/test_check_approved_worker.py
+          python3 ../.github/scripts/test_worker_package_scripts.py
           python3 ../.github/scripts/test_cloudflare_worker_preflight.py
           python3 ../.github/scripts/test_worker_preservation_probe.py
           python3 ../.github/scripts/test_worker_rollback_compatibility.py

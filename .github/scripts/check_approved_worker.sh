@@ -90,7 +90,7 @@ if git diff --quiet "$baseline" "$ref" -- worker \
     ':(exclude)worker/test/worker.test.js' \
     ':(exclude)worker/wrangler.toml' &&
   approved_verifier_file worker/CONFIG_PRESENCE_DIAGNOSTIC.md efb24a0df53d96709c2a5b2ffb58c2d97352a965 &&
-  approved_verifier_file worker/package.json b8439e672d571a42e9699b06f2fa779234dc36dd &&
+  approved_verifier_file worker/package.json 81347979d764ad2fdc3a3690c2727adbc41cc1eb &&
   approved_verifier_file worker/src/config.js b01b9e96b18ea5531349fa7a2ff2eaee710b3a04 &&
   approved_verifier_file worker/src/dedupe.js 482ad3629dbcc7784aeb178553f1b0fb6357db70 &&
   approved_verifier_file worker/src/index.js d52c018f13ff3856deba16d938d0a90c6906f8c2 &&
