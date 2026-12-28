@@ -879,6 +879,8 @@ button:focus-visible,
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible,
+video:focus-visible,
+.wembley-transcript summary:focus-visible,
 [tabindex]:focus-visible {
     outline: 3px solid var(--accent);
     outline-offset: 3px;
@@ -998,6 +1000,28 @@ label {
     object-fit: contain;
     border-radius: var(--radius-lg);
     box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+}
+
+.wembley-clip {
+    width: min(100%, 270px);
+    justify-self: center;
+    margin: 0 0 var(--space-md);
+    scroll-margin-top: calc(var(--nav-h) + var(--space-sm));
+    text-align: center;
+}
+
+.wembley-clip video {
+    display: block;
+    width: min(100%, 32vh);
+    height: auto;
+    background: #000;
+    border-radius: var(--radius);
+    margin: 0 auto var(--space-xs);
+}
+
+.wembley-transcript summary {
+    cursor: pointer;
+    padding: var(--space-xs) 0;
 }
 
 /* Cards used for the three audience paths */
