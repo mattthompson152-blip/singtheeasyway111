@@ -880,7 +880,6 @@ input:focus-visible,
 select:focus-visible,
 textarea:focus-visible,
 video:focus-visible,
-.wembley-transcript summary:focus-visible,
 [tabindex]:focus-visible {
     outline: 3px solid var(--accent);
     outline-offset: 3px;
@@ -1017,11 +1016,6 @@ label {
     background: #000;
     border-radius: var(--radius);
     margin: 0 auto var(--space-xs);
-}
-
-.wembley-transcript summary {
-    cursor: pointer;
-    padding: var(--space-xs) 0;
 }
 
 /* Cards used for the three audience paths */
