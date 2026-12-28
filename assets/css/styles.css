@@ -198,7 +198,6 @@ nav a.active:not(.btn) {
 nav a.btn {
     min-height: 0;
     padding: 10px 20px;
-    color: #fff;
 }
 
 /* Mobile Menu Toggle */
@@ -421,12 +420,22 @@ nav ul.active a {
 
 .btn.primary {
     background: var(--accent);
-    color: white;
+    color: var(--bg-dark);
 }
 
 .btn.primary:hover {
     background: var(--accent-hover);
     transform: translateY(-2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .btn.primary {
+        transition: none;
+    }
+
+    .btn.primary:hover {
+        transform: none;
+    }
 }
 
 .btn.secondary {
