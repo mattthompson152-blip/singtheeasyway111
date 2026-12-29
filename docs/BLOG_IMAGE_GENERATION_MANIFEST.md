@@ -20,6 +20,8 @@
 
 **Processed image record (28 December 2026):** `christmas-songs-vocal-interpretation` was processed with `assets/scripts/prepare-image.py` from an AI-generated image supplied by Matt Thompson, who confirmed his right to use it. The original PNG is preserved in `assets/blog/`; the website serves `assets/images/blog/christmas-songs-vocal-interpretation-2812.jpg` with 400/800 card and 640/1200 hero WebP variants. Alt text: “Contemporary vocalist interpreting a reflective Christmas song with a pianist in a warmly lit performance venue”.
 
+**Processed image record (29 December 2026):** `new-year-singing-resolution-one-song` is an original AI-generated photograph, created in GitHub Copilot on Matt Thompson's instruction and reviewed at full resolution. A first candidate was rejected because its piano keys were not grouped correctly. The original PNG is preserved in `assets/blog/`; `assets/scripts/prepare-image.py` produced `assets/images/blog/new-year-singing-resolution-one-song-2912.jpg` with 400/800 card and 640/1200 hero WebP variants. Alt text: “Singer reviewing a specific musical phrase at a piano in soft winter morning light”.
+
 ## Shared production specification
 
 Generate one distinct master image for each article below. Use a premium contemporary vocal-coaching environment, believable professional equipment where shown, restrained cinematic contrast, charcoal and warm-neutral colour with restrained warm orange, natural skin and anatomy, and credible candid composition. The visual should support the particular article rather than imitate a generic stock coaching session.
