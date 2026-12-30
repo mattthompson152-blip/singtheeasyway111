@@ -62,14 +62,19 @@ export function getPaymentIntentId(submission) {
 
 function statusCandidates(answer) {
   const out = [];
-  const add = (v) => { if (typeof v === 'string' && v.trim()) out.push(v.trim().toUpperCase().replace(/[\s-]+/g, '_')); };
+  let malformed = false;
+  const add = (v) => {
+    if (v === undefined || v === null || v === '') return;
+    if (typeof v === 'string' && v.trim()) out.push(v.trim().toUpperCase().replace(/[\s-]+/g, '_'));
+    else malformed = true;
+  };
   const inner = asObject(answer.answer);
   const arr = asObject(answer.paymentArray) || (inner && asObject(inner.paymentArray));
   [answer, inner, arr].forEach((o) => {
     if (!o) return;
     add(o.status); add(o.paymentStatus); add(o.payment_status);
   });
-  return out;
+  return { statuses: out, malformed };
 }
 
 function refundFlag(answer) {
@@ -88,13 +93,34 @@ export function isPaymentVerified(submission) {
   let sawPaid = false;
   for (const p of payments) {
     if (refundFlag(p)) return false;
-    const statuses = statusCandidates(p);
+    const { statuses, malformed } = statusCandidates(p);
+    if (malformed) return false;
     for (const s of statuses) {
       if (!PAID_STATUSES.has(s)) return false; // PENDING, FAILED, CANCELLED, REFUNDED, ...
       sawPaid = true;
     }
   }
   return sawPaid;
+}
+
+// Jotform's Stripe control may report no payment status at all (confirmed for
+// submission 6729640187423129100). This screen therefore rejects only explicit
+// evidence against payment: no Stripe payment control, a refund indicator, or
+// any status that is not a paid state. A missing status is NOT proof of
+// payment: it is acceptable only because the caller has already obtained a
+// passing independent Stripe verification for the exact PaymentIntent that
+// getPaymentIntentId extracted. Never call this before that verification.
+export function hasNoJotformPaymentContradiction(submission) {
+  if (!getPaymentIntentId(submission)) return false;
+  const payments = findPaymentAnswers(submission);
+  if (payments.length === 0) return false;
+  for (const p of payments) {
+    if (refundFlag(p)) return false;
+    const { statuses, malformed } = statusCandidates(p);
+    if (malformed) return false;
+    if (statuses.some((s) => !PAID_STATUSES.has(s))) return false;
+  }
+  return true;
 }
 
 function parseAmount(value) {
