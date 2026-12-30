@@ -27,6 +27,113 @@
     <link rel="stylesheet" href="/assets/css/styles.css?v=3">
     <link rel="stylesheet" href="/assets/css/cookie-consent.css?v=3">
     <link rel="stylesheet" href="/assets/css/responsive.css?v=3">
+    <style>
+        .consultation-landing .hero {
+            padding: 32px var(--space-md) 36px;
+        }
+        .consultation-landing .hero h1 {
+            margin-bottom: var(--space-sm);
+        }
+        .consultation-landing .hero .badge {
+            margin-bottom: var(--space-sm);
+        }
+        .consultation-landing .hero .cta-block {
+            margin: var(--space-sm) 0;
+        }
+        .consultation-landing .offer-summary {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px 24px;
+            margin: var(--space-sm) auto 0;
+            color: var(--text-primary);
+        }
+        .consultation-landing .offer-summary div {
+            padding: 8px 16px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            background: rgba(13, 13, 13, 0.8);
+        }
+        .consultation-landing .offer-summary dt {
+            font-weight: 700;
+        }
+        .consultation-landing .offer-summary dd {
+            margin: 0;
+            color: var(--text-secondary);
+        }
+        .consultation-landing .video-section {
+            padding: var(--space-lg) 0;
+        }
+        .consultation-landing .video-intro {
+            max-width: 580px;
+        }
+        .consultation-landing .wembley-clip {
+            margin: 0 auto;
+        }
+        .consultation-landing .video-preview {
+            position: relative;
+        }
+        .consultation-landing .video-play {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 68px;
+            height: 68px;
+            border: 2px solid #fff;
+            border-radius: 50%;
+            background: rgba(13, 13, 13, 0.9);
+            color: #fff;
+            font-size: 1.6rem;
+            cursor: pointer;
+        }
+        .consultation-landing .video-play[hidden] {
+            display: none;
+        }
+        .consultation-landing .video-fallback {
+            display: inline-block;
+            margin-top: 8px;
+            font-size: 0.875rem;
+        }
+        .consultation-landing .video-error {
+            margin-top: 8px;
+            color: var(--text-primary);
+            font-size: 0.875rem;
+        }
+        .consultation-landing .consultation-details ul {
+            margin: var(--space-sm) 0;
+            padding-left: 1.5rem;
+        }
+        .consultation-landing .consultation-details .cta-block {
+            justify-content: flex-start;
+            margin: var(--space-md) 0 0;
+        }
+        .consultation-landing .testimonial-grid {
+            margin-top: var(--space-md);
+        }
+        @media (max-width: 768px) {
+            .consultation-landing {
+                --logo-w: 126px;
+                --nav-h: 100px;
+            }
+            .consultation-landing .hero {
+                padding: 24px var(--space-md) 28px;
+            }
+            .consultation-landing .hero h1 {
+                font-size: clamp(1.9rem, 7vw, 2.5rem);
+            }
+            .consultation-landing .offer-summary {
+                gap: 8px;
+            }
+            .consultation-landing .offer-summary div {
+                flex: 1 1 220px;
+            }
+            .consultation-landing .floating-cta {
+                left: var(--space-md);
+                right: var(--space-md);
+            }
+        }
+    </style>
     <link rel="icon" type="image/x-icon" href="/assets/images/favicon/favicon.ico?v=20261102">
     <link rel="icon" type="image/png" sizes="16x16" href="/assets/images/favicon/favicon-16x16.png?v=20261102">
     <link rel="icon" type="image/png" sizes="32x32" href="/assets/images/favicon/favicon-32x32.png?v=20261102">
@@ -87,7 +194,7 @@
   ]
 }</script>
 </head>
-<body>
+<body class="consultation-landing">
 <a href="#main-content" class="skip-link">Skip to main content</a>
 <nav>
     <div class="nav-container">
@@ -114,36 +221,82 @@
 <section class="hero">
     <div class="hero-bg"></div>
     <div class="hero-content">
-        <span class="badge">Vocal coaching on Microsoft Teams</span>
+        <span class="badge">Individual online vocal coaching</span>
         <h1>Vocal coaching for singers who feel stuck</h1>
-        <p>Not a generic exercise programme. One-to-one coaching with Matt Thompson, built around your individual voice and what you want to work on.</p>
+        <p>Matt Thompson combines individual vocal assessment and professional performance judgement with coaching tailored to your voice: develop your technique without losing what makes it yours.</p>
         <div class="cta-block">
-            <a href="https://pci.jotform.com/form/262622799830063" class="btn primary" data-booking-option="consultation" aria-label="Book the paid £25, 30-minute Consultation">Book the £25 Consultation</a>
-            <a href="/pricing.html" class="btn secondary">View Pricing</a>
+            <a href="https://pci.jotform.com/form/262622799830063" class="btn primary" data-booking-option="consultation" aria-label="Book the paid £25, 30-minute Consultation">Book Your £25 Consultation</a>
         </div>
-        <p class="cta-reassure">The paid Consultation is £25 for 30 minutes on Microsoft Teams, including an individual vocal assessment and a recommendation on next steps. Private Vocal Coaching: £150 for one live, private 60-minute session, with no discounted block-booking rate. Development Programme: £1,400 paid upfront for one ten-session commitment. Coaching is available from age 16; a parent or guardian books for 16- and 17-year-olds. <a href="/development-programme.html" class="text-link">Explore the programme details</a></p>
+        <dl class="offer-summary">
+            <div><dt>Initial Vocal Consultation</dt><dd>£25 | 30 minutes | Microsoft Teams</dd></div>
+            <div><dt>Private Vocal Coaching</dt><dd>£150 | 60 minutes | Microsoft Teams</dd></div>
+        </dl>
+        <p>Individual assessment and recommendations, with no obligation to book further coaching.</p>
+    </div>
+</section>
+
+<section class="section video-section" aria-labelledby="video-heading">
+    <div class="container">
+        <div class="split-grid split-grid-photo">
+            <div class="video-intro">
+                <h2 id="video-heading">Professional experience, individual judgement</h2>
+                <p class="lead">From performance to recording, Matt brings professional judgement to the individual demands of singing in real music.</p>
+            </div>
+            <figure class="wembley-clip" id="wembley">
+                <div class="video-preview">
+                    <video controls playsinline preload="none" width="1080" height="1920"
+                           aria-labelledby="wembley-caption" poster="/assets/media/backstage-wembley.jpg"
+                           src="/assets/media/backstage-wembley.mov?v=3">
+                        <track kind="captions" src="/assets/media/backstage-wembley.vtt" srclang="en" label="English" default>
+                    </video>
+                    <button class="video-play" type="button" aria-label="Play backstage at Wembley Arena video" hidden>&#9654;</button>
+                </div>
+                <figcaption id="wembley-caption">Backstage at Wembley Arena with Matt Thompson</figcaption>
+                <p class="video-error" role="status" hidden>Playback could not start. Try the video controls or open the video below.</p>
+                <a href="/assets/media/backstage-wembley.mov?v=3" class="text-link video-fallback">Open video if playback is unavailable</a>
+            </figure>
+        </div>
+    </div>
+</section>
+
+<section class="section consultation-details">
+    <div class="container">
+        <h2>Discover What Your Voice Needs</h2>
+        <p>The £25, 30-minute consultation gives you time with Matt on Microsoft Teams to:</p>
+        <ul>
+            <li>Discuss your singing goals.</li>
+            <li>Receive an individual assessment of your vocal concerns.</li>
+            <li>Get professional feedback and recommendations for appropriate next steps.</li>
+        </ul>
+        <p>The consultation is an assessment, not a discounted full singing lesson, and is not credited against another service. Further coaching is optional, with no obligation to book.</p>
+        <div class="cta-block">
+            <a href="https://pci.jotform.com/form/262622799830063" class="btn primary" data-booking-option="consultation" aria-label="Book the paid £25, 30-minute Consultation">Book Your £25 Consultation</a>
+        </div>
     </div>
 </section>
 
 <section class="section">
     <div class="container">
-        <div class="split-grid split-grid-photo">
-            <div>
-                <h2>Assessment before exercises</h2>
-                <p class="lead">An individual vocal-coaching assessment guides the work inside real music while respecting what makes your voice recognisably your own.</p>
-                <p>Coaching is built around your individual voice and a specific problem, song or goal, rather than a generic exercise programme.</p>
-                <p>We listen for what is getting in the way, make an individual adjustment and test it in the music you want to sing.</p>
-            </div>
-            <figure class="wembley-clip" id="wembley">
-                <video controls playsinline preload="none" width="1080" height="1920"
-                       aria-labelledby="wembley-caption" poster="/assets/media/backstage-wembley.jpg"
-                       src="/assets/media/backstage-wembley.mov?v=3">
-                    <track kind="captions" src="/assets/media/backstage-wembley.vtt" srclang="en" label="English" default>
-                </video>
-                <figcaption id="wembley-caption">Backstage at Wembley Arena with Matt Thompson</figcaption>
-                <a href="/assets/media/backstage-wembley.mov?v=3" class="text-link">Open video file (MOV, 42 MB)</a>
+        <h2>The coaching experience</h2>
+        <div class="testimonial-grid">
+            <figure class="testimonial-card">
+                <blockquote><p>I had a great experience learning to sing with Matt. I had no prior experience in singing, and he very much put me at ease and helped build my confidence. Lessons were dynamic and fun and not overly technical, as that wasn’t really what I was looking for. It was a pleasure learning to sing with Matt, and I’d very much recommend him to anyone looking to start!</p></blockquote>
+                <figcaption><cite>Matthew</cite></figcaption>
+            </figure>
+            <figure class="testimonial-card">
+                <blockquote><p>Matt was my first and ONLY vocal coach... He’s patient, and explains what you need to do clearly, makes you feel at ease and shows you how to understand technique, delivery, and most of all, control. Marc x</p></blockquote>
+                <figcaption><cite>Marc</cite></figcaption>
             </figure>
         </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <h2>Assessment before exercises</h2>
+        <p class="lead">An individual vocal-coaching assessment guides the work inside real music while respecting what makes your voice recognisably your own.</p>
+        <p>Coaching is built around your individual voice and a specific problem, song or goal, rather than a generic exercise programme.</p>
+        <p>We listen for what is getting in the way, make an individual adjustment and test it in the music you want to sing.</p>
     </div>
 </section>
 
@@ -225,17 +378,10 @@
 
 <section class="section">
     <div class="container">
-        <h2>The coaching experience</h2>
-        <div class="testimonial-grid">
-            <figure class="testimonial-card">
-                <blockquote><p>I had a great experience learning to sing with Matt. I had no prior experience in singing, and he very much put me at ease and helped build my confidence. Lessons were dynamic and fun and not overly technical, as that wasn’t really what I was looking for. It was a pleasure learning to sing with Matt, and I’d very much recommend him to anyone looking to start!</p></blockquote>
-                <figcaption><cite>Matthew</cite></figcaption>
-            </figure>
-            <figure class="testimonial-card">
-                <blockquote><p>Matt was my first and ONLY vocal coach... He’s patient, and explains what you need to do clearly, makes you feel at ease and shows you how to understand technique, delivery, and most of all, control. Marc x</p></blockquote>
-                <figcaption><cite>Marc</cite></figcaption>
-            </figure>
-        </div>
+        <h2>Coaching options</h2>
+        <p>Private Vocal Coaching is £150 for one live, private 60-minute session on Microsoft Teams, with no discounted block-booking rate. Further coaching after your consultation is optional.</p>
+        <p>The Development Programme is £1,400 paid upfront for one ten-session commitment. <a href="/development-programme.html" class="text-link">Explore the programme details</a>.</p>
+        <p>Coaching is available from age 16; a parent or guardian books for 16- and 17-year-olds.</p>
     </div>
 </section>
 
@@ -244,7 +390,7 @@
         <h2>Start with a consultation</h2>
         <p>Use an individual vocal assessment to decide what to work on next.</p>
         <div class="cta-block">
-            <a href="https://pci.jotform.com/form/262622799830063" class="btn primary" data-booking-option="consultation" aria-label="Book the paid £25, 30-minute Consultation">Book the £25 Consultation</a>
+            <a href="https://pci.jotform.com/form/262622799830063" class="btn primary" data-booking-option="consultation" aria-label="Book the paid £25, 30-minute Consultation">Book Your £25 Consultation</a>
         </div>
     </div>
 </section>
@@ -303,9 +449,23 @@
 </footer>
 <div class="floating-cta">
     <a href="/book-online.html" class="btn primary">Book Online</a>
-    <a href="/pricing.html" class="btn secondary">View Pricing</a>
 </div>
 <script src="/assets/js/main.js"></script>
 <script src="/assets/js/cookie-consent.js"></script>
+<script>
+    const wembleyVideo = document.querySelector('#wembley video');
+    const wembleyPlay = document.querySelector('#wembley .video-play');
+    wembleyPlay.hidden = false;
+    wembleyPlay.addEventListener('click', () => {
+        wembleyVideo.play().catch(() => {
+            wembleyPlay.hidden = true;
+            document.querySelector('#wembley .video-error').hidden = false;
+            wembleyVideo.focus();
+        });
+    });
+    wembleyVideo.addEventListener('play', () => {
+        wembleyPlay.hidden = true;
+    });
+</script>
 </body>
 </html>
