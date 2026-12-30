@@ -22,6 +22,8 @@
 
 **Processed image record (29 December 2026):** `new-year-singing-resolution-one-song` is an original AI-generated photograph, created in GitHub Copilot on Matt Thompson's instruction and reviewed at full resolution. A first candidate was rejected because its piano keys were not grouped correctly. The original PNG is preserved in `assets/blog/`; `assets/scripts/prepare-image.py` produced `assets/images/blog/new-year-singing-resolution-one-song-2912.jpg` with 400/800 card and 640/1200 hero WebP variants. Alt text: “Singer reviewing a specific musical phrase at a piano in soft winter morning light”.
 
+**Processed image record (30 December 2026):** The generated master `assets/images/blog/is-the-development-programme-right-for-your-singing-master.png` (1536 × 1024) was reviewed and processed with `assets/scripts/prepare-image.py`. The JPEG `assets/images/blog/is-the-development-programme-right-for-your-singing-3012.jpg` (1200 × 800) is used for the article hero, blog card and social preview, with 400/800 card and 640/1200 hero WebP variants. Alt text: “A singer reviews song pages at a keyboard beside headphones and a studio microphone.”
+
 ## Shared production specification
 
 Generate one distinct master image for each article below. Use a premium contemporary vocal-coaching environment, believable professional equipment where shown, restrained cinematic contrast, charcoal and warm-neutral colour with restrained warm orange, natural skin and anatomy, and credible candid composition. The visual should support the particular article rather than imitate a generic stock coaching session.
