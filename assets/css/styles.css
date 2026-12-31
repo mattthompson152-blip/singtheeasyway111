@@ -1669,3 +1669,80 @@ footer .lesson-platforms {
 .footer-bottom p {
     margin: 0;
 }
+
+/* Homepage and consultation landing page refinements */
+.home-page,
+.consultation-landing {
+    --accent: #d3a449;
+    --accent-hover: #e6bd67;
+    --text-link: #e6bd67;
+}
+
+.home-page {
+    --logo-w: 240px;
+    --nav-h: 176px;
+}
+
+.home-page .hero.home-hero {
+    min-height: 0;
+}
+
+.home-page main > .section,
+.consultation-landing main > .section,
+.home-page .cta-section,
+.consultation-landing .cta-section {
+    padding: 48px 0;
+}
+
+.home-page .badge,
+.consultation-landing .badge {
+    background: rgba(211, 164, 73, 0.12);
+}
+
+.home-page .cta-section,
+.consultation-landing .cta-section {
+    background: linear-gradient(135deg, rgba(211, 164, 73, 0.12) 0%, rgba(13, 13, 13, 0.9) 100%);
+}
+
+.home-page .video-section .split-grid-photo,
+.consultation-landing .video-section .split-grid-photo {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+}
+
+.home-page .wembley-clip,
+.consultation-landing .wembley-clip {
+    width: min(100%, 310px);
+}
+
+.home-page .wembley-clip video,
+.consultation-landing .wembley-clip video {
+    width: min(100%, 45vh);
+}
+
+@media (min-width: 769px) and (max-width: 1439px) {
+    .home-page {
+        --logo-w: 190px;
+        --nav-h: 142.67px;
+    }
+}
+
+@media (max-width: 900px) {
+    .home-page .video-section .split-grid-photo,
+    .consultation-landing .video-section .split-grid-photo {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .home-page {
+        --logo-w: 160px;
+        --nav-h: 122.67px;
+    }
+
+    .home-page main > .section,
+    .consultation-landing main > .section,
+    .home-page .cta-section,
+    .consultation-landing .cta-section {
+        padding: 32px 0;
+    }
+}
