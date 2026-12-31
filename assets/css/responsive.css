@@ -2,6 +2,14 @@
    RESPONSIVE STYLES
    ======================================= */
 
+@media (min-width: 1440px) {
+    .nav-container > ul {
+        min-width: 0;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+    }
+}
+
 /* =======================================
    TABLETS (max-width: 1024px)
    ======================================= */
@@ -71,8 +79,8 @@
 
 @media (min-width: 769px) and (max-width: 1439px) {
     :root {
-        --nav-h: 163.67px;
-        --logo-w: 220px;
+        --nav-h: 142.67px;
+        --logo-w: 190px;
     }
 
     .mobile-menu-toggle {
@@ -117,8 +125,8 @@
    ======================================= */
 @media (max-width: 768px) {
     :root {
-        --nav-h: 137px;
-        --logo-w: 180px;
+        --nav-h: 122.67px;
+        --logo-w: 160px;
     }
 
     .footer-logo {
@@ -149,8 +157,9 @@
         min-height: auto;
     }
 
-    .section {
-        padding: var(--space-lg) 0;
+    .section,
+    .cta-section {
+        padding: 32px 0;
     }
     
     .hero-stats {
@@ -224,13 +233,6 @@
     .headshot-performance {
         width: 150px;
         height: 150px;
-    }
-}
-
-@media (min-width: 481px) and (max-width: 768px) {
-    :root {
-        --nav-h: 163.67px;
-        --logo-w: 220px;
     }
 }
 

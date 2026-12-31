@@ -162,7 +162,8 @@ article li {
 
 /* CTA Box */
 .cta-box {
-    background: linear-gradient(135deg, var(--accent) 0%, #e55a3b 100%);
+    background: var(--bg-card);
+    border: 1px solid var(--accent);
     padding: var(--space-lg);
     border-radius: 8px;
     text-align: center;
@@ -181,8 +182,8 @@ article li {
 
 .cta-box .btn {
     display: inline-block;
-    background: #fff;
-    color: var(--accent);
+    background: var(--accent);
+    color: var(--bg-dark);
     padding: 12px 24px;
     border-radius: 4px;
     text-decoration: none;
@@ -192,7 +193,7 @@ article li {
 
 /* Highlight Box */
 .highlight-box {
-    background: rgba(255, 107, 74, 0.1);
+    background: rgba(211, 164, 73, 0.1);
     border-left: 4px solid var(--accent);
     padding: var(--space-md);
     margin: var(--space-md) 0;

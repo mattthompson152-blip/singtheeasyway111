@@ -15,8 +15,8 @@
     --bg-card-hover: #222222;
     --text-primary: #ffffff;
     --text-secondary: #bbbbbb;
-    --accent: #ff6b35;
-    --accent-hover: #ff8555;
+    --accent: #d3a449;
+    --accent-hover: #e6bd67;
     --border: #333333;
     
     --space-xs: 8px;
@@ -29,9 +29,9 @@
     --radius-lg: 12px;
     --transition: 0.3s ease;
 
-    --nav-h: 203.67px;
-    --logo-w: 280px;
-    --text-link: #ff8a5c;
+    --nav-h: 176px;
+    --logo-w: 240px;
+    --text-link: #e6bd67;
 }
 
 * {
@@ -329,7 +329,7 @@ nav ul.active a {
 .badge {
     display: inline-block;
     padding: var(--space-xs) var(--space-sm);
-    background: rgba(255, 107, 53, 0.2);
+    background: rgba(211, 164, 73, 0.12);
     border: 1px solid var(--accent);
     color: var(--accent);
     border-radius: 20px;
@@ -936,7 +936,7 @@ img[width][height] {
    ======================================= */
 /* HOMEPAGE AND CONTENT SECTIONS */
 .section {
-    padding: var(--space-xl) 0;
+    padding: 48px 0;
 }
 
 .section > .container > h2,
@@ -1108,6 +1108,10 @@ label {
     margin-top: var(--space-lg);
 }
 
+.section > .container > .credit-grid:first-child {
+    margin-top: 0;
+}
+
 .credit-card {
     background: var(--bg-card);
     border: 1px solid var(--border);
@@ -1204,8 +1208,8 @@ label {
 
 /* Closing call to action band */
 .cta-section {
-    padding: var(--space-xl) 0;
-    background: linear-gradient(135deg, rgba(255, 107, 53, 0.12) 0%, rgba(13, 13, 13, 0.9) 100%);
+    padding: 48px 0;
+    background: linear-gradient(135deg, rgba(211, 164, 73, 0.12) 0%, rgba(13, 13, 13, 0.9) 100%);
     border-top: 1px solid var(--border);
     border-bottom: 1px solid var(--border);
     text-align: center;
@@ -1392,10 +1396,6 @@ label {
         grid-template-columns: 1fr;
         gap: var(--space-xs);
     }
-
-    .section {
-        padding: var(--space-lg) 0;
-    }
 }
 
 @media (max-width: 600px) {
@@ -1458,7 +1458,7 @@ label {
 /* BLOG VOICE BLOCKS */
 .matt-hook {
     border-left: 4px solid var(--accent);
-    background: rgba(255, 107, 53, 0.06);
+    background: rgba(211, 164, 73, 0.06);
     padding: var(--space-md);
     border-radius: var(--radius);
     margin: var(--space-md) 0 var(--space-lg) 0;
@@ -1536,7 +1536,7 @@ label {
     border-left: 3px solid var(--accent);
     padding: var(--space-sm) var(--space-md);
     margin: var(--space-md) 0;
-    background: rgba(255, 107, 53, 0.05);
+    background: rgba(211, 164, 73, 0.05);
     border-radius: 0 var(--radius) var(--radius) 0;
 }
 
