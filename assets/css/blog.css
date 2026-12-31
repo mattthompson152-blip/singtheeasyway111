@@ -193,7 +193,7 @@ article li {
 
 /* Highlight Box */
 .highlight-box {
-    background: rgba(211, 164, 73, 0.1);
+    background: rgba(255, 107, 53, 0.1);
     border-left: 4px solid var(--accent);
     padding: var(--space-md);
     margin: var(--space-md) 0;

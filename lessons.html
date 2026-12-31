@@ -310,19 +310,28 @@
                 <h2 id="video-heading">Professional experience, individual judgement</h2>
                 <p class="lead">From performance to recording, Matt brings professional judgement to the individual demands of singing in real music.</p>
             </div>
-            <figure class="wembley-clip" id="wembley">
-                <div class="video-preview">
-                    <video controls playsinline preload="none" width="1080" height="1920"
-                           aria-labelledby="wembley-caption" poster="/assets/media/backstage-wembley.jpg"
-                           src="/assets/media/backstage-wembley.mov?v=3">
-                        <track kind="captions" src="/assets/media/backstage-wembley.vtt" srclang="en" label="English" default>
+            <div class="artist-videos">
+                <figure class="wembley-clip" id="wembley">
+                    <div class="video-preview">
+                        <video controls playsinline preload="none" width="1080" height="1920"
+                               aria-labelledby="wembley-caption" poster="/assets/media/backstage-wembley.jpg"
+                               src="/assets/media/backstage-wembley.mov?v=3">
+                            <track kind="captions" src="/assets/media/backstage-wembley.vtt" srclang="en" label="English" default>
+                        </video>
+                        <button class="video-play" type="button" aria-label="Play backstage at Wembley Arena video" hidden>&#9654;</button>
+                    </div>
+                    <figcaption id="wembley-caption">Backstage at Wembley Arena with Matt Thompson</figcaption>
+                    <p class="video-error" role="status" hidden>Playback could not start. Try the video controls or open the video below.</p>
+                    <a href="/assets/media/backstage-wembley.mov?v=3" class="text-link video-fallback">Open video if playback is unavailable</a>
+                </figure>
+                <figure class="ali-clip">
+                    <video controls playsinline preload="metadata" width="576" height="1024"
+                           aria-labelledby="ali-caption" src="/assets/media/ali-jacko-documentary.mp4">
                     </video>
-                    <button class="video-play" type="button" aria-label="Play backstage at Wembley Arena video" hidden>&#9654;</button>
-                </div>
-                <figcaption id="wembley-caption">Backstage at Wembley Arena with Matt Thompson</figcaption>
-                <p class="video-error" role="status" hidden>Playback could not start. Try the video controls or open the video below.</p>
-                <a href="/assets/media/backstage-wembley.mov?v=3" class="text-link video-fallback">Open video if playback is unavailable</a>
-            </figure>
+                    <figcaption id="ali-caption">Ali Jacko discusses working with Matt Thompson</figcaption>
+                    <a href="/assets/media/ali-jacko-documentary.mp4" class="text-link">Open Ali Jacko video</a>
+                </figure>
+            </div>
         </div>
     </div>
 </section>

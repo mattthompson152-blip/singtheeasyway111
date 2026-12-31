@@ -15,8 +15,8 @@
     --bg-card-hover: #222222;
     --text-primary: #ffffff;
     --text-secondary: #bbbbbb;
-    --accent: #d3a449;
-    --accent-hover: #e6bd67;
+    --accent: #ff6b35;
+    --accent-hover: #ff8555;
     --border: #333333;
     
     --space-xs: 8px;
@@ -31,7 +31,7 @@
 
     --nav-h: 176px;
     --logo-w: 240px;
-    --text-link: #e6bd67;
+    --text-link: #ff8a5c;
 }
 
 * {
@@ -329,7 +329,7 @@ nav ul.active a {
 .badge {
     display: inline-block;
     padding: var(--space-xs) var(--space-sm);
-    background: rgba(211, 164, 73, 0.12);
+    background: rgba(255, 107, 53, 0.12);
     border: 1px solid var(--accent);
     color: var(--accent);
     border-radius: 20px;
@@ -1209,7 +1209,7 @@ label {
 /* Closing call to action band */
 .cta-section {
     padding: 48px 0;
-    background: linear-gradient(135deg, rgba(211, 164, 73, 0.12) 0%, rgba(13, 13, 13, 0.9) 100%);
+    background: linear-gradient(135deg, rgba(255, 107, 53, 0.12) 0%, rgba(13, 13, 13, 0.9) 100%);
     border-top: 1px solid var(--border);
     border-bottom: 1px solid var(--border);
     text-align: center;
@@ -1458,7 +1458,7 @@ label {
 /* BLOG VOICE BLOCKS */
 .matt-hook {
     border-left: 4px solid var(--accent);
-    background: rgba(211, 164, 73, 0.06);
+    background: rgba(255, 107, 53, 0.06);
     padding: var(--space-md);
     border-radius: var(--radius);
     margin: var(--space-md) 0 var(--space-lg) 0;
@@ -1536,7 +1536,7 @@ label {
     border-left: 3px solid var(--accent);
     padding: var(--space-sm) var(--space-md);
     margin: var(--space-md) 0;
-    background: rgba(211, 164, 73, 0.05);
+    background: rgba(255, 107, 53, 0.05);
     border-radius: 0 var(--radius) var(--radius) 0;
 }
 
@@ -1673,9 +1673,9 @@ footer .lesson-platforms {
 /* Homepage and consultation landing page refinements */
 .home-page,
 .consultation-landing {
-    --accent: #d3a449;
-    --accent-hover: #e6bd67;
-    --text-link: #e6bd67;
+    --accent: #ff6b35;
+    --accent-hover: #ff8555;
+    --text-link: #ff8a5c;
 }
 
 .home-page {
@@ -1685,38 +1685,59 @@ footer .lesson-platforms {
 
 .home-page .hero.home-hero {
     min-height: 0;
+    padding: 32px var(--space-md);
+}
+
+.home-page .hero .cta-block {
+    margin: var(--space-sm) 0;
 }
 
 .home-page main > .section,
 .consultation-landing main > .section,
 .home-page .cta-section,
 .consultation-landing .cta-section {
-    padding: 48px 0;
+    padding: 32px 0;
 }
 
 .home-page .badge,
 .consultation-landing .badge {
-    background: rgba(211, 164, 73, 0.12);
+    background: rgba(255, 107, 53, 0.12);
 }
 
 .home-page .cta-section,
 .consultation-landing .cta-section {
-    background: linear-gradient(135deg, rgba(211, 164, 73, 0.12) 0%, rgba(13, 13, 13, 0.9) 100%);
+    background: linear-gradient(135deg, rgba(255, 107, 53, 0.12) 0%, rgba(13, 13, 13, 0.9) 100%);
 }
 
 .home-page .video-section .split-grid-photo,
 .consultation-landing .video-section .split-grid-photo {
-    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 456px);
 }
 
-.home-page .wembley-clip,
-.consultation-landing .wembley-clip {
-    width: min(100%, 310px);
+.artist-videos {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    gap: var(--space-sm);
+    min-width: 0;
 }
 
-.home-page .wembley-clip video,
-.consultation-landing .wembley-clip video {
-    width: min(100%, 45vh);
+.artist-videos .wembley-clip,
+.artist-videos .ali-clip {
+    width: min(100%, 220px, 21.375vh);
+    min-width: 0;
+    flex: 0 1 auto;
+    margin: 0;
+    text-align: center;
+}
+
+.artist-videos video {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin: 0 auto var(--space-xs);
+    border-radius: var(--radius);
+    background: #000;
 }
 
 @media (min-width: 769px) and (max-width: 1439px) {
@@ -1739,10 +1760,14 @@ footer .lesson-platforms {
         --nav-h: 122.67px;
     }
 
+    .home-page .hero.home-hero {
+        padding: 24px var(--space-md);
+    }
+
     .home-page main > .section,
     .consultation-landing main > .section,
     .home-page .cta-section,
     .consultation-landing .cta-section {
-        padding: 32px 0;
+        padding: 24px 0;
     }
 }
