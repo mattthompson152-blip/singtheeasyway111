@@ -24,6 +24,9 @@
 
 **Draft preview image record (not published):** The generated master `assets/images/blog/is-the-development-programme-right-for-your-singing-master.png` (PNG, 1536 × 1024, 2,122,955 bytes, no EXIF) was visually reviewed and processed for the unpublished preview article `blog/is-the-development-programme-right-for-your-singing.html`. The JPEG `assets/images/blog/is-the-development-programme-right-for-your-singing-3012.jpg` (1200 × 800, 114,444 bytes) has no EXIF metadata. Responsive variants are `is-the-development-programme-right-for-your-singing-3012-card-400.webp` (400 × 267, 14.6 KB), `-card-800.webp` (800 × 533, 36.6 KB), `-hero-640.webp` (640 × 427, 27.3 KB) and `-hero-1200.webp` (1200 × 800, 64.3 KB); all variants have no EXIF metadata. The JPEG is used for the draft hero and social preview only. Alt text: “A singer reviews song pages at a keyboard beside headphones and a studio microphone.” Do not add the draft to the index or sitemap before approval.
 
+**Processed image record (31 December 2026):** An original AI-generated master created at Matt Thompson's request was reviewed and processed with `assets/scripts/prepare-image.py`. The JPEG `assets/images/blog/why-reading-lyrics-changes-singing-3112.jpg` (1200 × 800) is used for the article hero, blog card and social preview, with 400/800 card and 640/1200 hero WebP variants. The master is retained with the draft outside the website repository. Alt text: “A singer looks at a sheet on a music stand while rehearsing in a warmly lit room.”
+
+
 ## Shared production specification
 
 Generate one distinct master image for each article below. Use a premium contemporary vocal-coaching environment, believable professional equipment where shown, restrained cinematic contrast, charcoal and warm-neutral colour with restrained warm orange, natural skin and anatomy, and credible candid composition. The visual should support the particular article rather than imitate a generic stock coaching session.
